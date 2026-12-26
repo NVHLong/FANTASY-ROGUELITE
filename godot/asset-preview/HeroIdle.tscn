@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://ReferenceStage.tscn" id="1_stage"]
+[ext_resource type="Texture2D" path="res://hero_001_idle_NE_strip_64.png" id="2_idle"]
+
+[sub_resource type="Animation" id="Animation_idle"]
+resource_name = "idle_NE"
+length = 0.8
+loop_mode = 1
+step = 0.2
+tracks/0/type = "value"
+tracks/0/path = NodePath(".:frame")
+tracks/0/interp = 0
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.2, 0.4, 0.6),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 1,
+"values": [0, 1, 2, 3]
+}
+
+[sub_resource type="AnimationLibrary" id="Library_hero"]
+_data = {&"idle_NE": SubResource("Animation_idle")}
+
+[node name="ShowcaseStage" instance=ExtResource("1_stage")]
+
+[node name="Hero" parent="." index="1"]
+texture = ExtResource("2_idle")
+hframes = 4
+
+[node name="AnimationPlayer" parent="Hero" index="0"]
+libraries = {&"": SubResource("Library_hero")}
+autoplay = "idle_NE"

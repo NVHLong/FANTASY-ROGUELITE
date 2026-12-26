@@ -1,0 +1,98 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/ply2d/SpriteStack2D.gd" id="1_prop"]
+
+[ext_resource type="Texture2D" path="res://hero_001_ref1_v001_64.png" id="2_hero"]
+[ext_resource type="Texture2D" path="res://mob_001_ref1_v001_64.png" id="3_mob"]
+
+[node name="ShowcaseStage" type="Node2D"]
+texture_filter = 1
+
+[node name="Background" type="CanvasLayer" parent="."]
+layer = -1
+
+[node name="Backdrop" type="ColorRect" parent="Background"]
+offset_right = 1080.0
+offset_bottom = 1920.0
+mouse_filter = 2
+color = Color(0.07, 0.09, 0.14, 1)
+
+[node name="Hero" type="Sprite2D" parent="."]
+position = Vector2(270, 1290)
+scale = Vector2(5, 5)
+offset = Vector2(0, -26)
+texture = ExtResource("2_hero")
+metadata/direction = "NE"
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="Hero"]
+
+[node name="Mob" type="Sprite2D" parent="."]
+position = Vector2(810, 770)
+scale = Vector2(5, 5)
+offset = Vector2(0, -26)
+texture = ExtResource("3_mob")
+metadata/direction = "SW"
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="Mob"]
+
+[node name="Mob2" type="Sprite2D" parent="."]
+visible = false
+position = Vector2(390, 530)
+scale = Vector2(5, 5)
+offset = Vector2(0, -26)
+texture = ExtResource("3_mob")
+metadata/direction = "SW"
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="Mob2"]
+
+[node name="Mob3" type="Sprite2D" parent="."]
+visible = false
+position = Vector2(690, 1190)
+scale = Vector2(5, 5)
+offset = Vector2(0, -26)
+texture = ExtResource("3_mob")
+metadata/direction = "SW"
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="Mob3"]
+
+[node name="Prop" type="Node2D" parent="."]
+position = Vector2(855, 1430)
+scale = Vector2(4, 4)
+script = ExtResource("1_prop")
+
+[node name="VFX" type="AnimatedSprite2D" parent="."]
+position = Vector2(540, 900)
+scale = Vector2(5, 5)
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Cards" type="HBoxContainer" parent="HUD"]
+offset_left = 48.0
+offset_top = 1570.0
+offset_right = 1032.0
+offset_bottom = 1860.0
+theme_override_constants/separation = 24
+
+[node name="Card1" type="Button" parent="HUD/Cards"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 36
+text = "Card 1"
+
+[node name="Card2" type="Button" parent="HUD/Cards"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 36
+text = "Card 2"
+
+[node name="Card3" type="Button" parent="HUD/Cards"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 36
+text = "Card 3"
+
+[node name="Card4" type="Button" parent="HUD/Cards"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 36
+text = "Card 4"

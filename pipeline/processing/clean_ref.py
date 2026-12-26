@@ -33,6 +33,17 @@ def clean(image, foot_y=58, min_area=16):
         raise ValueError("foot_y must be 0..63 and min_area must be positive")
     # Sample cell centers before filtering so area thresholds are resolution independent.
     grid = image.convert("RGBA").resize((CELL, CELL), Image.Resampling.NEAREST)
+    sprite = keyed_grid(grid, min_area)
+    sprite = sprite.crop(sprite.getbbox())
+    top = foot_y + 1 - sprite.height
+    if top < 0:
+        raise ValueError("foot_y would clip the sprite")
+    canvas = Image.new("RGBA", (CELL, CELL))
+    canvas.paste(sprite, ((CELL - sprite.width) // 2, top))
+    return canvas
+
+
+def keyed_grid(grid, min_area=16):
     rgba = np.array(grid, dtype=np.int16)
     r, g, b, a = rgba.transpose(2, 0, 1)
     key = (r >= 196) & (b >= 196) & (g <= 96)
@@ -52,14 +63,7 @@ def clean(image, foot_y=58, min_area=16):
     b -= spill
     rgba[~keep] = 0
     a[keep] = 255
-    sprite = Image.fromarray(rgba.astype(np.uint8))
-    sprite = sprite.crop(sprite.getbbox())
-    top = foot_y + 1 - sprite.height
-    if top < 0:
-        raise ValueError("foot_y would clip the sprite")
-    canvas = Image.new("RGBA", (CELL, CELL))
-    canvas.paste(sprite, ((CELL - sprite.width) // 2, top))
-    return canvas
+    return Image.fromarray(rgba.astype(np.uint8))
 
 
 def main():
@@ -67,6 +71,7 @@ def main():
     parser.add_argument("input", type=Path)
     parser.add_argument("--foot-y", type=int, default=58)
     parser.add_argument("--min-area", type=int, default=16)
+    parser.add_argument("--preview-scale", type=int, choices=(5, 6), default=6)
     args = parser.parse_args()
     source = args.input.resolve(strict=True)
     if source.parent.name != "raw" or source.suffix.lower() != ".png":
@@ -77,8 +82,8 @@ def main():
     with Image.open(source) as image:
         cell = clean(image, args.foot_y, args.min_area)
     target.mkdir(exist_ok=True)
-    for scale in (1, 6):
-        suffix = "_64" if scale == 1 else "_preview_6x"
+    for scale in (1, args.preview_scale):
+        suffix = "_64" if scale == 1 else f"_preview_{scale}x"
         path = target / (source.stem + suffix + ".png")
         if path.is_symlink() or (path.exists() and path.stat().st_nlink > 1):
             parser.error("Refusing linked output")

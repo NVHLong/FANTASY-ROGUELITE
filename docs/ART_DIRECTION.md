@@ -10,17 +10,18 @@
 
 FANTASY-ROGUELITE pairs **compact, chunky Sword-of-Convallaria-inspired tactical RPG silhouettes** with a **muted warm-fantasy daylight palette** and crisp portrait combat readability.
 
-- **Approved Visual Anchor:** `art/characters/hero_001/raw/hero_001_ref1_v001.png` (Aurelia, Sunblade Knight — facing `NE`).
+- **Approved Visual Anchor:** `art/characters/hero_001/raw/hero_001_ref1_v001.png` (Aurelia, Sunblade Knight — facing `NE`, cleaned to `43×45` logical px inside `64×64` via `pipeline/processing/clean_ref.py`, `foot_y = 58`).
 - **Standard Unit Target (`studio_64` Chunky Pixel Craft):**
-  - **Cell & Proportions:** `64×64` RGBA cell, **`~40–48` logical px tall** (`~2.2–2.6` heads, compact chunky chibi proportions).
+  - **Cell & Proportions:** `64×64` RGBA cell (`foot_y = 58`), **`~40–48` logical px tall** (`~2.2–2.6` heads, compact chunky chibi proportions; `hero_001` verified at `43×45 px`).
   - **Outlines:** Thick, continuous, closed **`1px` dark espresso-black outer outline (`#261B1A`)** around the outer silhouette and major weapon/shield contours.
   - **Shading Discipline:** **Max 3 flat shades per material** (lit / mid / shadow) — crisp, readable color clusters, zero sub-pixel gradients, zero anti-aliasing, zero painterly blur, zero mixels.
   - **Palette Mood:** **Muted warm-fantasy** — earthy honey-ochre, weathered slate-teal, antique brass-gold, warm leather brown, and cool ice-steel accents (never oversaturated neon).
 - **Boss & Wide VFX Canvas Option:**
-  - `boss_001` and wide combat VFX may use a **`128×128` canvas at the exact same logical pixel scale** (preserving 1:1 texel density with `studio_64` units — never shrink pixel size to fake HD detail).
-- **Texel Density & Stage Scale:**
-  - Standard Units (`studio_64`, `64×64`): scaled uniformly at **`6×` integer scale** (`384×384` screen px on `1080×1920`) — or matching `3×` for `128×128` boss/VFX assets authored at identical pixel block density.
-  - Environments (`env_001`, `env_002`): authored at quiet, lower-contrast pixel clusters (`180×320` @ `6×` or `360×640` @ `3×` nearest-neighbor) so chunky `studio_64` actors pop cleanly off the arena floor.
+  - `boss_001` and wide combat VFX use a **`128×128` canvas at the exact same `5×` display scale (`640×640` screen px)** and identical logical pixel density as `studio_64` units — never shrink pixel size to fake HD detail.
+- **Texel Density & Stage Scale (`5×` Default Integer Scale):**
+  - Standard Units (`studio_64`, `64×64`): rendered at **`5×` integer scale** (`320×320` screen px on `1080×1920`, `foot_y = 58`), leaving **`100 px` 1v3 formation gaps** cleanly across the portrait battle arena.
+  - Boss / Wide VFX (`128×128`): rendered at **`5×` integer scale** (`640×640` screen px).
+  - Environments (`env_001`, `env_002`): **Primary choice (SoC HD-2D look):** higher-detail sunlit atmospheric pixel backdrop (`360×640` @ `3×` nearest-neighbor → `1080×1920`) for lush architectural depth behind chunky actors; **Strict 1:1 texel alternative:** `216×384` @ `5×` nearest-neighbor → `1080×1920`.
   - Rigid Props (`ply2d`): `32–44` slices rendered at **`4×` integer scale** (`ShowcaseStage.tscn` Prop slot `(760, 1220)`).
 - **True Isometric Battle Facing Pairing (LOCKED):**
   - **Heroes (`hero_001`..`003`):** **`NE`** (3/4 rear-right combat stance, lower-left battle position `(300, 1060)`).
@@ -141,7 +142,7 @@ All enemies face **`SW`** (3/4 front-left toward Hero at lower-left) with native
 | `mob_001` | **Bramble Goblin Raider** *(Melee Skirmisher / Pilot Wave 1)* | Hunched `~36–42` logical px tall inside `64×64` cell; moss-olive skin, long notched ears, fierce warm-amber eyes, jagged rusted-iron cleaver in right hand, round wood-and-iron buckler on front-left arm, tattered muted-plum loincloth. | `#5A7A3A`, `#8A452B`, `#624380`, `#FFE082` |
 | `mob_002` | **Gloomcap Sporeling** *(Ranged Debuffer)* | Compact `~34–38` logical px tall inside `64×64`; wide domed muted-violet mushroom cap with bioluminescent cyan spots, squat cream stalk body, stubby root-feet. | `#624380`, `#45C7BE`, `#D6CEBC`, `#3D2754` |
 | `mob_003` | **Ashen Bone-Sentinel** *(Armored Frontline)* | Upright `~42–46` logical px tall inside `64×64`; weathered sandstone-ivory skull with cyan eye-glints, cracked verdigris-bronze heater shield & notched spear, tattered slate waistcloth. | `#D6CEBC`, `#4E727C`, `#8A6843`, `#45C7BE` |
-| `boss_001` | **Verdant Golem Warden** *(Sanctuary Boss)* | Towering `~72–88` logical px tall inside a **`128×128` boss canvas** (matching `studio_64` chunky pixel block density); broad moss-draped sandstone torso, glowing molten-amber rune core in chest, massive cracked stone fists with teal inlays. | `#A39B8B`, `#547D47`, `#E88B2E`, `#4FA8B5` |
+| `boss_001` | **Verdant Golem Warden** *(Sanctuary Boss)* | Towering `~72–88` logical px tall inside a **`128×128` boss canvas** rendered at **`5×` (`640×640` screen px)** with matching `studio_64` chunky pixel block density; broad moss-draped sandstone torso, glowing molten-amber rune core in chest, massive cracked stone fists with teal inlays. | `#A39B8B`, `#547D47`, `#E88B2E`, `#4FA8B5` |
 
 ### 4.3 Environments (2) — `art/environments/<id>/` (`9:16` Portrait Isometric Battle Layout)
 

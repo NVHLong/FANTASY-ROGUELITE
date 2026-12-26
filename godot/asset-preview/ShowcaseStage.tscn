@@ -1,89 +1,102 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://addons/ply2d/SpriteStack2D.gd" id="1_prop"]
+[ext_resource type="PackedScene" path="res://ReferenceStage.tscn" id="1_stage"]
+[ext_resource type="Texture2D" path="res://hero_001_idle_NE_strip_64.png" id="2_idle"]
+[ext_resource type="Texture2D" path="res://mob_001_idle_SW_strip_64.png" id="3_idle"]
+[ext_resource type="Script" path="res://showcase.gd" id="4_preview"]
 
-[node name="ShowcaseStage" type="Node2D"]
-texture_filter = 1
+[sub_resource type="Animation" id="ShortNeutral"]
+length = 1.0
+loop_mode = 1
+step = 0.125
+tracks/0/type = "value"
+tracks/0/path = NodePath(".:frame")
+tracks/0/interp = 0
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.125, 0.5, 0.875),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 1,
+"values": [0, 1, 2, 3]
+}
 
-[node name="Background" type="CanvasLayer" parent="."]
-layer = -1
+[sub_resource type="Animation" id="Equal"]
+length = 1.0
+loop_mode = 1
+step = 0.125
+tracks/0/type = "value"
+tracks/0/path = NodePath(".:frame")
+tracks/0/interp = 0
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.25, 0.5, 0.75),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 1,
+"values": [0, 1, 2, 3]
+}
 
-[node name="Backdrop" type="ColorRect" parent="Background"]
-offset_right = 1080.0
-offset_bottom = 1920.0
-mouse_filter = 2
-color = Color(0.07, 0.09, 0.14, 1)
+[sub_resource type="AnimationLibrary" id="Library_NE"]
+_data = {&"idle_NE": SubResource("ShortNeutral"), &"equal_NE": SubResource("Equal")}
 
-[node name="Hero" type="Sprite2D" parent="."]
-position = Vector2(270, 1290)
-scale = Vector2(5, 5)
-offset = Vector2(0, -26)
-metadata/direction = "NE"
+[sub_resource type="AnimationLibrary" id="Library_SW"]
+_data = {&"idle_SW": SubResource("ShortNeutral"), &"equal_SW": SubResource("Equal")}
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="Hero"]
+[node name="ShowcaseStage" instance=ExtResource("1_stage")]
+y_sort_enabled = true
+script = ExtResource("4_preview")
 
-[node name="Mob" type="Sprite2D" parent="."]
-position = Vector2(810, 770)
-scale = Vector2(5, 5)
-offset = Vector2(0, -26)
-metadata/direction = "SW"
+[node name="Hero" parent="." index="1"]
+texture = ExtResource("2_idle")
+hframes = 4
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="Mob"]
+[node name="AnimationPlayer" parent="Hero" index="0"]
+libraries = {&"": SubResource("Library_NE")}
+autoplay = "idle_NE"
 
-[node name="Mob2" type="Sprite2D" parent="."]
-position = Vector2(390, 530)
-scale = Vector2(5, 5)
-offset = Vector2(0, -26)
-metadata/direction = "SW"
+[node name="ContactShadow" type="Polygon2D" parent="Hero"]
+show_behind_parent = true
+position = Vector2(0, 0.6)
+color = Color(0.095, 0.068, 0.044, 0.28)
+scale = Vector2(0.87, 1)
+polygon = PackedVector2Array(15, 0, 14.71, 0.62, 13.86, 1.22, 12.47, 1.78, 10.61, 2.26, 8.33, 2.66, 5.74, 2.96, 2.93, 3.14, 0, 3.2, -2.93, 3.14, -5.74, 2.96, -8.33, 2.66, -10.61, 2.26, -12.47, 1.78, -13.86, 1.22, -14.71, 0.62, -15, 0, -14.71, -0.62, -13.86, -1.22, -12.47, -1.78, -10.61, -2.26, -8.33, -2.66, -5.74, -2.96, -2.93, -3.14, 0, -3.2, 2.93, -3.14, 5.74, -2.96, 8.33, -2.66, 10.61, -2.26, 12.47, -1.78, 13.86, -1.22, 14.71, -0.62)
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="Mob2"]
+[node name="Mob" parent="." index="2"]
+texture = ExtResource("3_idle")
+hframes = 4
 
-[node name="Mob3" type="Sprite2D" parent="."]
-position = Vector2(690, 1190)
-scale = Vector2(5, 5)
-offset = Vector2(0, -26)
-metadata/direction = "SW"
+[node name="AnimationPlayer" parent="Mob" index="0"]
+libraries = {&"": SubResource("Library_SW")}
+autoplay = "idle_SW"
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="Mob3"]
+[node name="ContactShadow" type="Polygon2D" parent="Mob"]
+show_behind_parent = true
+position = Vector2(0, 0.6)
+color = Color(0.095, 0.068, 0.044, 0.28)
+polygon = PackedVector2Array(15, 0, 14.71, 0.62, 13.86, 1.22, 12.47, 1.78, 10.61, 2.26, 8.33, 2.66, 5.74, 2.96, 2.93, 3.14, 0, 3.2, -2.93, 3.14, -5.74, 2.96, -8.33, 2.66, -10.61, 2.26, -12.47, 1.78, -13.86, 1.22, -14.71, 0.62, -15, 0, -14.71, -0.62, -13.86, -1.22, -12.47, -1.78, -10.61, -2.26, -8.33, -2.66, -5.74, -2.96, -2.93, -3.14, 0, -3.2, 2.93, -3.14, 5.74, -2.96, 8.33, -2.66, 10.61, -2.26, 12.47, -1.78, 13.86, -1.22, 14.71, -0.62)
 
-[node name="Prop" type="Node2D" parent="."]
-position = Vector2(855, 1430)
-scale = Vector2(4, 4)
-script = ExtResource("1_prop")
+[node name="Mob2" parent="." index="3"]
+position = Vector2(605, 405)
+texture = ExtResource("3_idle")
+hframes = 4
 
-[node name="VFX" type="AnimatedSprite2D" parent="."]
-position = Vector2(540, 900)
-scale = Vector2(5, 5)
+[node name="AnimationPlayer" parent="Mob2" index="0"]
+libraries = {&"": SubResource("Library_SW")}
+autoplay = "idle_SW"
 
-[node name="HUD" type="CanvasLayer" parent="."]
+[node name="ContactShadow" type="Polygon2D" parent="Mob2"]
+show_behind_parent = true
+position = Vector2(0, 0.6)
+color = Color(0.095, 0.068, 0.044, 0.28)
+polygon = PackedVector2Array(15, 0, 14.71, 0.62, 13.86, 1.22, 12.47, 1.78, 10.61, 2.26, 8.33, 2.66, 5.74, 2.96, 2.93, 3.14, 0, 3.2, -2.93, 3.14, -5.74, 2.96, -8.33, 2.66, -10.61, 2.26, -12.47, 1.78, -13.86, 1.22, -14.71, 0.62, -15, 0, -14.71, -0.62, -13.86, -1.22, -12.47, -1.78, -10.61, -2.26, -8.33, -2.66, -5.74, -2.96, -2.93, -3.14, 0, -3.2, 2.93, -3.14, 5.74, -2.96, 8.33, -2.66, 10.61, -2.26, 12.47, -1.78, 13.86, -1.22, 14.71, -0.62)
 
-[node name="Cards" type="HBoxContainer" parent="HUD"]
-offset_left = 48.0
-offset_top = 1570.0
-offset_right = 1032.0
-offset_bottom = 1860.0
-theme_override_constants/separation = 24
+[node name="Mob3" parent="." index="4"]
+texture = ExtResource("3_idle")
+hframes = 4
 
-[node name="Card1" type="Button" parent="HUD/Cards"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 36
-text = "Card 1"
+[node name="AnimationPlayer" parent="Mob3" index="0"]
+libraries = {&"": SubResource("Library_SW")}
+autoplay = "idle_SW"
 
-[node name="Card2" type="Button" parent="HUD/Cards"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 36
-text = "Card 2"
-
-[node name="Card3" type="Button" parent="HUD/Cards"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 36
-text = "Card 3"
-
-[node name="Card4" type="Button" parent="HUD/Cards"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 36
-text = "Card 4"
+[node name="ContactShadow" type="Polygon2D" parent="Mob3"]
+show_behind_parent = true
+position = Vector2(0, 0.6)
+color = Color(0.095, 0.068, 0.044, 0.28)
+polygon = PackedVector2Array(15, 0, 14.71, 0.62, 13.86, 1.22, 12.47, 1.78, 10.61, 2.26, 8.33, 2.66, 5.74, 2.96, 2.93, 3.14, 0, 3.2, -2.93, 3.14, -5.74, 2.96, -8.33, 2.66, -10.61, 2.26, -12.47, 1.78, -13.86, 1.22, -14.71, 0.62, -15, 0, -14.71, -0.62, -13.86, -1.22, -12.47, -1.78, -10.61, -2.26, -8.33, -2.66, -5.74, -2.96, -2.93, -3.14, 0, -3.2, 2.93, -3.14, 5.74, -2.96, 8.33, -2.66, 10.61, -2.26, 12.47, -1.78, 13.86, -1.22, 14.71, -0.62)

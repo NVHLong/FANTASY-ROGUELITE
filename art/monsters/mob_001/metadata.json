@@ -1,0 +1,21 @@
+{
+  "id": "mob_001",
+  "category": "monsters",
+  "asset_role": "concept_ref1",
+  "status": "approved",
+  "profile": "studio_64",
+  "view": "iso8",
+  "lighting": "top_left",
+  "aspect_ratio": "9:16",
+  "direction": "SW",
+  "battle_pairing": "NE_vs_SW",
+  "file": "mob_001_ref1_v001.png",
+  "raw_path": "raw/mob_001_ref1_v001.png",
+  "source_channel": "google_flow_web_relay",
+  "style_anchor": {
+    "logical_height_px": "36-42",
+    "outline": "thick 1px closed dark espresso-black (#261B1A)",
+    "shading": "max 3 flat shades per material, muted warm-fantasy palette"
+  },
+  "pipeline_notes": "Approved Gate A concept reference (SW facing, native top_left lighting). Contains small Gemini sparkle watermark in bottom-right corner on #FF00FF matte; strip watermark cleanly during pipeline extraction."
+}

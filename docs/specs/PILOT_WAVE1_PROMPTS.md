@@ -1,6 +1,6 @@
 # Pilot Wave 1 — Copy-Ready Google Flow / NB3 Prompt Pack (`studio_64` Chunky · `NE ↔ SW`)
 
-**Status:** Gate A Hero Approved (`hero_001_ref1_v001.png`) · Pending `mob_001_ref1` Approval Before Gate B  
+**Status:** Gate A COMPLETE (`2/2` Approved: `hero_001_ref1_v001.png` + `mob_001_ref1_v001.png`) · Ready for Gate B Sign-Off  
 **Visual Lock:** [ART_DIRECTION.md](../ART_DIRECTION.md) · [ASSET_NAMING.md](../ASSET_NAMING.md)  
 **Delivery Mode:** Web Relay (Google Flow Web — avoid `google-flow_studio` MCP until RPC timeout is resolved)
 
@@ -10,9 +10,9 @@
 
 Execute strictly in **3 gated checkpoints**:
 
-1. **Gate A (2 calls — 1/2 DONE):**
+1. **Gate A (2 calls — 2/2 COMPLETE ✅):**
    - `hero_001_ref1` (`NE`) — **APPROVED** (`art/characters/hero_001/raw/hero_001_ref1_v001.png`).
-   - `mob_001_ref1` (`SW`) — **NEXT** (generate matching `hero_001_ref1_v001.png` chunky craft, then stop for PO approval).
+   - `mob_001_ref1` (`SW`) — **APPROVED** (`art/monsters/mob_001/raw/mob_001_ref1_v001.png`).
 2. **Gate B (2 calls — 50% cheaper via `studio_64` `2×4` single-shot!):**
    - `hero_001` Idle `NE` (1 call via `ref2_idle_NE_2x4.png`, all 8 frames in one `4:3 2K` sheet).
    - `mob_001` Idle `SW` (1 call via horizontally flipped `ref2_idle_SE_2x4.png`, all 8 frames in one `4:3 2K` sheet).
@@ -22,19 +22,19 @@ Execute strictly in **3 gated checkpoints**:
 | Asset Group | Asset ID | Deliverables | Facing | Format / Size | NB3 Calls | Status |
 |---|---|---|---|---|---:|---|
 | Hero Master + Strips | `hero_001` | `ref1` + Idle (`2×4` 8f) + Attack, Skill Cast, Hit, Death (`1×4` each) | `NE` | `1:1 1K` / `4:3 2K` / `16:9 2K` | **6** | `ref1` APPROVED (5 left) |
-| Mob Master + Strips | `mob_001` | `ref1` + Idle (`2×4` 8f) + Attack, Hit, Death (`1×4` each) | `SW` | `1:1 1K` / `4:3 2K` / `16:9 2K` | **5** | Pending `ref1` |
+| Mob Master + Strips | `mob_001` | `ref1` + Idle (`2×4` 8f) + Attack, Hit, Death (`1×4` each) | `SW` | `1:1 1K` / `4:3 2K` / `16:9 2K` | **5** | `ref1` APPROVED (4 left) |
 | Environment Arena | `env_001` | Overgrown Sanctuary `9:16` battle background | `iso8` | `9:16 2K` | **1** | Gate C |
 | Rigid Prop (`ply2d`) | `prop_001` | Sanctuary Treasure Chest 4-view sheet → slice strip | `4-view` | `16:9 2K` | **1** | Gate C |
 | Cards (`hero_001`) | `card_hero_001`, `card_skill_001..003` | 1 Front Hero Card (HUD+Codex) + 3 Skill Cards | `3:4` | `3:4 1K` | **4** | Gate C |
 | Reusable VFX | `vfx_slash_001`, `vfx_impact_001` | Sword Slash + Hit Impact (`1×4` 4-frame strips) | `iso8` | `16:9 2K` | **2** | Gate C |
-| **Total Pilot Wave 1** | | | | | **19** | **1 Done / 18 Remaining** |
+| **Total Pilot Wave 1** | | | | | **19** | **2 Done (Gate A Complete) / 17 Remaining** |
 
 ---
 
 ## 1. `hero_001` — Aurelia, Sunblade Knight (Facing `NE` · Chunky `studio_64`)
 
 ### 1.1 `hero_001` Master Reference (`ref1`) — APPROVED
-- **Approved File:** `art/characters/hero_001/raw/hero_001_ref1_v001.png` *(copied from `raw/Female_knight_pixel_art_sprite_df1a1e43.png`)*
+- **Approved File:** `art/characters/hero_001/raw/hero_001_ref1_v001.png` *(copied from `raw/Female_knight_pixel_art_sprite_df1a1e43.png`; cleaned to `43×45` logical px inside `64×64`, `foot_y = 58`, `5×` display scale = `320 px` cell via `pipeline/processing/clean_ref.py`)*
 - **Metadata:** `art/characters/hero_001/metadata.json` (`status: "approved"`)
 - **Locked Style Anchor Summary:** Chunky `studio_64` (~40–48 logical px tall, ~2.2–2.6 heads), thick dark espresso-black outer outline (`#261B1A`), max 3 flat shades per material, muted warm-fantasy palette (honey-ochre bob with ahoge tuft, weathered slate-teal back cape, antique brass pauldrons & round gold-rimmed shield on left arm, pale ice-steel broadsword with gold crossguard in right hand, warm chestnut boots), top-left key light, `#FF00FF` magenta background (corner watermark to be stripped by pipeline).
 
@@ -142,10 +142,11 @@ STRICT STYLE & GRID LOCK:
 
 ## 2. `mob_001` — Bramble Goblin Raider (Facing `SW` · Chunky `studio_64`)
 
-### 2.1 `mob_001` Master Reference (`ref1`) — NEXT (Gate A 2/2)
+### 2.1 `mob_001` Master Reference (`ref1`) — APPROVED (Gate A 2/2 ✅)
+- **Approved File:** `art/monsters/mob_001/raw/mob_001_ref1_v001.png`
+- **Metadata:** `art/monsters/mob_001/metadata.json` (`status: "approved"`, `direction: "SW"`, `battle_pairing: "NE_vs_SW"`)
 - **Model / Settings:** `Nano Banana 3` · `1:1` · `1K` · Count: `1` · Thinking: `Medium`
 - **Image 1 (Chunky Style Anchor ONLY — match pixel scale/outline/palette mood, draw a goblin):** `art/characters/hero_001/raw/hero_001_ref1_v001.png`
-- **Save Raw To:** `art/monsters/mob_001/raw/mob_001_ref1_v001.png`
 
 ```text
 Pure 2D chunky tactical pixel-art fantasy monster sprite matching Image 1's EXACT chunky pixel block size, thick 1px dark espresso-black outer outline (#261B1A), max 3 flat shades per material, and muted warm-fantasy daylight palette — DO NOT draw a human knight; draw an original goblin enemy creature.
@@ -165,11 +166,13 @@ STRICT RULES:
 ```
 
 ### 2.2 `mob_001` Idle Strip — Single-Shot `2×4` (8 Frames, Gate B)
-- **Format:** `4:3`, `2K` (`180×135` virtual grid → `512×64`, `frames: 8`, `fps: 8`, `direction: "SW"`)
+- **Format:** `4:3`, `2K` (`180×135` virtual grid → `512×64`, `frames: 8`, `fps: 8`, `direction: "SW"`, `foot_y = 58`, `5×` display scale = `320 px`)
 - **Image 1:** `art/monsters/mob_001/raw/mob_001_ref1_v001.png` *(once approved)*
 - **Image 2:** `art/monsters/mob_001/idle/sw/raw/guide_idle_sw_2x4.png` *(horizontally flipped copy of `.agents/skills/nb3-pixel-character-craft/mannequins/studio_64/iso8/cards/ref2_idle_SE_2x4.png`)*
 - **Save Raw To:** `art/monsters/mob_001/idle/sw/raw/mob_001_idle_sw_2x4.png`
 - **Final Output:** `art/monsters/mob_001/idle/sw/mob_001_idle_sw.png`
+
+> **CRITICAL LIGHTING REMINDER (`SW` Mirrored Guide):** Because `guide_idle_sw_2x4.png` is horizontally mirrored from the canonical `SE` mannequin, **DO NOT let NB3 inherit flipped top-right shading** from Image 2. Explicitly enforce **native screen-space `top_left` key light** (upper-left brow, ear, buckler rim, and cleaver edge lit; lower-right shaded) across all 8 frames!
 
 ```text
 Generate a 4:3 2K 2x4 (2 rows x 4 columns = 8 frames) crisp chunky pixel-art idle sprite sheet of the EXACT Bramble Goblin Raider from Image 1, following Image 2's 8 slot positions and subtle breathing idle rhythm while preserving Image 1's hunched ~38-42px goblin proportions (do NOT stretch into a human).
@@ -246,7 +249,7 @@ STRICT STYLE & GRID LOCK:
 ## 3. `env_001` (Overgrown Sanctuary) & `prop_001` (`ply2d` Treasure Chest) — Gate C
 
 ### 3.1 `env_001` — Overgrown Sanctuary Battle Arena (`9:16`)
-- **Format:** `9:16`, `2K` → nearest-neighbor scale to `1080×1920` (`art/environments/env_001/env_001.png`)
+- **Format:** `9:16`, `2K` → nearest-neighbor scale to `1080×1920` (`art/environments/env_001/env_001.png`; **Primary SoC HD-2D choice:** `360×640` @ `3×` sunlit atmospheric pixel backdrop, or `216×384` @ `5×` for strict 1:1 texel match with `studio_64` units)
 - **Save Raw To:** `art/environments/env_001/raw/env_001_raw.png`
 
 ```text
@@ -357,7 +360,7 @@ STRICT RULES:
 ## 5. Reusable Combat VFX (2 Strips, `1×4` 4-Frame Horizontal) — Gate C
 
 ### 5.1 `vfx_slash_001` — Sword Slash (4 Frames, `1×4`)
-- **Format:** `16:9`, `2K` (`#FF00FF` background, chroma-safe, `128×128` wide VFX cell at matching chunky pixel scale, `fps: 14`)
+- **Format:** `16:9`, `2K` (`#FF00FF` background, chroma-safe, `128×128` wide VFX cell rendered at `5×` = `640×640` screen px at matching chunky pixel scale, `fps: 14`)
 - **Save Raw To:** `art/vfx/vfx_slash_001/raw/vfx_slash_001_h0.png`
 
 ```text
@@ -376,7 +379,7 @@ STRICT RULES:
 ```
 
 ### 5.2 `vfx_impact_001` — Hit Impact Burst (4 Frames, `1×4`)
-- **Format:** `16:9`, `2K` (`#FF00FF` background, chroma-safe, `128×128` wide VFX cell at matching chunky pixel scale, `fps: 14`)
+- **Format:** `16:9`, `2K` (`#FF00FF` background, chroma-safe, `128×128` wide VFX cell rendered at `5×` = `640×640` screen px at matching chunky pixel scale, `fps: 14`)
 - **Save Raw To:** `art/vfx/vfx_impact_001/raw/vfx_impact_001_h0.png`
 
 ```text
