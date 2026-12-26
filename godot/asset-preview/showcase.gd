@@ -18,7 +18,18 @@ var equal_timing := false
 var heading := Label.new()
 
 
+const ATTACK_PATH := "res://hero_001_attack_NE_strip.png"
+var attack_strip: Texture2D
+var attack_home := Vector2.ZERO
+var attacking := false
+var lunging := false
+@onready var idle_strip: Texture2D = $Hero.texture
+
 func _ready() -> void:
+	if ResourceLoader.exists(ATTACK_PATH):
+		attack_strip = load(ATTACK_PATH)
+	$Hero/AnimationPlayer.animation_finished.connect(finish_attack)
+	$Hero.frame_changed.connect(update_attack_offset)
 	set_floor(true)
 	for i in [2, 3]:
 		var copy := $Hero.duplicate() as Sprite2D
@@ -32,7 +43,7 @@ func _ready() -> void:
 	heading.add_theme_font_size_override("font_size", 32)
 	$HUD.add_child(heading)
 	set_formation(formation, zoom)
-	get_window().title = "1 / 3  Solo    G  3v3    V  Boss    4 / 5  Scale    B  Floor    T  Timing"
+	get_window().title = "A  Attack   Shift+A  Stationary   1 / 3  Solo    G  3v3    V  Boss    4 / 5  Scale    B  Floor    T  Timing"
 
 
 func make_boss() -> void:
@@ -93,6 +104,7 @@ func place(unit: Sprite2D, anchor: Vector2, squad: bool) -> void:
 
 
 func set_formation(mode: String, scale_px: int) -> void:
+	rest_hero()
 	formation = mode
 	zoom = scale_px
 	var squad := mode.begins_with("3v")
@@ -124,6 +136,7 @@ func set_group(group: bool) -> void:
 
 
 func set_timing(equal: bool) -> void:
+	rest_hero()
 	equal_timing = equal
 	var squad := formation.begins_with("3v")
 	var actors := heroes + enemies if squad else units
@@ -139,6 +152,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed or event.echo:
 		return
 	match event.keycode:
+		KEY_A:
+			play_attack(not event.shift_pressed)
 		KEY_B:
 			set_floor($Background/Backdrop.color.is_equal_approx(SLATE))
 		KEY_1, KEY_3:
@@ -149,3 +164,39 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			set_formation(formation, 4 if event.keycode == KEY_4 else 5)
 		KEY_T:
 			set_timing(not equal_timing)
+
+
+func play_attack(lunge: bool) -> void:
+	if attacking:
+		return
+	if not attack_strip:
+		push_warning("Missing processed attack strip: " + ATTACK_PATH)
+		return
+	attacking = true
+	lunging = lunge
+	attack_home = $Hero.position
+	$Hero.texture = attack_strip
+	var player := $Hero/AnimationPlayer as AnimationPlayer
+	player.play("attack_equal_NE" if equal_timing else "attack_NE")
+	player.advance(0)
+	update_attack_offset()
+
+
+func update_attack_offset() -> void:
+	if attacking and lunging:
+		# Whole texel offsets, including a 46 px diagonal extension at 5x.
+		var offsets := [Vector2.ZERO, Vector2(7, -6), Vector2(3, -3), Vector2.ZERO]
+		$Hero.position = attack_home + offsets[$Hero.frame] * zoom
+
+
+func rest_hero() -> void:
+	if attacking:
+		attacking = false
+		$Hero.position = attack_home
+		$Hero.texture = idle_strip
+
+
+func finish_attack(clip: StringName) -> void:
+	if attacking and clip in [&"attack_NE", &"attack_equal_NE"]:
+		rest_hero()
+		$Hero/AnimationPlayer.play("equal_NE" if equal_timing else "idle_NE")
