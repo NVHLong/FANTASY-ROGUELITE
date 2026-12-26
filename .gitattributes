@@ -1,2 +1,6 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+art/**/raw/**/*.png filter=lfs diff=lfs merge=lfs -text
+art/**/raw/**/*.gif filter=lfs diff=lfs merge=lfs -text
+art/**/raw/**/*.vox filter=lfs diff=lfs merge=lfs -text
+art/**/raw/**/*.glb filter=lfs diff=lfs merge=lfs -text

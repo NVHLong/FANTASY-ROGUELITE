@@ -1,0 +1,9 @@
+.godot/
+*.translation
+__pycache__/
+.venv/
+node_modules/
+tools/nb3-pixel-character-craft/
+tools/ply2d/
+.agents/skills/nb3-pixel-character-craft/
+.assetcaches/

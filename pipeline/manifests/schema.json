@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "FANTASY-ROGUELITE metadata.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "category",
+    "profile",
+    "view",
+    "lighting",
+    "aspect_ratio",
+    "file"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$"
+    },
+    "category": {
+      "enum": [
+        "references",
+        "characters",
+        "monsters",
+        "vfx",
+        "environments",
+        "props",
+        "cards",
+        "ui"
+      ]
+    },
+    "profile": {
+      "const": "heroic_128"
+    },
+    "view": {
+      "const": "iso8"
+    },
+    "lighting": {
+      "const": "top_left"
+    },
+    "aspect_ratio": {
+      "const": "9:16"
+    },
+    "file": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+\\.(png|gif|vox|glb)$"
+    },
+    "frames": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "cell_px": {
+      "const": 128
+    },
+    "direction": {
+      "enum": [
+        "N",
+        "NE",
+        "E",
+        "SE",
+        "S",
+        "SW",
+        "W",
+        "NW"
+      ]
+    },
+    "fps": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    }
+  },
+  "if": {
+    "properties": {
+      "category": {
+        "enum": [
+          "characters",
+          "monsters"
+        ]
+      }
+    }
+  },
+  "then": {
+    "required": [
+      "frames",
+      "cell_px",
+      "direction",
+      "fps"
+    ],
+    "properties": {
+      "file": {
+        "pattern": "\\.png$"
+      }
+    }
+  }
+}
