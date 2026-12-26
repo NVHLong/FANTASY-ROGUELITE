@@ -19,6 +19,22 @@ var heading := Label.new()
 
 
 const ATTACK_PATH := "res://hero_001_attack_NE_strip.png"
+const MOB_ATTACK := preload("res://mob_001_attack_SW_strip.png")
+const FLASH := preload("res://impact.gdshader")
+const DASH_TIME := 0.15
+const HITSTOP := 0.05
+const RETURN_TIME := 0.18
+const ATTACK_TIME := 0.44
+const IMPACT := DASH_TIME + 0.14
+const RETURN_START := DASH_TIME + ATTACK_TIME + HITSTOP
+const TOTAL := RETURN_START + RETURN_TIME
+
+var actor: Sprite2D
+var target: Sprite2D
+var home_texture: Texture2D
+var target_home: Vector2
+var contact: Vector2
+var motion: Tween
 var attack_strip: Texture2D
 var attack_home := Vector2.ZERO
 var attacking := false
@@ -28,14 +44,17 @@ var lunging := false
 func _ready() -> void:
 	if ResourceLoader.exists(ATTACK_PATH):
 		attack_strip = load(ATTACK_PATH)
-	$Hero/AnimationPlayer.animation_finished.connect(finish_attack)
-	$Hero.frame_changed.connect(update_attack_offset)
 	set_floor(true)
 	for i in [2, 3]:
 		var copy := $Hero.duplicate() as Sprite2D
 		copy.name = "Hero%d" % i
 		add_child(copy)
 		heroes.append(copy)
+	for fighter in [$Hero, $Mob]:
+		fighter.get_node("AnimationPlayer").animation_finished.connect(finish_attack)
+		fighter.frame_changed.connect(update_attack_offset.bind(fighter))
+		fighter.material = ShaderMaterial.new()
+		fighter.material.shader = FLASH
 	make_boss()
 	for unit in heroes + enemies + [boss]:
 		add_bar(unit)
@@ -43,7 +62,7 @@ func _ready() -> void:
 	heading.add_theme_font_size_override("font_size", 32)
 	$HUD.add_child(heading)
 	set_formation(formation, zoom)
-	get_window().title = "A  Attack   Shift+A  Stationary   1 / 3  Solo    G  3v3    V  Boss    4 / 5  Scale    B  Floor    T  Timing"
+	get_window().title = "A / E  Attack   Space / Shift+Space  Dash   1 / 3  Solo    G  3v3    V  Boss    4 / 5  Scale    B  Floor    T  Timing"
 
 
 func make_boss() -> void:
@@ -81,6 +100,7 @@ func add_bar(unit: Sprite2D) -> void:
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var overlay := Node2D.new()
 	overlay.name = "Overlay"
+	overlay.top_level = true
 	unit.add_child(overlay)
 	overlay.add_child(bar)
 	var fill := ColorRect.new()
@@ -99,12 +119,12 @@ func place(unit: Sprite2D, anchor: Vector2, squad: bool) -> void:
 	unit.position = anchor.round()
 	var bar := unit.get_node("Overlay/HP") as ColorRect
 	bar.visible = squad
-	unit.get_node("Overlay").scale = Vector2.ONE / zoom
+	unit.get_node("Overlay").global_position = unit.position
 	bar.position = Vector2(-70, (7 if unit == boss else 4) * zoom + 10)
 
 
 func set_formation(mode: String, scale_px: int) -> void:
-	rest_hero()
+	cancel_preview()
 	formation = mode
 	zoom = scale_px
 	var squad := mode.begins_with("3v")
@@ -136,7 +156,7 @@ func set_group(group: bool) -> void:
 
 
 func set_timing(equal: bool) -> void:
-	rest_hero()
+	cancel_preview()
 	equal_timing = equal
 	var squad := formation.begins_with("3v")
 	var actors := heroes + enemies if squad else units
@@ -154,6 +174,11 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	match event.keycode:
 		KEY_A:
 			play_attack(not event.shift_pressed)
+		KEY_E:
+			play_attack(not event.shift_pressed, true)
+		KEY_SPACE, KEY_C, KEY_X:
+			play_dash(event.shift_pressed or event.keycode == KEY_X)
+			get_viewport().set_input_as_handled()
 		KEY_B:
 			set_floor($Background/Backdrop.color.is_equal_approx(SLATE))
 		KEY_1, KEY_3:
@@ -166,37 +191,100 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			set_timing(not equal_timing)
 
 
-func play_attack(lunge: bool) -> void:
-	if attacking:
-		return
-	if not attack_strip:
-		push_warning("Missing processed attack strip: " + ATTACK_PATH)
-		return
+func begin_attack(reverse: bool) -> void:
+	actor = $Mob if reverse else $Hero
+	target = $Hero if reverse else $Mob
+	attack_home = actor.position
+	target_home = target.position
+	home_texture = actor.texture
 	attacking = true
+	actor.texture = MOB_ATTACK if reverse else attack_strip
+	# The goblin sheet was shifted three texels right to fit the dagger.
+	actor.offset.x = -3 if reverse else 0
+
+
+func play_attack(lunge: bool, reverse := false) -> void:
+	if attacking or (not reverse and not attack_strip):
+		return
+	begin_attack(reverse)
 	lunging = lunge
-	attack_home = $Hero.position
-	$Hero.texture = attack_strip
-	var player := $Hero/AnimationPlayer as AnimationPlayer
-	player.play("attack_equal_NE" if equal_timing else "attack_NE")
+	var player := actor.get_node("AnimationPlayer") as AnimationPlayer
+	player.play(("attack_equal_" if equal_timing else "attack_") + str(actor.get_meta("direction")))
 	player.advance(0)
-	update_attack_offset()
+	update_attack_offset(actor)
 
 
-func update_attack_offset() -> void:
-	if attacking and lunging:
-		# Whole texel offsets, including a 46 px diagonal extension at 5x.
-		var offsets := [Vector2.ZERO, Vector2(7, -6), Vector2(3, -3), Vector2.ZERO]
-		$Hero.position = attack_home + offsets[$Hero.frame] * zoom
+func move_unit(unit: Sprite2D, ground: Vector2, lift := 0.0) -> void:
+	unit.position = ground.round()
+	# Move only the body vertically. The shadow tracks the ground projection.
+	unit.offset.y = -26 - round(lift / zoom)
 
 
-func rest_hero() -> void:
-	if attacking:
-		attacking = false
-		$Hero.position = attack_home
-		$Hero.texture = idle_strip
+
+func update_attack_offset(unit: Sprite2D) -> void:
+	if attacking and lunging and unit == actor:
+		var steps := [Vector2.ZERO, Vector2(7, -6), Vector2(3, -3), Vector2.ZERO]
+		var sign_x := -1 if actor == $Mob else 1
+		move_unit(actor, attack_home + steps[actor.frame] * zoom * sign_x)
+
+
+func play_dash(reverse := false) -> void:
+	if attacking or (not reverse and not attack_strip):
+		return
+	begin_attack(reverse)
+	# Position the F2 weapon tip against the opposite torso at either zoom.
+	contact = target_home + (Vector2(36, -24) if reverse else Vector2(-36, 6)) * zoom
+	var player := actor.get_node("AnimationPlayer") as AnimationPlayer
+	player.play("attack_SW" if reverse else "attack_NE")
+	player.advance(0)
+	player.pause()
+	target.get_node("AnimationPlayer").pause()
+	motion = create_tween()
+	motion.tween_method(sample_dash, 0.0, TOTAL, TOTAL)
+	motion.tween_callback(finish_dash)
+
+
+func sample_dash(time: float) -> void:
+	var elapsed := maxf(0.0, time - IMPACT - HITSTOP)
+	var hit := time >= IMPACT
+	var pose_time := 0.14 + elapsed if hit else maxf(0.0, time - DASH_TIME)
+	actor.get_node("AnimationPlayer").seek(minf(pose_time, ATTACK_TIME - 0.001), true)
+	var returning := time >= RETURN_START
+	var t := (time - RETURN_START) / RETURN_TIME if returning else minf(time / DASH_TIME, 1.0)
+	var travel := t * t * (3.0 - 2.0 * t) if returning else (1.0 - t) * (1.0 - t)
+	move_unit(actor, contact.lerp(attack_home, travel), 20.0 * sin(PI * t))
+	var flash := 0.82 * (1.0 - smoothstep(0.0, 0.07, elapsed)) if hit else 0.0
+	target.material.set_shader_parameter("strength", flash)
+	var recoil := smoothstep(0.0, 0.055, elapsed) * (1.0 - smoothstep(0.055, 0.21, elapsed))
+	var direction := Vector2(4, -3) if actor == $Hero else Vector2(-4, 3)
+	move_unit(target, target_home + direction * zoom * recoil)
+
+
+func restore_units() -> void:
+	attacking = false
+	lunging = false
+	actor.texture = home_texture
+	actor.offset.x = 0
+	move_unit(actor, attack_home)
+	move_unit(target, target_home)
+	target.material.set_shader_parameter("strength", 0.0)
+
+
+func cancel_preview() -> void:
+	if not attacking:
+		return
+	if motion and motion.is_valid():
+		motion.kill()
+	restore_units()
+
+
+func finish_dash() -> void:
+	motion = null
+	target.get_node("AnimationPlayer").play()
+	finish_attack(&"attack_SW" if actor == $Mob else &"attack_NE")
 
 
 func finish_attack(clip: StringName) -> void:
-	if attacking and clip in [&"attack_NE", &"attack_equal_NE"]:
-		rest_hero()
-		$Hero/AnimationPlayer.play("equal_NE" if equal_timing else "idle_NE")
+	if attacking and clip.begins_with("attack_"):
+		restore_units()
+		actor.get_node("AnimationPlayer").play(("equal_" if equal_timing else "idle_") + str(actor.get_meta("direction")))

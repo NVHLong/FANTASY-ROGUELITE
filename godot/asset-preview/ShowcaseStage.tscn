@@ -63,7 +63,7 @@ tracks/0/keys = {
 _data = {&"attack_NE": SubResource("attack_NE"), &"attack_equal_NE": SubResource("attack_equal_NE"), &"idle_NE": SubResource("ShortNeutral"), &"equal_NE": SubResource("Equal")}
 
 [sub_resource type="AnimationLibrary" id="Library_SW"]
-_data = {&"idle_SW": SubResource("ShortNeutral"), &"equal_SW": SubResource("Equal")}
+_data = {&"attack_SW": SubResource("attack_NE"), &"attack_equal_SW": SubResource("attack_equal_NE"), &"idle_SW": SubResource("ShortNeutral"), &"equal_SW": SubResource("Equal")}
 
 [node name="ShowcaseStage" instance=ExtResource("1_stage")]
 y_sort_enabled = true

@@ -11,7 +11,7 @@ import numpy as np
 from PIL import Image
 
 from clean_ref import components, keyed_grid
-from slice_idle import runs
+
 
 FOOT_Y = 58
 
@@ -34,12 +34,6 @@ def segment(pixels):
         pose[~body] = 0
         poses.append((left, body, pose))
     return sorted(poses, key=lambda item: item[0])
-
-
-def front_center(row, east):
-    spans = runs(row, 1)
-    start, end = spans[-1 if east else 0]
-    return (start + end) / 2
 
 
 def front_boot(body, bottom, pitch, east):
@@ -84,7 +78,7 @@ def despill_edges(frame, reference):
     return Image.fromarray(rgba.astype(np.uint8))
 
 
-def slice_action(image, reference, east=True, pitch=None):
+def slice_action(image, reference, east=True, pitch=None, front_x=None):
     isolated = segment(np.array(image.convert("RGBA")))
     # The final recovery is the standing reference pose; use its height
     # independently of sword reach. Never normalize individual frames.
@@ -96,12 +90,15 @@ def slice_action(image, reference, east=True, pitch=None):
         raise ValueError("Invalid pitch")
     alpha = np.array(reference.convert("RGBA"))[:, :, 3] > 0
     feet = np.flatnonzero(alpha[54:59].any(axis=0))
-    offset = front_center(alpha[FOOT_Y], east) - (feet[0] + feet[-1] + 1) / 2
+    offset = front_boot(alpha, FOOT_Y + 1, 1, east) - (feet[0] + feet[-1] + 1) / 2
     poses = []
     reach = 0
     for source_x, body, pixels in isolated:
         bottom = np.flatnonzero(body.any(axis=1))[-1] + 1
         front = front_boot(body, bottom, pitch, east)
+        # Explicit landmark for a foot occluded by a ground-level weapon.
+        if front_x and front_x[len(poses)] >= 0:
+            front = front_x[len(poses)] - source_x
         center = front - offset * pitch
         reach = max(reach, center / pitch, (body.shape[1] - center) / pitch)
         poses.append((body, pixels, center, bottom))
@@ -131,9 +128,17 @@ def slice_action(image, reference, east=True, pitch=None):
         frames.append(despill_edges(frame, reference))
     extent = max(max(pad - f.getbbox()[0], f.getbbox()[2] - pad) for f in frames)
     width = max(64, 16 * ((extent + 8) // 8))
+    # Reuse spare space opposite the blade before widening the entire sheet.
+    lo = min(f.getbbox()[0] for f in frames)
+    hi = max(f.getbbox()[2] for f in frames)
+    if hi - lo <= 64:
+        width = 64
+    margin = min(1, (width - (hi - lo)) // 2)
+    start_x = min(lo - margin, max(hi + margin - width, pad - width // 2))
+    print("Origin correction", start_x + width // 2 - pad)
     cells = []
     for i, frame in enumerate(frames, 1):
-        cell = frame.crop((pad - width // 2, 0, pad + width // 2, 64))
+        cell = frame.crop((start_x, 0, start_x + width, 64))
         print("Frame", i, "cell", cell.size, "bounds", cell.getbbox())
         cells.append(cell)
     return cells
@@ -169,14 +174,18 @@ if __name__ == "__main__":
     parser.add_argument("sheet", type=Path)
     parser.add_argument("--pitch", type=float, help="Override shared pitch in source pixels")
     parser.add_argument("--stage", action="store_true", help="Copy the PNG into the Godot preview project")
+    parser.add_argument("--front-x", nargs=4, type=float, help="Source front boot x per pose, -1 for automatic")
     args = parser.parse_args()
     src = args.sheet.resolve(strict=True)
-    match = re.fullmatch(r"([a-z0-9_]+)_([a-z0-9]+)_(NE|SW)_1x4(?:_v[0-9]+)?[.](?:png|jpg|jpeg)", src.name)
+    match = re.fullmatch(r"([a-z0-9_]+)_([a-z0-9]+)_(NE|SW)(?:_1x4)?(?:_v[0-9]+)?[.](?:png|jpg|jpeg)", src.name)
     if not match or src.parent.name != "raw" or match[2] == "idle":
         parser.error("Expected raw/<id>_<action>_<NE|SW>_1x4[_vNNN].png or .jpg")
     dest = src.parent.parent / "processed"
+    # In this source the blade joins the boot at ground level in the third pose.
+    if src.name == "mob_001_attack_SW.png" and args.front_x is None:
+        args.front_x = [-1, -1, 800.5, -1]
     with Image.open(src) as sheet, Image.open(dest / f"{match[1]}_ref1_v001_64.png") as ref:
-        cells = slice_action(sheet, ref, match[3] == "NE", args.pitch)
+        cells = slice_action(sheet, ref, match[3] == "NE", args.pitch, args.front_x)
         name = "_".join(match.groups())
         export(cells, dest, name)
     if args.stage:
