@@ -14,7 +14,7 @@ $godot = 'D:\Godot_v4.7.2-stable_win64_console.exe'
 & $godot --path godot/asset-preview --resolution 1080x1920 --script res://smoke.gd
 ```
 
-The pipeline check validates the schema and uses temporary files for both SE idle guide halves. The graphical test samples a solid sprite and two levels of an eight-slice stack in memory. Look for PASS messages.
+The pipeline check validates the schema and uses temporary files for NE and mirrored SW studio_64 idle cards and reference cleanup. The graphical test samples one hero, one to three mobs and two levels of an eight-slice stack at both unit zoom levels in memory. Look for PASS messages.
 
 ## Restore dependencies on a fresh checkout
 
@@ -31,4 +31,3 @@ git -C tools/nb3-pixel-character-craft checkout --detach 519beae0b306bdc26e19b37
 New-Item -ItemType Directory .agents/skills/nb3-pixel-character-craft
 git -C tools/nb3-pixel-character-craft archive HEAD | tar -xf - -C .agents/skills/nb3-pixel-character-craft
 ```
-

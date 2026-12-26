@@ -15,24 +15,45 @@ mouse_filter = 2
 color = Color(0.07, 0.09, 0.14, 1)
 
 [node name="Hero" type="Sprite2D" parent="."]
-position = Vector2(300, 1060)
-scale = Vector2(3, 3)
+position = Vector2(270, 1290)
+scale = Vector2(5, 5)
+offset = Vector2(0, -26)
+metadata/direction = "NE"
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="Hero"]
 
 [node name="Mob" type="Sprite2D" parent="."]
-position = Vector2(780, 660)
-scale = Vector2(3, 3)
+position = Vector2(810, 770)
+scale = Vector2(5, 5)
+offset = Vector2(0, -26)
+metadata/direction = "SW"
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="Mob"]
 
+[node name="Mob2" type="Sprite2D" parent="."]
+position = Vector2(390, 530)
+scale = Vector2(5, 5)
+offset = Vector2(0, -26)
+metadata/direction = "SW"
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="Mob2"]
+
+[node name="Mob3" type="Sprite2D" parent="."]
+position = Vector2(690, 1190)
+scale = Vector2(5, 5)
+offset = Vector2(0, -26)
+metadata/direction = "SW"
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="Mob3"]
+
 [node name="Prop" type="Node2D" parent="."]
-position = Vector2(760, 1220)
+position = Vector2(855, 1430)
 scale = Vector2(4, 4)
 script = ExtResource("1_prop")
 
 [node name="VFX" type="AnimatedSprite2D" parent="."]
 position = Vector2(540, 900)
+scale = Vector2(5, 5)
 
 [node name="HUD" type="CanvasLayer" parent="."]
 

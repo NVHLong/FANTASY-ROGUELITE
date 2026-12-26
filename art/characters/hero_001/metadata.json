@@ -1,0 +1,22 @@
+{
+  "id": "hero_001",
+  "category": "characters",
+  "asset_role": "concept_ref1",
+  "status": "approved",
+  "profile": "studio_64",
+  "view": "iso8",
+  "lighting": "top_left",
+  "aspect_ratio": "9:16",
+  "direction": "NE",
+  "battle_pairing": "NE_vs_SW (Heroes NE lower-left vs Monsters/Boss SW upper-right)",
+  "file": "hero_001_ref1_v001.png",
+  "raw_path": "raw/hero_001_ref1_v001.png",
+  "original_raw_file": "raw/Female_knight_pixel_art_sprite_df1a1e43.png",
+  "source_channel": "google_flow_web_relay",
+  "style_anchor": {
+    "logical_height_px": "40-48",
+    "outline": "thick 1px closed dark espresso-black (#261B1A)",
+    "shading": "max 3 flat shades per material, muted warm-fantasy palette"
+  },
+  "pipeline_notes": "Approved Gate A concept reference. Contains small Gemini sparkle watermark in bottom-right corner on #FF00FF matte; strip watermark cleanly during pipeline extraction."
+}

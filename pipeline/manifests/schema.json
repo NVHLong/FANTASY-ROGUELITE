@@ -3,93 +3,66 @@
   "title": "FANTASY-ROGUELITE metadata.json",
   "type": "object",
   "additionalProperties": false,
-  "required": [
-    "id",
-    "category",
-    "profile",
-    "view",
-    "lighting",
-    "aspect_ratio",
-    "file"
-  ],
+  "required": ["id","category","profile","view","lighting","aspect_ratio","file"],
   "properties": {
-    "id": {
-      "type": "string",
-      "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$"
-    },
-    "category": {
-      "enum": [
-        "references",
-        "characters",
-        "monsters",
-        "vfx",
-        "environments",
-        "props",
-        "cards",
-        "ui"
-      ]
-    },
-    "profile": {
-      "const": "heroic_128"
-    },
-    "view": {
-      "const": "iso8"
-    },
-    "lighting": {
-      "const": "top_left"
-    },
-    "aspect_ratio": {
-      "const": "9:16"
-    },
-    "file": {
-      "type": "string",
-      "pattern": "^[a-z0-9_]+\\.(png|gif|vox|glb)$"
-    },
-    "frames": {
-      "type": "integer",
-      "minimum": 1
-    },
-    "cell_px": {
-      "const": 128
-    },
-    "direction": {
-      "enum": [
-        "N",
-        "NE",
-        "E",
-        "SE",
-        "S",
-        "SW",
-        "W",
-        "NW"
-      ]
-    },
-    "fps": {
-      "type": "number",
-      "exclusiveMinimum": 0
-    }
+    "id": {"type":"string","pattern":"^[a-z][a-z0-9]*(_[a-z0-9]+)*$"},
+    "category": {"enum":["references","characters","monsters","vfx","environments","props","cards","ui"]},
+    "profile": {"const":"studio_64"},
+    "view": {"const":"iso8"},
+    "lighting": {"const":"top_left"},
+    "aspect_ratio": {"const":"9:16"},
+    "file": {"type":"string","pattern":"^[a-z0-9_]+\\.(png|gif|vox|glb)$"},
+    "frames": {"type":"integer","minimum":1},
+    "cell_px": {"enum":[64,128]},
+    "direction": {"enum":["NE","SW"]},
+    "fps": {"type":"number","exclusiveMinimum":0},
+    "wide": {"type":"boolean"},
+    "asset_role": {"enum":["concept_ref1","strip"]},
+    "status": {"type":"string","minLength":1},
+    "battle_pairing": {"type":"string","minLength":1},
+    "raw_path": {"type":"string","pattern":"^raw/[a-zA-Z0-9_-]+\\.png$"},
+    "original_raw_file": {"type":"string","pattern":"^raw/[a-zA-Z0-9_-]+\\.png$"},
+    "source_channel": {"type":"string","minLength":1},
+    "style_anchor": {"type":"object"},
+    "pipeline_notes": {"type":"string","minLength":1}
   },
-  "if": {
-    "properties": {
-      "category": {
-        "enum": [
-          "characters",
-          "monsters"
+  "allOf": [
+    {
+      "if": {"properties":{"category":{"enum":["characters","monsters"]}}},
+      "then": {
+        "required": ["direction"],
+        "properties": {"file":{"pattern":"\\.png$"}},
+        "if": {"required":["asset_role"],"properties":{"asset_role":{"const":"concept_ref1"}}},
+        "then": {"required":["raw_path"]},
+        "else": {"required":["frames","cell_px","fps"]}
+      }
+    },
+    {
+      "if": {"properties":{"category":{"const":"characters"}},"required":["category"]},
+      "then": {"properties":{"direction":{"const":"NE"}}}
+    },
+    {
+      "if": {"properties":{"category":{"const":"monsters"}},"required":["category"]},
+      "then": {"properties":{"direction":{"const":"SW"}}}
+    },
+    {
+      "if": {"properties":{"cell_px":{"const":128}},"required":["cell_px"]},
+      "then": {
+        "anyOf": [
+          {
+            "properties": {"category":{"const":"monsters"},"id":{"const":"boss_001"}},
+            "required": ["category","id"]
+          },
+          {
+            "properties": {"category":{"const":"vfx"},"wide":{"const":true}},
+            "required": ["category","wide"]
+          }
         ]
       }
+    },
+    {
+      "if": {"required":["wide"]},
+      "then": {"properties":{"category":{"const":"vfx"}},"required":["category"]}
     }
-  },
-  "then": {
-    "required": [
-      "frames",
-      "cell_px",
-      "direction",
-      "fps"
-    ],
-    "properties": {
-      "file": {
-        "pattern": "\\.png$"
-      }
-    }
-  }
+  ]
 }
