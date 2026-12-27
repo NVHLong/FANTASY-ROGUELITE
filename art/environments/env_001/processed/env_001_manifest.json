@@ -1,0 +1,765 @@
+{
+  "group": "env_001",
+  "expected_count": 28,
+  "found_count": 28,
+  "bbox_format": "left,top,right,bottom (exclusive end)",
+  "counter_scope": "expected_count, found_count and watermark_pixels_removed are sheet totals; holes and residuals are per sprite",
+  "sprites": [
+    {
+      "id": "env_001_plinth_v001",
+      "source_file": "art/environments/env_001/raw/env_001_plinth_v001.png",
+      "output_path": "art/environments/env_001/processed/env_001_plinth_v001.png",
+      "raw_bbox": [
+        41,
+        112,
+        983,
+        967
+      ],
+      "size": [
+        948,
+        861
+      ],
+      "pivot": [
+        474.0,
+        861
+      ],
+      "pivot_type": "bottom_center",
+      "category": "full_shell",
+      "recommended_layer": "BasePlinth",
+      "expected_count": 1,
+      "found_count": 1,
+      "watermark_pixels_removed": 1591,
+      "enclosed_holes_cleared": 8,
+      "residual_magenta_pixels": 0
+    },
+    {
+      "id": "cottage_1story_nw_se",
+      "source_file": "art/environments/env_001/raw/env_001_arch_v001.png",
+      "output_path": "art/environments/env_001/processed/arch/cottage_1story_nw_se.png",
+      "raw_bbox": [
+        36,
+        177,
+        468,
+        615
+      ],
+      "size": [
+        438,
+        444
+      ],
+      "pivot": [
+        219.0,
+        444
+      ],
+      "pivot_type": "bottom_center",
+      "category": "arch",
+      "recommended_layer": "YSortWorld",
+      "expected_count": 3,
+      "found_count": 3,
+      "watermark_pixels_removed": 864,
+      "enclosed_holes_cleared": 0,
+      "residual_magenta_pixels": 0
+    },
+    {
+      "id": "archway_stone_nw_se",
+      "source_file": "art/environments/env_001/raw/env_001_arch_v001.png",
+      "output_path": "art/environments/env_001/processed/arch/archway_stone_nw_se.png",
+      "raw_bbox": [
+        518,
+        170,
+        870,
+        613
+      ],
+      "size": [
+        358,
+        449
+      ],
+      "pivot": [
+        179.0,
+        449
+      ],
+      "pivot_type": "bottom_center",
+      "category": "arch",
+      "recommended_layer": "YSortWorld",
+      "expected_count": 3,
+      "found_count": 3,
+      "watermark_pixels_removed": 864,
+      "enclosed_holes_cleared": 0,
+      "residual_magenta_pixels": 0
+    },
+    {
+      "id": "tree_oak_round",
+      "source_file": "art/environments/env_001/raw/env_001_arch_v001.png",
+      "output_path": "art/environments/env_001/processed/arch/tree_oak_round.png",
+      "raw_bbox": [
+        918,
+        142,
+        1308,
+        614
+      ],
+      "size": [
+        396,
+        478
+      ],
+      "pivot": [
+        198.0,
+        478
+      ],
+      "pivot_type": "bottom_center",
+      "category": "arch",
+      "recommended_layer": "YSortWorld",
+      "expected_count": 3,
+      "found_count": 3,
+      "watermark_pixels_removed": 864,
+      "enclosed_holes_cleared": 3,
+      "residual_magenta_pixels": 0
+    },
+    {
+      "id": "house_2story_se",
+      "source_file": "art/environments/env_001/raw/env_001_arch_tall_corner_v001.png",
+      "output_path": "art/environments/env_001/processed/arch/house_2story_se.png",
+      "raw_bbox": [
+        39,
+        92,
+        495,
+        666
+      ],
+      "size": [
+        462,
+        580
+      ],
+      "pivot": [
+        231.0,
+        580
+      ],
+      "pivot_type": "bottom_center",
+      "category": "arch",
+      "recommended_layer": "YSortWorld",
+      "expected_count": 3,
+      "found_count": 3,
+      "watermark_pixels_removed": 808,
+      "enclosed_holes_cleared": 0,
+      "residual_magenta_pixels": 0
+    },
+    {
+      "id": "bastion_corner_north",
+      "source_file": "art/environments/env_001/raw/env_001_arch_tall_corner_v001.png",
+      "output_path": "art/environments/env_001/processed/arch/bastion_corner_north.png",
+      "raw_bbox": [
+        534,
+        168,
+        903,
+        666
+      ],
+      "size": [
+        375,
+        504
+      ],
+      "pivot": [
+        187.5,
+        504
+      ],
+      "pivot_type": "bottom_center",
+      "category": "arch",
+      "recommended_layer": "YSortWorld",
+      "expected_count": 3,
+      "found_count": 3,
+      "watermark_pixels_removed": 808,
+      "enclosed_holes_cleared": 0,
+      "residual_magenta_pixels": 0
+    },
+    {
+      "id": "shed_firewood_annex",
+      "source_file": "art/environments/env_001/raw/env_001_arch_tall_corner_v001.png",
+      "output_path": "art/environments/env_001/processed/arch/shed_firewood_annex.png",
+      "raw_bbox": [
+        956,
+        285,
+        1299,
+        662
+      ],
+      "size": [
+        349,
+        383
+      ],
+      "pivot": [
+        174.5,
+        383
+      ],
+      "pivot_type": "bottom_center",
+      "category": "arch",
+      "recommended_layer": "YSortWorld",
+      "expected_count": 3,
+      "found_count": 3,
+      "watermark_pixels_removed": 808,
+      "enclosed_holes_cleared": 2,
+      "residual_magenta_pixels": 0
+    },
+    {
+      "id": "well_stone_village",
+      "source_file": "art/environments/env_001/raw/env_001_village_landmarks_v001.png",
+      "output_path": "art/environments/env_001/processed/landmarks/well_stone_village.png",
+      "raw_bbox": [
+        88,
+        163,
+        401,
+        586
+      ],
+      "size": [
+        319,
+        429
+      ],
+      "pivot": [
+        159.5,
+        429
+      ],
+      "pivot_type": "bottom_center",
+      "category": "landmark",
+      "recommended_layer": "YSortWorld",
+      "expected_count": 3,
+      "found_count": 3,
+      "watermark_pixels_removed": 864,
+      "enclosed_holes_cleared": 8,
+      "residual_magenta_pixels": 0
+    },
+    {
+      "id": "market_stall_nw_se",
+      "source_file": "art/environments/env_001/raw/env_001_village_landmarks_v001.png",
+      "output_path": "art/environments/env_001/processed/landmarks/market_stall_nw_se.png",
+      "raw_bbox": [
+        486,
+        186,
+        862,
+        588
+      ],
+      "size": [
+        382,
+        408
+      ],
+      "pivot": [
+        191.0,
+        408
+      ],
+      "pivot_type": "bottom_center",
+      "category": "landmark",
+      "recommended_layer": "YSortWorld",
+      "expected_count": 3,
+      "found_count": 3,
+      "watermark_pixels_removed": 864,
+      "enclosed_holes_cleared": 7,
+      "residual_magenta_pixels": 0
+    },
+    {
+      "id": "handcart_wooden_2wheel",
+      "source_file": "art/environments/env_001/raw/env_001_village_landmarks_v001.png",
+      "output_path": "art/environments/env_001/processed/landmarks/handcart_wooden_2wheel.png",
+      "raw_bbox": [
+        901,
+        285,
+        1260,
+        584
+      ],
+      "size": [
+        365,
+        305
+      ],
+      "pivot": [
+        182.5,
+        305
+      ],
+      "pivot_type": "bottom_center",
+      "category": "landmark",
+      "recommended_layer": "YSortWorld",
+      "expected_count": 3,
+      "found_count": 3,
+      "watermark_pixels_removed": 864,
+      "enclosed_holes_cleared": 7,
+      "residual_magenta_pixels": 0
+    },
+    {
+      "id": "bush_leafy",
+      "source_file": "art/environments/env_001/raw/env_001_props_flora_v001.png",
+      "output_path": "art/environments/env_001/processed/props_flora/bush_leafy.png",
+      "raw_bbox": [
+        154,
+        224,
+        544,
+        546
+      ],
+      "size": [
+        396,
+        328
+      ],
+      "pivot": [
+        198.0,
+        328
+      ],
+      "pivot_type": "bottom_center",
+      "category": "prop",
+      "recommended_layer": "YSortWorld",
+      "expected_count": 9,
+      "found_count": 9,
+      "watermark_pixels_removed": 3281,
+      "enclosed_holes_cleared": 0,
+      "residual_magenta_pixels": 0
+    },
+    {
+      "id": "wildflower_tuft",
+      "source_file": "art/environments/env_001/raw/env_001_props_flora_v001.png",
+      "output_path": "art/environments/env_001/processed/props_flora/wildflower_tuft.png",
+      "raw_bbox": [
+        814,
+        256,
+        1238,
+        529
+      ],
+      "size": [
+        430,
+        279
+      ],
+      "pivot": [
+        215.0,
+        279
+      ],
+      "pivot_type": "bottom_center",
+      "category": "prop",
+      "recommended_layer": "YSortWorld",
+      "expected_count": 9,
+      "found_count": 9,
+      "watermark_pixels_removed": 3281,
+      "enclosed_holes_cleared": 0,
+      "residual_magenta_pixels": 0
+    },
+    {
+      "id": "ivy_vine_drape",
+      "source_file": "art/environments/env_001/raw/env_001_props_flora_v001.png",
+      "output_path": "art/environments/env_001/processed/props_flora/ivy_vine_drape.png",
+      "raw_bbox": [
+        1512,
+        198,
+        1878,
+        592
+      ],
+      "size": [
+        372,
+        400
+      ],
+      "pivot": [
+        186.0,
+        400
+      ],
+      "pivot_type": "bottom_center",
+      "category": "prop",
+      "recommended_layer": "YSortWorld",
+      "expected_count": 9,
+      "found_count": 9,
+      "watermark_pixels_removed": 3281,
+      "enclosed_holes_cleared": 2,
+      "residual_magenta_pixels": 0
+    },
+    {
+      "id": "crate_wooden_iso",
+      "source_file": "art/environments/env_001/raw/env_001_props_flora_v001.png",
+      "output_path": "art/environments/env_001/processed/props_flora/crate_wooden_iso.png",
+      "raw_bbox": [
+        175,
+        839,
+        523,
+        1212
+      ],
+      "size": [
+        354,
+        379
+      ],
+      "pivot": [
+        177.0,
+        379
+      ],
+      "pivot_type": "bottom_center",
+      "category": "prop",
+      "recommended_layer": "YSortWorld",
+      "expected_count": 9,
+      "found_count": 9,
+      "watermark_pixels_removed": 3281,
+      "enclosed_holes_cleared": 0,
+      "residual_magenta_pixels": 0
+    },
+    {
+      "id": "barrel_wooden_bronze",
+      "source_file": "art/environments/env_001/raw/env_001_props_flora_v001.png",
+      "output_path": "art/environments/env_001/processed/props_flora/barrel_wooden_bronze.png",
+      "raw_bbox": [
+        886,
+        840,
+        1162,
+        1207
+      ],
+      "size": [
+        282,
+        373
+      ],
+      "pivot": [
+        141.0,
+        373
+      ],
+      "pivot_type": "bottom_center",
+      "category": "prop",
+      "recommended_layer": "YSortWorld",
+      "expected_count": 9,
+      "found_count": 9,
+      "watermark_pixels_removed": 3281,
+      "enclosed_holes_cleared": 0,
+      "residual_magenta_pixels": 0
+    },
+    {
+      "id": "flower_pot_terracotta",
+      "source_file": "art/environments/env_001/raw/env_001_props_flora_v001.png",
+      "output_path": "art/environments/env_001/processed/props_flora/flower_pot_terracotta.png",
+      "raw_bbox": [
+        1568,
+        864,
+        1814,
+        1184
+      ],
+      "size": [
+        252,
+        326
+      ],
+      "pivot": [
+        126.0,
+        326
+      ],
+      "pivot_type": "bottom_center",
+      "category": "prop",
+      "recommended_layer": "YSortWorld",
+      "expected_count": 9,
+      "found_count": 9,
+      "watermark_pixels_removed": 3281,
+      "enclosed_holes_cleared": 1,
+      "residual_magenta_pixels": 0
+    },
+    {
+      "id": "rocks_moss_cluster",
+      "source_file": "art/environments/env_001/raw/env_001_props_flora_v001.png",
+      "output_path": "art/environments/env_001/processed/props_flora/rocks_moss_cluster.png",
+      "raw_bbox": [
+        156,
+        1557,
+        544,
+        1835
+      ],
+      "size": [
+        394,
+        284
+      ],
+      "pivot": [
+        197.0,
+        284
+      ],
+      "pivot_type": "bottom_center",
+      "category": "prop",
+      "recommended_layer": "YSortWorld",
+      "expected_count": 9,
+      "found_count": 9,
+      "watermark_pixels_removed": 3281,
+      "enclosed_holes_cleared": 0,
+      "residual_magenta_pixels": 0
+    },
+    {
+      "id": "fence_wood_ne_sw",
+      "source_file": "art/environments/env_001/raw/env_001_props_flora_v001.png",
+      "output_path": "art/environments/env_001/processed/props_flora/fence_wood_ne_sw.png",
+      "raw_bbox": [
+        815,
+        1483,
+        1233,
+        1879
+      ],
+      "size": [
+        424,
+        402
+      ],
+      "pivot": [
+        212.0,
+        402
+      ],
+      "pivot_type": "bottom_center",
+      "category": "prop",
+      "recommended_layer": "YSortWorld",
+      "expected_count": 9,
+      "found_count": 9,
+      "watermark_pixels_removed": 3281,
+      "enclosed_holes_cleared": 3,
+      "residual_magenta_pixels": 0
+    },
+    {
+      "id": "lantern_stone_post",
+      "source_file": "art/environments/env_001/raw/env_001_props_flora_v001.png",
+      "output_path": "art/environments/env_001/processed/props_flora/lantern_stone_post.png",
+      "raw_bbox": [
+        1602,
+        1465,
+        1785,
+        1866
+      ],
+      "size": [
+        189,
+        407
+      ],
+      "pivot": [
+        94.5,
+        407
+      ],
+      "pivot_type": "bottom_center",
+      "category": "prop",
+      "recommended_layer": "YSortWorld",
+      "expected_count": 9,
+      "found_count": 9,
+      "watermark_pixels_removed": 3281,
+      "enclosed_holes_cleared": 0,
+      "residual_magenta_pixels": 0
+    },
+    {
+      "id": "fence_wood_nw_se",
+      "source_file": "art/environments/env_001/raw/env_001_accents_2x2_v001.png",
+      "output_path": "art/environments/env_001/processed/accents/fence_wood_nw_se.png",
+      "raw_bbox": [
+        309,
+        87,
+        611,
+        345
+      ],
+      "size": [
+        308,
+        264
+      ],
+      "pivot": [
+        154.0,
+        264
+      ],
+      "pivot_type": "bottom_center",
+      "category": "accent",
+      "recommended_layer": "YSortWorld",
+      "expected_count": 4,
+      "found_count": 4,
+      "watermark_pixels_removed": 863,
+      "enclosed_holes_cleared": 4,
+      "residual_magenta_pixels": 0
+    },
+    {
+      "id": "hedge_trimmed_sw_ne",
+      "source_file": "art/environments/env_001/raw/env_001_accents_2x2_v001.png",
+      "output_path": "art/environments/env_001/processed/accents/hedge_trimmed_sw_ne.png",
+      "raw_bbox": [
+        710,
+        94,
+        1050,
+        342
+      ],
+      "size": [
+        346,
+        254
+      ],
+      "pivot": [
+        173.0,
+        254
+      ],
+      "pivot_type": "bottom_center",
+      "category": "accent",
+      "recommended_layer": "YSortWorld",
+      "expected_count": 4,
+      "found_count": 4,
+      "watermark_pixels_removed": 863,
+      "enclosed_holes_cleared": 0,
+      "residual_magenta_pixels": 0
+    },
+    {
+      "id": "signpost_crossroads",
+      "source_file": "art/environments/env_001/raw/env_001_accents_2x2_v001.png",
+      "output_path": "art/environments/env_001/processed/accents/signpost_crossroads.png",
+      "raw_bbox": [
+        368,
+        406,
+        549,
+        686
+      ],
+      "size": [
+        187,
+        286
+      ],
+      "pivot": [
+        93.5,
+        286
+      ],
+      "pivot_type": "bottom_center",
+      "category": "accent",
+      "recommended_layer": "YSortWorld",
+      "expected_count": 4,
+      "found_count": 4,
+      "watermark_pixels_removed": 863,
+      "enclosed_holes_cleared": 1,
+      "residual_magenta_pixels": 0
+    },
+    {
+      "id": "column_stump_moss",
+      "source_file": "art/environments/env_001/raw/env_001_accents_2x2_v001.png",
+      "output_path": "art/environments/env_001/processed/accents/column_stump_moss.png",
+      "raw_bbox": [
+        768,
+        444,
+        992,
+        691
+      ],
+      "size": [
+        230,
+        253
+      ],
+      "pivot": [
+        115.0,
+        253
+      ],
+      "pivot_type": "bottom_center",
+      "category": "accent",
+      "recommended_layer": "YSortWorld",
+      "expected_count": 4,
+      "found_count": 4,
+      "watermark_pixels_removed": 863,
+      "enclosed_holes_cleared": 0,
+      "residual_magenta_pixels": 0
+    },
+    {
+      "id": "sparrow_perch",
+      "source_file": "art/environments/env_001/raw/env_001_critters_v001.png",
+      "output_path": "art/environments/env_001/processed/critters/sparrow_perch.png",
+      "raw_bbox": [
+        90,
+        336,
+        267,
+        483
+      ],
+      "size": [
+        183,
+        153
+      ],
+      "pivot": [
+        91.5,
+        153
+      ],
+      "pivot_type": "bottom_center",
+      "category": "critter",
+      "recommended_layer": "AmbientCritters",
+      "expected_count": 5,
+      "found_count": 5,
+      "watermark_pixels_removed": 863,
+      "enclosed_holes_cleared": 1,
+      "residual_magenta_pixels": 0
+    },
+    {
+      "id": "sparrow_flap_a",
+      "source_file": "art/environments/env_001/raw/env_001_critters_v001.png",
+      "output_path": "art/environments/env_001/processed/critters/sparrow_flap_a.png",
+      "raw_bbox": [
+        321,
+        273,
+        509,
+        462
+      ],
+      "size": [
+        194,
+        195
+      ],
+      "pivot": [
+        97.0,
+        97.5
+      ],
+      "pivot_type": "center",
+      "category": "critter",
+      "recommended_layer": "AmbientCritters",
+      "expected_count": 5,
+      "found_count": 5,
+      "watermark_pixels_removed": 863,
+      "enclosed_holes_cleared": 2,
+      "residual_magenta_pixels": 0
+    },
+    {
+      "id": "sparrow_flap_b",
+      "source_file": "art/environments/env_001/raw/env_001_critters_v001.png",
+      "output_path": "art/environments/env_001/processed/critters/sparrow_flap_b.png",
+      "raw_bbox": [
+        557,
+        315,
+        772,
+        472
+      ],
+      "size": [
+        221,
+        163
+      ],
+      "pivot": [
+        110.5,
+        81.5
+      ],
+      "pivot_type": "center",
+      "category": "critter",
+      "recommended_layer": "AmbientCritters",
+      "expected_count": 5,
+      "found_count": 5,
+      "watermark_pixels_removed": 863,
+      "enclosed_holes_cleared": 0,
+      "residual_magenta_pixels": 0
+    },
+    {
+      "id": "squirrel_sit",
+      "source_file": "art/environments/env_001/raw/env_001_critters_v001.png",
+      "output_path": "art/environments/env_001/processed/critters/squirrel_sit.png",
+      "raw_bbox": [
+        835,
+        315,
+        1013,
+        483
+      ],
+      "size": [
+        184,
+        174
+      ],
+      "pivot": [
+        92.0,
+        174
+      ],
+      "pivot_type": "bottom_center",
+      "category": "critter",
+      "recommended_layer": "AmbientCritters",
+      "expected_count": 5,
+      "found_count": 5,
+      "watermark_pixels_removed": 863,
+      "enclosed_holes_cleared": 0,
+      "residual_magenta_pixels": 0
+    },
+    {
+      "id": "cat_sleep_ginger",
+      "source_file": "art/environments/env_001/raw/env_001_critters_v001.png",
+      "output_path": "art/environments/env_001/processed/critters/cat_sleep_ginger.png",
+      "raw_bbox": [
+        1056,
+        362,
+        1265,
+        483
+      ],
+      "size": [
+        215,
+        127
+      ],
+      "pivot": [
+        107.5,
+        127
+      ],
+      "pivot_type": "bottom_center",
+      "category": "critter",
+      "recommended_layer": "AmbientCritters",
+      "expected_count": 5,
+      "found_count": 5,
+      "watermark_pixels_removed": 863,
+      "enclosed_holes_cleared": 0,
+      "residual_magenta_pixels": 0
+    }
+  ]
+}

@@ -1,0 +1,149 @@
+{
+  "sheet_name": "env_001_critters_v001",
+  "source_file": "art/environments/env_001/raw/env_001_critters_v001.png",
+  "watermark_mode": "corner_auto",
+  "padding": 3,
+  "merge_radius": 8,
+  "expected_count": 5,
+  "found_count": 5,
+  "watermark_pixels_removed": 863,
+  "enclosed_holes_cleared": 3,
+  "residual_magenta_pixels": 0,
+  "sprites": [
+    {
+      "id": "sparrow_perch",
+      "source_file": "art/environments/env_001/raw/env_001_critters_v001.png",
+      "output_path": "art/environments/env_001/processed/critters/sparrow_perch.png",
+      "raw_bbox": [
+        90,
+        336,
+        267,
+        483
+      ],
+      "size": [
+        183,
+        153
+      ],
+      "pivot": [
+        91.5,
+        153
+      ],
+      "pivot_type": "bottom_center",
+      "category": "critter",
+      "recommended_layer": "AmbientCritters",
+      "expected_count": 5,
+      "found_count": 5,
+      "watermark_pixels_removed": 863,
+      "enclosed_holes_cleared": 1,
+      "residual_magenta_pixels": 0
+    },
+    {
+      "id": "sparrow_flap_a",
+      "source_file": "art/environments/env_001/raw/env_001_critters_v001.png",
+      "output_path": "art/environments/env_001/processed/critters/sparrow_flap_a.png",
+      "raw_bbox": [
+        321,
+        273,
+        509,
+        462
+      ],
+      "size": [
+        194,
+        195
+      ],
+      "pivot": [
+        97.0,
+        97.5
+      ],
+      "pivot_type": "center",
+      "category": "critter",
+      "recommended_layer": "AmbientCritters",
+      "expected_count": 5,
+      "found_count": 5,
+      "watermark_pixels_removed": 863,
+      "enclosed_holes_cleared": 2,
+      "residual_magenta_pixels": 0
+    },
+    {
+      "id": "sparrow_flap_b",
+      "source_file": "art/environments/env_001/raw/env_001_critters_v001.png",
+      "output_path": "art/environments/env_001/processed/critters/sparrow_flap_b.png",
+      "raw_bbox": [
+        557,
+        315,
+        772,
+        472
+      ],
+      "size": [
+        221,
+        163
+      ],
+      "pivot": [
+        110.5,
+        81.5
+      ],
+      "pivot_type": "center",
+      "category": "critter",
+      "recommended_layer": "AmbientCritters",
+      "expected_count": 5,
+      "found_count": 5,
+      "watermark_pixels_removed": 863,
+      "enclosed_holes_cleared": 0,
+      "residual_magenta_pixels": 0
+    },
+    {
+      "id": "squirrel_sit",
+      "source_file": "art/environments/env_001/raw/env_001_critters_v001.png",
+      "output_path": "art/environments/env_001/processed/critters/squirrel_sit.png",
+      "raw_bbox": [
+        835,
+        315,
+        1013,
+        483
+      ],
+      "size": [
+        184,
+        174
+      ],
+      "pivot": [
+        92.0,
+        174
+      ],
+      "pivot_type": "bottom_center",
+      "category": "critter",
+      "recommended_layer": "AmbientCritters",
+      "expected_count": 5,
+      "found_count": 5,
+      "watermark_pixels_removed": 863,
+      "enclosed_holes_cleared": 0,
+      "residual_magenta_pixels": 0
+    },
+    {
+      "id": "cat_sleep_ginger",
+      "source_file": "art/environments/env_001/raw/env_001_critters_v001.png",
+      "output_path": "art/environments/env_001/processed/critters/cat_sleep_ginger.png",
+      "raw_bbox": [
+        1056,
+        362,
+        1265,
+        483
+      ],
+      "size": [
+        215,
+        127
+      ],
+      "pivot": [
+        107.5,
+        127
+      ],
+      "pivot_type": "bottom_center",
+      "category": "critter",
+      "recommended_layer": "AmbientCritters",
+      "expected_count": 5,
+      "found_count": 5,
+      "watermark_pixels_removed": 863,
+      "enclosed_holes_cleared": 0,
+      "residual_magenta_pixels": 0
+    }
+  ]
+}

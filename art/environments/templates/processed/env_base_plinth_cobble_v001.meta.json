@@ -1,0 +1,41 @@
+{
+  "sheet_name": "env_base_plinth_cobble_v001",
+  "source_file": "art/environments/templates/raw/env_base_plinth_cobble_v001.png",
+  "watermark_mode": "corner_auto",
+  "padding": 3,
+  "merge_radius": 8,
+  "expected_count": 1,
+  "found_count": 1,
+  "watermark_pixels_removed": 1583,
+  "enclosed_holes_cleared": 0,
+  "residual_magenta_pixels": 0,
+  "sprites": [
+    {
+      "id": "env_base_plinth_cobble_v001",
+      "source_file": "art/environments/templates/raw/env_base_plinth_cobble_v001.png",
+      "output_path": "art/environments/templates/processed/env_base_plinth_cobble_v001.png",
+      "raw_bbox": [
+        120,
+        287,
+        903,
+        737
+      ],
+      "size": [
+        789,
+        456
+      ],
+      "pivot": [
+        394.5,
+        456
+      ],
+      "pivot_type": "bottom_center",
+      "category": "base_plinth",
+      "recommended_layer": "BasePlinth",
+      "expected_count": 1,
+      "found_count": 1,
+      "watermark_pixels_removed": 1583,
+      "enclosed_holes_cleared": 0,
+      "residual_magenta_pixels": 0
+    }
+  ]
+}

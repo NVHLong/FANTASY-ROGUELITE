@@ -1,0 +1,257 @@
+{
+  "sheet_name": "env_001_props_flora_v001",
+  "source_file": "art/environments/env_001/raw/env_001_props_flora_v001.png",
+  "watermark_mode": "chroma_star_safe",
+  "padding": 3,
+  "merge_radius": 8,
+  "expected_count": 9,
+  "found_count": 9,
+  "watermark_pixels_removed": 3281,
+  "enclosed_holes_cleared": 6,
+  "residual_magenta_pixels": 0,
+  "sprites": [
+    {
+      "id": "bush_leafy",
+      "source_file": "art/environments/env_001/raw/env_001_props_flora_v001.png",
+      "output_path": "art/environments/env_001/processed/props_flora/bush_leafy.png",
+      "raw_bbox": [
+        154,
+        224,
+        544,
+        546
+      ],
+      "size": [
+        396,
+        328
+      ],
+      "pivot": [
+        198.0,
+        328
+      ],
+      "pivot_type": "bottom_center",
+      "category": "prop",
+      "recommended_layer": "YSortWorld",
+      "expected_count": 9,
+      "found_count": 9,
+      "watermark_pixels_removed": 3281,
+      "enclosed_holes_cleared": 0,
+      "residual_magenta_pixels": 0
+    },
+    {
+      "id": "wildflower_tuft",
+      "source_file": "art/environments/env_001/raw/env_001_props_flora_v001.png",
+      "output_path": "art/environments/env_001/processed/props_flora/wildflower_tuft.png",
+      "raw_bbox": [
+        814,
+        256,
+        1238,
+        529
+      ],
+      "size": [
+        430,
+        279
+      ],
+      "pivot": [
+        215.0,
+        279
+      ],
+      "pivot_type": "bottom_center",
+      "category": "prop",
+      "recommended_layer": "YSortWorld",
+      "expected_count": 9,
+      "found_count": 9,
+      "watermark_pixels_removed": 3281,
+      "enclosed_holes_cleared": 0,
+      "residual_magenta_pixels": 0
+    },
+    {
+      "id": "ivy_vine_drape",
+      "source_file": "art/environments/env_001/raw/env_001_props_flora_v001.png",
+      "output_path": "art/environments/env_001/processed/props_flora/ivy_vine_drape.png",
+      "raw_bbox": [
+        1512,
+        198,
+        1878,
+        592
+      ],
+      "size": [
+        372,
+        400
+      ],
+      "pivot": [
+        186.0,
+        400
+      ],
+      "pivot_type": "bottom_center",
+      "category": "prop",
+      "recommended_layer": "YSortWorld",
+      "expected_count": 9,
+      "found_count": 9,
+      "watermark_pixels_removed": 3281,
+      "enclosed_holes_cleared": 2,
+      "residual_magenta_pixels": 0
+    },
+    {
+      "id": "crate_wooden_iso",
+      "source_file": "art/environments/env_001/raw/env_001_props_flora_v001.png",
+      "output_path": "art/environments/env_001/processed/props_flora/crate_wooden_iso.png",
+      "raw_bbox": [
+        175,
+        839,
+        523,
+        1212
+      ],
+      "size": [
+        354,
+        379
+      ],
+      "pivot": [
+        177.0,
+        379
+      ],
+      "pivot_type": "bottom_center",
+      "category": "prop",
+      "recommended_layer": "YSortWorld",
+      "expected_count": 9,
+      "found_count": 9,
+      "watermark_pixels_removed": 3281,
+      "enclosed_holes_cleared": 0,
+      "residual_magenta_pixels": 0
+    },
+    {
+      "id": "barrel_wooden_bronze",
+      "source_file": "art/environments/env_001/raw/env_001_props_flora_v001.png",
+      "output_path": "art/environments/env_001/processed/props_flora/barrel_wooden_bronze.png",
+      "raw_bbox": [
+        886,
+        840,
+        1162,
+        1207
+      ],
+      "size": [
+        282,
+        373
+      ],
+      "pivot": [
+        141.0,
+        373
+      ],
+      "pivot_type": "bottom_center",
+      "category": "prop",
+      "recommended_layer": "YSortWorld",
+      "expected_count": 9,
+      "found_count": 9,
+      "watermark_pixels_removed": 3281,
+      "enclosed_holes_cleared": 0,
+      "residual_magenta_pixels": 0
+    },
+    {
+      "id": "flower_pot_terracotta",
+      "source_file": "art/environments/env_001/raw/env_001_props_flora_v001.png",
+      "output_path": "art/environments/env_001/processed/props_flora/flower_pot_terracotta.png",
+      "raw_bbox": [
+        1568,
+        864,
+        1814,
+        1184
+      ],
+      "size": [
+        252,
+        326
+      ],
+      "pivot": [
+        126.0,
+        326
+      ],
+      "pivot_type": "bottom_center",
+      "category": "prop",
+      "recommended_layer": "YSortWorld",
+      "expected_count": 9,
+      "found_count": 9,
+      "watermark_pixels_removed": 3281,
+      "enclosed_holes_cleared": 1,
+      "residual_magenta_pixels": 0
+    },
+    {
+      "id": "rocks_moss_cluster",
+      "source_file": "art/environments/env_001/raw/env_001_props_flora_v001.png",
+      "output_path": "art/environments/env_001/processed/props_flora/rocks_moss_cluster.png",
+      "raw_bbox": [
+        156,
+        1557,
+        544,
+        1835
+      ],
+      "size": [
+        394,
+        284
+      ],
+      "pivot": [
+        197.0,
+        284
+      ],
+      "pivot_type": "bottom_center",
+      "category": "prop",
+      "recommended_layer": "YSortWorld",
+      "expected_count": 9,
+      "found_count": 9,
+      "watermark_pixels_removed": 3281,
+      "enclosed_holes_cleared": 0,
+      "residual_magenta_pixels": 0
+    },
+    {
+      "id": "fence_wood_ne_sw",
+      "source_file": "art/environments/env_001/raw/env_001_props_flora_v001.png",
+      "output_path": "art/environments/env_001/processed/props_flora/fence_wood_ne_sw.png",
+      "raw_bbox": [
+        815,
+        1483,
+        1233,
+        1879
+      ],
+      "size": [
+        424,
+        402
+      ],
+      "pivot": [
+        212.0,
+        402
+      ],
+      "pivot_type": "bottom_center",
+      "category": "prop",
+      "recommended_layer": "YSortWorld",
+      "expected_count": 9,
+      "found_count": 9,
+      "watermark_pixels_removed": 3281,
+      "enclosed_holes_cleared": 3,
+      "residual_magenta_pixels": 0
+    },
+    {
+      "id": "lantern_stone_post",
+      "source_file": "art/environments/env_001/raw/env_001_props_flora_v001.png",
+      "output_path": "art/environments/env_001/processed/props_flora/lantern_stone_post.png",
+      "raw_bbox": [
+        1602,
+        1465,
+        1785,
+        1866
+      ],
+      "size": [
+        189,
+        407
+      ],
+      "pivot": [
+        94.5,
+        407
+      ],
+      "pivot_type": "bottom_center",
+      "category": "prop",
+      "recommended_layer": "YSortWorld",
+      "expected_count": 9,
+      "found_count": 9,
+      "watermark_pixels_removed": 3281,
+      "enclosed_holes_cleared": 0,
+      "residual_magenta_pixels": 0
+    }
+  ]
+}

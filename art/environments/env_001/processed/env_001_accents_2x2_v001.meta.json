@@ -1,0 +1,122 @@
+{
+  "sheet_name": "env_001_accents_2x2_v001",
+  "source_file": "art/environments/env_001/raw/env_001_accents_2x2_v001.png",
+  "watermark_mode": "corner_auto",
+  "padding": 3,
+  "merge_radius": 8,
+  "expected_count": 4,
+  "found_count": 4,
+  "watermark_pixels_removed": 863,
+  "enclosed_holes_cleared": 5,
+  "residual_magenta_pixels": 0,
+  "sprites": [
+    {
+      "id": "fence_wood_nw_se",
+      "source_file": "art/environments/env_001/raw/env_001_accents_2x2_v001.png",
+      "output_path": "art/environments/env_001/processed/accents/fence_wood_nw_se.png",
+      "raw_bbox": [
+        309,
+        87,
+        611,
+        345
+      ],
+      "size": [
+        308,
+        264
+      ],
+      "pivot": [
+        154.0,
+        264
+      ],
+      "pivot_type": "bottom_center",
+      "category": "accent",
+      "recommended_layer": "YSortWorld",
+      "expected_count": 4,
+      "found_count": 4,
+      "watermark_pixels_removed": 863,
+      "enclosed_holes_cleared": 4,
+      "residual_magenta_pixels": 0
+    },
+    {
+      "id": "hedge_trimmed_sw_ne",
+      "source_file": "art/environments/env_001/raw/env_001_accents_2x2_v001.png",
+      "output_path": "art/environments/env_001/processed/accents/hedge_trimmed_sw_ne.png",
+      "raw_bbox": [
+        710,
+        94,
+        1050,
+        342
+      ],
+      "size": [
+        346,
+        254
+      ],
+      "pivot": [
+        173.0,
+        254
+      ],
+      "pivot_type": "bottom_center",
+      "category": "accent",
+      "recommended_layer": "YSortWorld",
+      "expected_count": 4,
+      "found_count": 4,
+      "watermark_pixels_removed": 863,
+      "enclosed_holes_cleared": 0,
+      "residual_magenta_pixels": 0
+    },
+    {
+      "id": "signpost_crossroads",
+      "source_file": "art/environments/env_001/raw/env_001_accents_2x2_v001.png",
+      "output_path": "art/environments/env_001/processed/accents/signpost_crossroads.png",
+      "raw_bbox": [
+        368,
+        406,
+        549,
+        686
+      ],
+      "size": [
+        187,
+        286
+      ],
+      "pivot": [
+        93.5,
+        286
+      ],
+      "pivot_type": "bottom_center",
+      "category": "accent",
+      "recommended_layer": "YSortWorld",
+      "expected_count": 4,
+      "found_count": 4,
+      "watermark_pixels_removed": 863,
+      "enclosed_holes_cleared": 1,
+      "residual_magenta_pixels": 0
+    },
+    {
+      "id": "column_stump_moss",
+      "source_file": "art/environments/env_001/raw/env_001_accents_2x2_v001.png",
+      "output_path": "art/environments/env_001/processed/accents/column_stump_moss.png",
+      "raw_bbox": [
+        768,
+        444,
+        992,
+        691
+      ],
+      "size": [
+        230,
+        253
+      ],
+      "pivot": [
+        115.0,
+        253
+      ],
+      "pivot_type": "bottom_center",
+      "category": "accent",
+      "recommended_layer": "YSortWorld",
+      "expected_count": 4,
+      "found_count": 4,
+      "watermark_pixels_removed": 863,
+      "enclosed_holes_cleared": 0,
+      "residual_magenta_pixels": 0
+    }
+  ]
+}

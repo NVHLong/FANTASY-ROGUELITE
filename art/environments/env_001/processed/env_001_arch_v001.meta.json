@@ -1,0 +1,95 @@
+{
+  "sheet_name": "env_001_arch_v001",
+  "source_file": "art/environments/env_001/raw/env_001_arch_v001.png",
+  "watermark_mode": "corner_auto",
+  "padding": 3,
+  "merge_radius": 8,
+  "expected_count": 3,
+  "found_count": 3,
+  "watermark_pixels_removed": 864,
+  "enclosed_holes_cleared": 3,
+  "residual_magenta_pixels": 0,
+  "sprites": [
+    {
+      "id": "cottage_1story_nw_se",
+      "source_file": "art/environments/env_001/raw/env_001_arch_v001.png",
+      "output_path": "art/environments/env_001/processed/arch/cottage_1story_nw_se.png",
+      "raw_bbox": [
+        36,
+        177,
+        468,
+        615
+      ],
+      "size": [
+        438,
+        444
+      ],
+      "pivot": [
+        219.0,
+        444
+      ],
+      "pivot_type": "bottom_center",
+      "category": "arch",
+      "recommended_layer": "YSortWorld",
+      "expected_count": 3,
+      "found_count": 3,
+      "watermark_pixels_removed": 864,
+      "enclosed_holes_cleared": 0,
+      "residual_magenta_pixels": 0
+    },
+    {
+      "id": "archway_stone_nw_se",
+      "source_file": "art/environments/env_001/raw/env_001_arch_v001.png",
+      "output_path": "art/environments/env_001/processed/arch/archway_stone_nw_se.png",
+      "raw_bbox": [
+        518,
+        170,
+        870,
+        613
+      ],
+      "size": [
+        358,
+        449
+      ],
+      "pivot": [
+        179.0,
+        449
+      ],
+      "pivot_type": "bottom_center",
+      "category": "arch",
+      "recommended_layer": "YSortWorld",
+      "expected_count": 3,
+      "found_count": 3,
+      "watermark_pixels_removed": 864,
+      "enclosed_holes_cleared": 0,
+      "residual_magenta_pixels": 0
+    },
+    {
+      "id": "tree_oak_round",
+      "source_file": "art/environments/env_001/raw/env_001_arch_v001.png",
+      "output_path": "art/environments/env_001/processed/arch/tree_oak_round.png",
+      "raw_bbox": [
+        918,
+        142,
+        1308,
+        614
+      ],
+      "size": [
+        396,
+        478
+      ],
+      "pivot": [
+        198.0,
+        478
+      ],
+      "pivot_type": "bottom_center",
+      "category": "arch",
+      "recommended_layer": "YSortWorld",
+      "expected_count": 3,
+      "found_count": 3,
+      "watermark_pixels_removed": 864,
+      "enclosed_holes_cleared": 3,
+      "residual_magenta_pixels": 0
+    }
+  ]
+}

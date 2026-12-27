@@ -1,0 +1,95 @@
+{
+  "sheet_name": "env_001_village_landmarks_v001",
+  "source_file": "art/environments/env_001/raw/env_001_village_landmarks_v001.png",
+  "watermark_mode": "corner_auto",
+  "padding": 3,
+  "merge_radius": 8,
+  "expected_count": 3,
+  "found_count": 3,
+  "watermark_pixels_removed": 864,
+  "enclosed_holes_cleared": 22,
+  "residual_magenta_pixels": 0,
+  "sprites": [
+    {
+      "id": "well_stone_village",
+      "source_file": "art/environments/env_001/raw/env_001_village_landmarks_v001.png",
+      "output_path": "art/environments/env_001/processed/landmarks/well_stone_village.png",
+      "raw_bbox": [
+        88,
+        163,
+        401,
+        586
+      ],
+      "size": [
+        319,
+        429
+      ],
+      "pivot": [
+        159.5,
+        429
+      ],
+      "pivot_type": "bottom_center",
+      "category": "landmark",
+      "recommended_layer": "YSortWorld",
+      "expected_count": 3,
+      "found_count": 3,
+      "watermark_pixels_removed": 864,
+      "enclosed_holes_cleared": 8,
+      "residual_magenta_pixels": 0
+    },
+    {
+      "id": "market_stall_nw_se",
+      "source_file": "art/environments/env_001/raw/env_001_village_landmarks_v001.png",
+      "output_path": "art/environments/env_001/processed/landmarks/market_stall_nw_se.png",
+      "raw_bbox": [
+        486,
+        186,
+        862,
+        588
+      ],
+      "size": [
+        382,
+        408
+      ],
+      "pivot": [
+        191.0,
+        408
+      ],
+      "pivot_type": "bottom_center",
+      "category": "landmark",
+      "recommended_layer": "YSortWorld",
+      "expected_count": 3,
+      "found_count": 3,
+      "watermark_pixels_removed": 864,
+      "enclosed_holes_cleared": 7,
+      "residual_magenta_pixels": 0
+    },
+    {
+      "id": "handcart_wooden_2wheel",
+      "source_file": "art/environments/env_001/raw/env_001_village_landmarks_v001.png",
+      "output_path": "art/environments/env_001/processed/landmarks/handcart_wooden_2wheel.png",
+      "raw_bbox": [
+        901,
+        285,
+        1260,
+        584
+      ],
+      "size": [
+        365,
+        305
+      ],
+      "pivot": [
+        182.5,
+        305
+      ],
+      "pivot_type": "bottom_center",
+      "category": "landmark",
+      "recommended_layer": "YSortWorld",
+      "expected_count": 3,
+      "found_count": 3,
+      "watermark_pixels_removed": 864,
+      "enclosed_holes_cleared": 7,
+      "residual_magenta_pixels": 0
+    }
+  ]
+}

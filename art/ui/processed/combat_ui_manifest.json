@@ -1,0 +1,131 @@
+{
+  "count": 12,
+  "watermark_pixels_removed": {
+    "ui_ornaments_v001": 864,
+    "ui_card_icons_2x2_v001": 865,
+    "ui_card_frames_1x4_v001": 863
+  },
+  "total_residual_magenta_pixels": 0,
+  "assets": [
+    {
+      "id": "hud_mana_socket",
+      "source_file": "art/ui/raw/ui_ornaments_v001.png",
+      "output_path": "art/ui/processed/ornaments/hud_mana_socket.png",
+      "size": [
+        251,
+        267
+      ],
+      "residual_magenta_pixels": 0
+    },
+    {
+      "id": "hud_end_turn_seal",
+      "source_file": "art/ui/raw/ui_ornaments_v001.png",
+      "output_path": "art/ui/processed/ornaments/hud_end_turn_seal.png",
+      "size": [
+        246,
+        246
+      ],
+      "residual_magenta_pixels": 0
+    },
+    {
+      "id": "intent_attack",
+      "source_file": "art/ui/raw/ui_ornaments_v001.png",
+      "output_path": "art/ui/processed/ornaments/intent_attack.png",
+      "size": [
+        227,
+        226
+      ],
+      "residual_magenta_pixels": 0
+    },
+    {
+      "id": "intent_defend",
+      "source_file": "art/ui/raw/ui_ornaments_v001.png",
+      "output_path": "art/ui/processed/ornaments/intent_defend.png",
+      "size": [
+        216,
+        247
+      ],
+      "residual_magenta_pixels": 0
+    },
+    {
+      "id": "icon_sword_strike",
+      "source_file": "art/ui/raw/ui_card_icons_2x2_v001.png",
+      "output_path": "art/ui/processed/card_icons/icon_sword_strike.png",
+      "size": [
+        245,
+        248
+      ],
+      "residual_magenta_pixels": 0
+    },
+    {
+      "id": "icon_greatsword_heavy",
+      "source_file": "art/ui/raw/ui_card_icons_2x2_v001.png",
+      "output_path": "art/ui/processed/card_icons/icon_greatsword_heavy.png",
+      "size": [
+        253,
+        259
+      ],
+      "residual_magenta_pixels": 0
+    },
+    {
+      "id": "icon_shield_guard",
+      "source_file": "art/ui/raw/ui_card_icons_2x2_v001.png",
+      "output_path": "art/ui/processed/card_icons/icon_shield_guard.png",
+      "size": [
+        240,
+        252
+      ],
+      "residual_magenta_pixels": 0
+    },
+    {
+      "id": "icon_flask_heal",
+      "source_file": "art/ui/raw/ui_card_icons_2x2_v001.png",
+      "output_path": "art/ui/processed/card_icons/icon_flask_heal.png",
+      "size": [
+        204,
+        260
+      ],
+      "residual_magenta_pixels": 0
+    },
+    {
+      "id": "frame_attack_blue",
+      "source_file": "art/ui/raw/ui_card_frames_1x4_v001.png",
+      "output_path": "art/ui/processed/card_frames/frame_attack_blue.png",
+      "size": [
+        288,
+        456
+      ],
+      "residual_magenta_pixels": 0
+    },
+    {
+      "id": "frame_heavy_gold",
+      "source_file": "art/ui/raw/ui_card_frames_1x4_v001.png",
+      "output_path": "art/ui/processed/card_frames/frame_heavy_gold.png",
+      "size": [
+        288,
+        456
+      ],
+      "residual_magenta_pixels": 0
+    },
+    {
+      "id": "frame_guard_bronze",
+      "source_file": "art/ui/raw/ui_card_frames_1x4_v001.png",
+      "output_path": "art/ui/processed/card_frames/frame_guard_bronze.png",
+      "size": [
+        288,
+        456
+      ],
+      "residual_magenta_pixels": 0
+    },
+    {
+      "id": "frame_skill_teal",
+      "source_file": "art/ui/raw/ui_card_frames_1x4_v001.png",
+      "output_path": "art/ui/processed/card_frames/frame_skill_teal.png",
+      "size": [
+        288,
+        456
+      ],
+      "residual_magenta_pixels": 0
+    }
+  ]
+}

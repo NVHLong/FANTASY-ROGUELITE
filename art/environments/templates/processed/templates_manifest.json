@@ -1,0 +1,198 @@
+{
+  "group": "templates",
+  "expected_count": 7,
+  "found_count": 7,
+  "bbox_format": "left,top,right,bottom (exclusive end)",
+  "counter_scope": "expected_count, found_count and watermark_pixels_removed are sheet totals; holes and residuals are per sprite",
+  "sprites": [
+    {
+      "id": "env_base_plinth_cobble_v001",
+      "source_file": "art/environments/templates/raw/env_base_plinth_cobble_v001.png",
+      "output_path": "art/environments/templates/processed/env_base_plinth_cobble_v001.png",
+      "raw_bbox": [
+        120,
+        287,
+        903,
+        737
+      ],
+      "size": [
+        789,
+        456
+      ],
+      "pivot": [
+        394.5,
+        456
+      ],
+      "pivot_type": "bottom_center",
+      "category": "base_plinth",
+      "recommended_layer": "BasePlinth",
+      "expected_count": 1,
+      "found_count": 1,
+      "watermark_pixels_removed": 1583,
+      "enclosed_holes_cleared": 0,
+      "residual_magenta_pixels": 0
+    },
+    {
+      "id": "path_dirt_ne_sw",
+      "source_file": "art/environments/templates/raw/env_base_connectors_v001.png",
+      "output_path": "art/environments/templates/processed/connectors/path_dirt_ne_sw.png",
+      "raw_bbox": [
+        24,
+        277,
+        332,
+        437
+      ],
+      "size": [
+        314,
+        166
+      ],
+      "pivot": [
+        157.0,
+        166
+      ],
+      "pivot_type": "bottom_center",
+      "category": "ground_overlay",
+      "recommended_layer": "GroundOverlays",
+      "expected_count": 6,
+      "found_count": 6,
+      "watermark_pixels_removed": 1588,
+      "enclosed_holes_cleared": 0,
+      "residual_magenta_pixels": 0
+    },
+    {
+      "id": "path_cobble_ne_sw",
+      "source_file": "art/environments/templates/raw/env_base_connectors_v001.png",
+      "output_path": "art/environments/templates/processed/connectors/path_cobble_ne_sw.png",
+      "raw_bbox": [
+        359,
+        274,
+        666,
+        440
+      ],
+      "size": [
+        313,
+        172
+      ],
+      "pivot": [
+        156.5,
+        172
+      ],
+      "pivot_type": "bottom_center",
+      "category": "ground_overlay",
+      "recommended_layer": "GroundOverlays",
+      "expected_count": 6,
+      "found_count": 6,
+      "watermark_pixels_removed": 1588,
+      "enclosed_holes_cleared": 0,
+      "residual_magenta_pixels": 0
+    },
+    {
+      "id": "threshold_stone_nw_se",
+      "source_file": "art/environments/templates/raw/env_base_connectors_v001.png",
+      "output_path": "art/environments/templates/processed/connectors/threshold_stone_nw_se.png",
+      "raw_bbox": [
+        700,
+        280,
+        997,
+        440
+      ],
+      "size": [
+        303,
+        166
+      ],
+      "pivot": [
+        151.5,
+        166
+      ],
+      "pivot_type": "bottom_center",
+      "category": "ground_overlay",
+      "recommended_layer": "GroundOverlays",
+      "expected_count": 6,
+      "found_count": 6,
+      "watermark_pixels_removed": 1588,
+      "enclosed_holes_cleared": 0,
+      "residual_magenta_pixels": 0
+    },
+    {
+      "id": "patch_grass_dirt_corner",
+      "source_file": "art/environments/templates/raw/env_base_connectors_v001.png",
+      "output_path": "art/environments/templates/processed/connectors/patch_grass_dirt_corner.png",
+      "raw_bbox": [
+        29,
+        601,
+        322,
+        744
+      ],
+      "size": [
+        299,
+        149
+      ],
+      "pivot": [
+        149.5,
+        149
+      ],
+      "pivot_type": "bottom_center",
+      "category": "ground_overlay",
+      "recommended_layer": "GroundOverlays",
+      "expected_count": 6,
+      "found_count": 6,
+      "watermark_pixels_removed": 1588,
+      "enclosed_holes_cleared": 0,
+      "residual_magenta_pixels": 0
+    },
+    {
+      "id": "strip_grass_wildflower_nw_se",
+      "source_file": "art/environments/templates/raw/env_base_connectors_v001.png",
+      "output_path": "art/environments/templates/processed/connectors/strip_grass_wildflower_nw_se.png",
+      "raw_bbox": [
+        374,
+        601,
+        652,
+        746
+      ],
+      "size": [
+        284,
+        151
+      ],
+      "pivot": [
+        142.0,
+        151
+      ],
+      "pivot_type": "bottom_center",
+      "category": "ground_overlay",
+      "recommended_layer": "GroundOverlays",
+      "expected_count": 6,
+      "found_count": 6,
+      "watermark_pixels_removed": 1588,
+      "enclosed_holes_cleared": 0,
+      "residual_magenta_pixels": 0
+    },
+    {
+      "id": "patch_cobble_to_grass_l",
+      "source_file": "art/environments/templates/raw/env_base_connectors_v001.png",
+      "output_path": "art/environments/templates/processed/connectors/patch_cobble_to_grass_l.png",
+      "raw_bbox": [
+        735,
+        590,
+        996,
+        754
+      ],
+      "size": [
+        267,
+        170
+      ],
+      "pivot": [
+        133.5,
+        170
+      ],
+      "pivot_type": "bottom_center",
+      "category": "ground_overlay",
+      "recommended_layer": "GroundOverlays",
+      "expected_count": 6,
+      "found_count": 6,
+      "watermark_pixels_removed": 1588,
+      "enclosed_holes_cleared": 0,
+      "residual_magenta_pixels": 0
+    }
+  ]
+}

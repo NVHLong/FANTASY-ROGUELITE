@@ -1,0 +1,95 @@
+{
+  "sheet_name": "env_001_arch_tall_corner_v001",
+  "source_file": "art/environments/env_001/raw/env_001_arch_tall_corner_v001.png",
+  "watermark_mode": "corner_auto",
+  "padding": 3,
+  "merge_radius": 8,
+  "expected_count": 3,
+  "found_count": 3,
+  "watermark_pixels_removed": 808,
+  "enclosed_holes_cleared": 2,
+  "residual_magenta_pixels": 0,
+  "sprites": [
+    {
+      "id": "house_2story_se",
+      "source_file": "art/environments/env_001/raw/env_001_arch_tall_corner_v001.png",
+      "output_path": "art/environments/env_001/processed/arch/house_2story_se.png",
+      "raw_bbox": [
+        39,
+        92,
+        495,
+        666
+      ],
+      "size": [
+        462,
+        580
+      ],
+      "pivot": [
+        231.0,
+        580
+      ],
+      "pivot_type": "bottom_center",
+      "category": "arch",
+      "recommended_layer": "YSortWorld",
+      "expected_count": 3,
+      "found_count": 3,
+      "watermark_pixels_removed": 808,
+      "enclosed_holes_cleared": 0,
+      "residual_magenta_pixels": 0
+    },
+    {
+      "id": "bastion_corner_north",
+      "source_file": "art/environments/env_001/raw/env_001_arch_tall_corner_v001.png",
+      "output_path": "art/environments/env_001/processed/arch/bastion_corner_north.png",
+      "raw_bbox": [
+        534,
+        168,
+        903,
+        666
+      ],
+      "size": [
+        375,
+        504
+      ],
+      "pivot": [
+        187.5,
+        504
+      ],
+      "pivot_type": "bottom_center",
+      "category": "arch",
+      "recommended_layer": "YSortWorld",
+      "expected_count": 3,
+      "found_count": 3,
+      "watermark_pixels_removed": 808,
+      "enclosed_holes_cleared": 0,
+      "residual_magenta_pixels": 0
+    },
+    {
+      "id": "shed_firewood_annex",
+      "source_file": "art/environments/env_001/raw/env_001_arch_tall_corner_v001.png",
+      "output_path": "art/environments/env_001/processed/arch/shed_firewood_annex.png",
+      "raw_bbox": [
+        956,
+        285,
+        1299,
+        662
+      ],
+      "size": [
+        349,
+        383
+      ],
+      "pivot": [
+        174.5,
+        383
+      ],
+      "pivot_type": "bottom_center",
+      "category": "arch",
+      "recommended_layer": "YSortWorld",
+      "expected_count": 3,
+      "found_count": 3,
+      "watermark_pixels_removed": 808,
+      "enclosed_holes_cleared": 2,
+      "residual_magenta_pixels": 0
+    }
+  ]
+}
