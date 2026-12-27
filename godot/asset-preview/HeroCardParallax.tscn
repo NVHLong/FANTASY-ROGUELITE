@@ -1,0 +1,165 @@
+[gd_scene load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://hero_card/hero_card_parallax.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://hero_card/assets/ui_hero_card_window_mask.png" id="2_mask"]
+[ext_resource type="Texture2D" path="res://hero_card/assets/ui_hero_card_pedestal_stone_v001.png" id="3_pedestal"]
+[ext_resource type="Texture2D" path="res://hero_card/assets/hero_001_card_front_sprite_v001.png" id="4_hero"]
+[ext_resource type="Texture2D" path="res://hero_card/assets/ui_hero_card_frame_hollow_v001.png" id="5_frame"]
+[ext_resource type="Shader" path="res://hero_card/shaders/hero_card_backdrop.gdshader" id="6_backdrop_sh"]
+[ext_resource type="Shader" path="res://hero_card/shaders/hero_card_soft_shadow.gdshader" id="7_shadow_sh"]
+[ext_resource type="Shader" path="res://hero_card/shaders/hero_card_foil.gdshader" id="8_foil_sh"]
+[ext_resource type="Shader" path="res://hero_card/shaders/hero_card_tilt.gdshader" id="9_tilt_sh"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_backdrop"]
+shader = ExtResource("6_backdrop_sh")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_plinth_shadow"]
+shader = ExtResource("7_shadow_sh")
+shader_parameter/shadow_color = Color(0.035, 0.051, 0.078, 0.48)
+shader_parameter/softness = 0.46
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_boot_shadow"]
+shader = ExtResource("7_shadow_sh")
+shader_parameter/shadow_color = Color(0.094, 0.071, 0.102, 0.44)
+shader_parameter/softness = 0.52
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_foil"]
+shader = ExtResource("8_foil_sh")
+shader_parameter/tilt = Vector2(0, 0)
+shader_parameter/intensity = 0.14
+shader_parameter/band_width = 0.16
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_tilt"]
+shader = ExtResource("9_tilt_sh")
+shader_parameter/tilt = Vector2(0, 0)
+shader_parameter/max_angle_deg = 7.5
+shader_parameter/fov = 3.2
+shader_parameter/edge_glare = 0.10
+
+[node name="HeroCardParallax" type="Node2D"]
+texture_filter = 1
+script = ExtResource("1_script")
+
+[node name="StageBackdrop" type="ColorRect" parent="."]
+offset_right = 1080.0
+offset_bottom = 1920.0
+mouse_filter = 2
+color = Color(0.11, 0.133, 0.169, 1)
+
+[node name="CardViewport" type="SubViewport" parent="."]
+transparent_bg = true
+handle_input_locally = false
+canvas_item_default_texture_filter = 0
+size = Vector2i(560, 740)
+render_target_update_mode = 4
+
+[node name="CardRoot" type="Node2D" parent="CardViewport"]
+position = Vector2(280, 370)
+
+[node name="WindowMask" type="Sprite2D" parent="CardViewport/CardRoot"]
+clip_children = 1
+texture = ExtResource("2_mask")
+
+[node name="BackdropRect" type="ColorRect" parent="CardViewport/CardRoot/WindowMask"]
+material = SubResource("ShaderMaterial_backdrop")
+offset_left = -310.0
+offset_top = -410.0
+offset_right = 310.0
+offset_bottom = 410.0
+mouse_filter = 2
+
+[node name="DustParticles" type="CPUParticles2D" parent="CardViewport/CardRoot/WindowMask"]
+position = Vector2(0, -10)
+amount = 24
+lifetime = 4.2
+preprocess = 2.0
+emission_shape = 3
+emission_rect_extents = Vector2(150, 210)
+direction = Vector2(0, -1)
+spread = 28.0
+gravity = Vector2(0, -6)
+initial_velocity_min = 6.0
+initial_velocity_max = 16.0
+scale_amount_min = 2.0
+scale_amount_max = 4.0
+color = Color(0.96, 0.85, 0.48, 0.65)
+
+[node name="PedestalLayer" type="Node2D" parent="CardViewport/CardRoot/WindowMask"]
+position = Vector2(0, 114)
+
+[node name="PlinthShadow" type="ColorRect" parent="CardViewport/CardRoot/WindowMask/PedestalLayer"]
+material = SubResource("ShaderMaterial_plinth_shadow")
+offset_left = -168.0
+offset_top = 42.0
+offset_right = 168.0
+offset_bottom = 132.0
+mouse_filter = 2
+
+[node name="PedestalSprite" type="Sprite2D" parent="CardViewport/CardRoot/WindowMask/PedestalLayer"]
+scale = Vector2(0.57, 0.57)
+texture = ExtResource("3_pedestal")
+
+[node name="HeroShadowLayer" type="Node2D" parent="CardViewport/CardRoot/WindowMask"]
+position = Vector2(14, -40)
+
+[node name="BootContactShadow" type="ColorRect" parent="CardViewport/CardRoot/WindowMask/HeroShadowLayer"]
+material = SubResource("ShaderMaterial_boot_shadow")
+offset_left = -96.0
+offset_top = 114.0
+offset_right = 56.0
+offset_bottom = 156.0
+mouse_filter = 2
+
+[node name="HeroCastShadow" type="Sprite2D" parent="CardViewport/CardRoot/WindowMask/HeroShadowLayer"]
+modulate = Color(0.08, 0.06, 0.1, 0.22)
+position = Vector2(4, 134)
+scale = Vector2(0.36, 0.16)
+skew = 0.34
+texture = ExtResource("4_hero")
+offset = Vector2(0, -240)
+
+[node name="FrameSprite" type="Sprite2D" parent="CardViewport/CardRoot"]
+texture = ExtResource("5_frame")
+
+[node name="HeroLayer" type="Node2D" parent="CardViewport/CardRoot"]
+position = Vector2(14, -40)
+
+[node name="HeroSprite" type="Sprite2D" parent="CardViewport/CardRoot/HeroLayer"]
+scale = Vector2(0.47, 0.47)
+texture = ExtResource("4_hero")
+
+[node name="FoilGlare" type="Sprite2D" parent="CardViewport/CardRoot"]
+material = SubResource("ShaderMaterial_foil")
+texture = ExtResource("5_frame")
+
+[node name="NameplateLabel" type="Label" parent="CardViewport/CardRoot"]
+visible = false
+offset_left = -110.0
+offset_top = 258.0
+offset_right = 110.0
+offset_bottom = 294.0
+theme_override_colors/font_color = Color(0.95, 0.9, 0.76, 1)
+theme_override_colors/font_outline_color = Color(0.14, 0.1, 0.09, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 24
+text = "AURELIA"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CardDisplay" type="Sprite2D" parent="."]
+material = SubResource("ShaderMaterial_tilt")
+position = Vector2(540, 930)
+scale = Vector2(1.85, 1.85)
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="StatusLabel" type="Label" parent="HUD"]
+offset_left = 40.0
+offset_top = 1830.0
+offset_right = 1040.0
+offset_bottom = 1890.0
+theme_override_colors/font_color = Color(0.82, 0.88, 0.92, 0.88)
+theme_override_font_sizes/font_size = 22
+text = "Mode A (X/Y Parallax | Nearest)   |   [T] Mode   [P] Drift: ON   [L] Label: OFF"
+horizontal_alignment = 1
+vertical_alignment = 1

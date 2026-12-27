@@ -1,0 +1,68 @@
+[
+  {
+    "id": "hero_001_card_front_sprite_v001",
+    "source": "art/characters/hero_001/raw/hero_001_card_front_sprite_v001.png",
+    "output": "art/characters/hero_001/processed/hero_001_card_front_sprite_v001.png",
+    "raw_size": [
+      1344,
+      756
+    ],
+    "size": [
+      591,
+      601
+    ],
+    "bbox": [
+      419,
+      83,
+      1004,
+      678
+    ],
+    "watermark_pixels_removed": 864,
+    "enclosed_holes_cleared": 1,
+    "residual_magenta_pixels": 0
+  },
+  {
+    "id": "ui_hero_card_frame_hollow_v001",
+    "source": "art/ui/ui/raw/ui_hero_card_frame_hollow_v001.png",
+    "output": "art/ui/processed/ui_hero_card_frame_hollow_v001.png",
+    "raw_size": [
+      1344,
+      756
+    ],
+    "size": [
+      444,
+      610
+    ],
+    "bbox": [
+      453,
+      76,
+      891,
+      680
+    ],
+    "watermark_pixels_removed": 861,
+    "enclosed_holes_cleared": 5,
+    "residual_magenta_pixels": 0
+  },
+  {
+    "id": "ui_hero_card_pedestal_stone_v001",
+    "source": "art/ui/ui/raw/ui_hero_card_pedestal_stone_v001.png",
+    "output": "art/ui/processed/ui_hero_card_pedestal_stone_v001.png",
+    "raw_size": [
+      1344,
+      756
+    ],
+    "size": [
+      546,
+      400
+    ],
+    "bbox": [
+      402,
+      236,
+      942,
+      630
+    ],
+    "watermark_pixels_removed": 861,
+    "enclosed_holes_cleared": 0,
+    "residual_magenta_pixels": 0
+  }
+]
