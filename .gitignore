@@ -7,3 +7,6 @@ tools/nb3-pixel-character-craft/
 tools/ply2d/
 .agents/skills/nb3-pixel-character-craft/
 .assetcaches/
+tmp/
+output/
+godot/previews/
