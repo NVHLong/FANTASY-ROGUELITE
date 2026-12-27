@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ZoneLightingPreset" format=3]
+
+[ext_resource type="Script" path="res://ZoneLightingPreset.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+zenith = Color(0.345, 0.615, 0.752, 1)
+haze = Color(0.693, 0.906, 0.877, 1)
+cloud = Color(1.0000, 0.9686, 0.8667, 1)
+shade = Color(0.703, 0.813, 0.842, 1)
+sunlight = Color(1.0000, 0.9059, 0.6353, 1)
+shadow_color = Color(0.141176, 0.196078, 0.282353, 0.4)
+rim = Color(1.000000, 0.901961, 0.658824, 1)
+terrain = Color(1.0000, 0.9804, 0.9451, 1)

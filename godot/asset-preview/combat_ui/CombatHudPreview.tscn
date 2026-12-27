@@ -1,0 +1,182 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://combat_ui/combat_hud_preview.gd" id="0_script"]
+[ext_resource type="PackedScene" path="res://combat_ui/CombatCard.tscn" id="1_card"]
+[ext_resource type="PackedScene" path="res://combat_ui/EnemyIntentBadge.tscn" id="2_intent"]
+[ext_resource type="Texture2D" path="res://combat_ui/assets/hud_mana_socket.png" id="3_mana"]
+[ext_resource type="Texture2D" path="res://combat_ui/assets/hud_end_turn_seal.png" id="4_endturn"]
+[ext_resource type="Texture2D" path="res://combat_ui/assets/icon_sword_strike.png" id="5_strike"]
+[ext_resource type="Texture2D" path="res://combat_ui/assets/icon_greatsword_heavy.png" id="6_heavy"]
+[ext_resource type="Texture2D" path="res://combat_ui/assets/icon_shield_guard.png" id="7_guard"]
+[ext_resource type="Texture2D" path="res://combat_ui/assets/icon_flask_heal.png" id="8_heal"]
+[ext_resource type="Shader" path="res://combat_ui/shaders/dock_weave.gdshader" id="9_dock_sh"]
+[ext_resource type="Script" path="res://combat_ui/dock_trim_preview.gd" id="10_trim"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_dock"]
+shader = ExtResource("9_dock_sh")
+
+[node name="CombatHudPreview" type="Control"]
+texture_filter = 1
+custom_minimum_size = Vector2(1080, 1920)
+offset_right = 1080.0
+offset_bottom = 1920.0
+script = ExtResource("0_script")
+
+[node name="StageBg" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.106, 0.157, 0.22, 1)
+
+[node name="PreviewHeader" type="Label" parent="."]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 48.0
+offset_right = 1056.0
+offset_bottom = 104.0
+theme_override_colors/font_color = Color(0.95, 0.92, 0.84, 0.92)
+theme_override_font_sizes/font_size = 21
+text = "COMBAT UI DIRECTION A  |  COMPACT HAND  |  MANA 3/3  |  [1-4] Expand  [C] Mana  [R] Reset"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="EnemyIntents" type="HBoxContainer" parent="."]
+layout_mode = 0
+offset_left = 340.0
+offset_top = 600.0
+offset_right = 740.0
+offset_bottom = 720.0
+theme_override_constants/separation = 110
+alignment = 1
+
+[node name="AttackIntent" parent="EnemyIntents" instance=ExtResource("2_intent")]
+layout_mode = 2
+intent_type = "attack"
+value = 12
+
+[node name="DefendIntent" parent="EnemyIntents" instance=ExtResource("2_intent")]
+layout_mode = 2
+intent_type = "defend"
+value = 8
+
+[node name="BottomDock" type="ColorRect" parent="."]
+material = SubResource("ShaderMaterial_dock")
+layout_mode = 0
+offset_top = 1470.0
+offset_right = 1080.0
+offset_bottom = 1920.0
+mouse_filter = 2
+
+[node name="BrassTrim" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("10_trim")
+
+[node name="CardRowAnchor" type="Marker2D" parent="."]
+position = Vector2(80, 1615)
+
+[node name="ManaAnchor" type="Marker2D" parent="."]
+position = Vector2(135, 1470)
+
+[node name="EndTurnAnchor" type="Marker2D" parent="."]
+position = Vector2(945, 1470)
+
+[node name="ManaSocket" type="TextureRect" parent="."]
+texture_filter = 1
+layout_mode = 0
+offset_left = 55.0
+offset_top = 1387.0
+offset_right = 215.0
+offset_bottom = 1553.0
+texture = ExtResource("3_mana")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ManaLabel" type="Label" parent="ManaSocket"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 0.992, 0.961, 1)
+theme_override_colors/font_outline_color = Color(0.05, 0.14, 0.22, 1)
+theme_override_constants/outline_size = 7
+theme_override_font_sizes/font_size = 38
+text = "3/3"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="EndTurnSeal" type="TextureButton" parent="."]
+texture_filter = 1
+layout_mode = 0
+offset_left = 867.0
+offset_top = 1392.0
+offset_right = 1023.0
+offset_bottom = 1548.0
+texture_normal = ExtResource("4_endturn")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="HandRow" type="Control" parent="."]
+layout_mode = 0
+offset_right = 1080.0
+offset_bottom = 1920.0
+mouse_filter = 2
+
+[node name="CardStrike" parent="HandRow" instance=ExtResource("1_card")]
+layout_mode = 0
+offset_left = 80.0
+offset_top = 1615.0
+offset_right = 295.0
+offset_bottom = 1867.0
+card_type = "attack"
+title = "STRIKE"
+cost = 1
+description = "Deal 6 damage."
+icon_texture = ExtResource("5_strike")
+
+[node name="CardHeavy" parent="HandRow" instance=ExtResource("1_card")]
+layout_mode = 0
+offset_left = 315.0
+offset_top = 1615.0
+offset_right = 530.0
+offset_bottom = 1867.0
+card_type = "heavy"
+title = "HEAVY"
+cost = 2
+description = "Deal 12 damage."
+icon_texture = ExtResource("6_heavy")
+
+[node name="CardGuard" parent="HandRow" instance=ExtResource("1_card")]
+layout_mode = 0
+offset_left = 550.0
+offset_top = 1615.0
+offset_right = 765.0
+offset_bottom = 1867.0
+card_type = "guard"
+title = "GUARD"
+cost = 1
+description = "Gain 7 Block."
+icon_texture = ExtResource("7_guard")
+
+[node name="CardHeal" parent="HandRow" instance=ExtResource("1_card")]
+layout_mode = 0
+offset_left = 785.0
+offset_top = 1615.0
+offset_right = 1000.0
+offset_bottom = 1867.0
+card_type = "skill"
+title = "HEAL"
+cost = 1
+description = "Restore 8 HP."
+icon_texture = ExtResource("8_heal")
