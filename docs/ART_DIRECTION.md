@@ -1,8 +1,8 @@
 # FANTASY-ROGUELITE — Visual Direction Lock (`ART_DIRECTION.md`)
 
-**Status:** Stage 2 APPROVED & LOCKED — Updated for Approved `hero_001_ref1` (`studio_64` Chunky Anchor · True Isometric `NE ↔ SW`)  
-**Technical Baseline:** [PIXEL_STANDARDS.md](PIXEL_STANDARDS.md) *(pipeline migration to `studio_64` owned by Codex)* · [ASSET_NAMING.md](ASSET_NAMING.md) · [schema.json](../pipeline/manifests/schema.json)  
-**Target Style:** Chunky Warm-Fantasy Tactical Pixel RPG (`studio_64` · `iso8` · `9:16` Portrait · `1080×1920`)
+**Status:** Stage 2 LOCKED — Cutaway Isometric 2:1 Diorama + Daylight Sky + Navy-Brass UI (Approved Combat Mockup `2e00c7ec.png` · `studio_64` `5×` · `NE ↔ SW`)  
+**Technical Baseline:** [PIXEL_STANDARDS.md](PIXEL_STANDARDS.md) · [ASSET_NAMING.md](ASSET_NAMING.md) · [schema.json](../pipeline/manifests/schema.json)  
+**Target Style:** Chunky Warm-Fantasy Tactical Pixel RPG (`studio_64` · `iso8` · `9:16` Portrait · `1080×1920` / Logical `216×384`)
 
 ---
 
@@ -99,13 +99,15 @@ FANTASY-ROGUELITE pairs **compact, chunky Sword-of-Convallaria-inspired tactical
 
 ## 3. Lighting & Outline Rules
 
-### 3.1 Lighting Rule (`lighting: "top_left"`)
+### 3.1 Lighting Rule (`lighting: "top_left"`) & `UnitHarmony` Shader
 - **Key Light:** Screen-space **top-left (`~45°` upper-left)** across every asset category.
   - Upper-left planes of hair crowns, pauldrons, shield rims, sword edges, and floor bevels receive the brightest flat shade.
   - Lower-right planes step cleanly through 1–2 darker flat tones (max 3 shades per material).
-- **Ground Contact Shadow:**
-  - **NEVER bake ground shadows into sprite PNGs** (characters, monsters, VFX, or `ply2d` source views).
-  - Rendered at runtime by Godot directly beneath the foot anchor, offset slightly lower-right: flat pixel ellipse in **Cool Indigo-Slate `#1E2333` at `45%` alpha**.
+- **2-Tier Runtime Unit Shadows (NEVER baked into sprite PNGs):**
+  1. **Contact Shadow:** Tight dark grounded pixel ellipse directly beneath `foot_y = 58` (`#1E2333` @ `50%` alpha).
+  2. **Skewed Silhouette Cast Shadow:** Angled down-right along the top-left key-light vector (`#1E2333` @ `28–35%` alpha) so units anchor solidly onto the cobblestone plinth.
+- **`UnitHarmony` Shader + `ZoneLightingPreset` Resource:**
+  - All Layer 3 units receive a lightweight runtime `UnitHarmony` shader driven by a swappable `ZoneLightingPreset` resource: **warm top-left rim light** (`#F7E3AA` subtle edge lift) + **cool slate-olive ambient tint** so sprites blend seamlessly across daylight, twilight, or spire skies without rebaking sprite art.
 - **Flip Rule:** Never horizontally flip a final lit sprite without correcting top-left key light and handedness. Generate `SW` enemies natively with `top_left` lighting (only greyscale pose guides may be flipped before generation).
 
 ### 3.2 Outline & Pixel Craft Rule
@@ -144,63 +146,68 @@ All enemies face **`SW`** (3/4 front-left toward Hero at lower-left) with native
 | `mob_003` | **Ashen Bone-Sentinel** *(Armored Frontline)* | Upright `~42–46` logical px tall inside `64×64`; weathered sandstone-ivory skull with cyan eye-glints, cracked verdigris-bronze heater shield & notched spear, tattered slate waistcloth. | `#D6CEBC`, `#4E727C`, `#8A6843`, `#45C7BE` |
 | `boss_001` | **Verdant Golem Warden** *(Sanctuary Boss)* | Towering `~72–88` logical px tall inside a **`128×128` boss canvas** rendered at **`5×` (`640×640` screen px)** with matching `studio_64` chunky pixel block density; broad moss-draped sandstone torso, glowing molten-amber rune core in chest, massive cracked stone fists with teal inlays. | `#A39B8B`, `#547D47`, `#E88B2E`, `#4FA8B5` |
 
-### 4.3 Environments (2) — `art/environments/<id>/` (`9:16` Portrait Isometric Battle Layout)
+### 4.3 Locked 6-Layer Vertical 9:16 Composition (`1080×1920` · Logical `216×384` · `5×` Scale)
 
-Both arenas target `1080×1920` and align with `ShowcaseStage.tscn`:
+Locked from approved combat mockup **`2e00c7ec.png`**. Every battle scene composes **6 strictly separated layers** at `1080×1920` (`216×384` logical pixel grid, `5×` integer unit scale, `foot_y = 58`):
+
+| Layer | Name | Composition & Technical Specification |
+|---|---|---|
+| **Layer 0** | **Sky & Clouds** | Swappable vertical gradient sky (daylight cerulean → pale sunlit glow; swappable per biome/act) + semi-pixel drifting clouds. **Strictly NO vanishing-point horizon.** |
+| **Layer 1** | **Atmosphere & Floating Debris** | Soft diagonal **top-left golden god rays** (`#F7E3AA`) + subtle pale mist & small floating stone pebbles drifting beneath the diorama plinth. |
+| **Layer 2** | **Floating Cutaway 2:1 Diorama Plinth (`env_001`)** | Floating **2:1 isometric diorama plinth** with a **thick stone-and-soil cutaway slab** underneath. **Flat, obstacle-free central cobblestone arena** widened to fit **`3v3`** and **`3v(Boss+2)`** formations cleanly. **L-shaped NW/NE perimeter village framing** (compact cottages, mossy walls, shrubs) kept tightly at the rear edges so combat slots stay 100% unobstructed. |
+| **Layer 3** | **Units, Shadows & `UnitHarmony`** | Razor-sharp `studio_64` units (`5×` = `320 px` cell, `foot_y = 58`; `boss_001` / wide VFX `128×128` @ `5×` = `640 px`) with **2-tier shadows** (grounded contact + skewed down-right silhouette) and **`UnitHarmony` shader** (warm top-left rim light + cool slate-olive ambient tint) driven by a reusable **`ZoneLightingPreset`** resource. |
+| **Layer 4** | **Bottom Navy-Brass Dock (~24%)** | Lower `~24%` of screen (`y ≈ 1460–1920`): deep **slate-navy textured dock** (`#1A2333` / `#222E42`) with a **low-contrast `2:1` diamond weave** pattern and **antique-brass hairline corner trim** (`#B88F48` / `#E5C470`). |
+| **Layer 5** | **Flanking HUD, Cards & Combat Indicators** | **Symmetrical flanking controls:** **Mana crystal** in ornate brass/stone socket (bottom-left) ↔ **crimson wax-seal hourglass `End Turn`** button (bottom-right). **Taller portrait class-tinted card frames** with **empty upper-left cost sockets** centered in the dock, plus crisp world-space **HP bars** and **sword/shield intent icons** on units. |
+
+> **Mandatory Asset Separation Rule:** Never slice a flattened composite mockup into game assets. Author and ship **Sky (Layer 0)**, **Diorama Plinth (`env_001_plinth_v001`)**, **UI Ornaments (`ui_ornaments_v001`)**, **Blank Class-Tinted Card Frames (`ui_card_frames_1x4_v001`)**, and **Card Art Icons (`ui_card_icons_2x2_v001`)** as independent, reusable layers so skies, zones, card rarities, and skill icons swap freely at runtime.
 
 ```text
-+------------------------------------------+  y = 0
-|  TOP HUD / WAVE & BOSS BAR SAFE ZONE     |  (0 – 220)   Sky / upper canopy
++------------------------------------------+  y = 0    [Layer 0] Swappable Gradient Sky + Semi-Pixel Clouds (No Horizon)
+|  TOP HUD / WAVE & BOSS BAR SAFE ZONE     |  (0–220)  [Layer 1] Top-Left Diagonal God Rays
 +------------------------------------------+  y = 220
-|  UPPER BACKDROP (Archway / Spires / Sky) |  (220 – 520) Atmospheric depth
-+------------------------------------------+  y = 520
-|                  [ MOB / BOSS (SW) ]     |  (520 – 820) Anchor: (780, 660)
-|                        (780, 660)        |
-|               [ VFX CLASH ]              |  (820 – 980) Anchor: (540, 900)
-|                 (540, 900)               |
-|    [ HERO (NE) ]                         |  (980 – 1360) Hero: (300, 1060)
-|    (300, 1060)         [ PROP (ply2d) ]  |               Prop: (760, 1220)
-+------------------------------------------+  y = 1360
-|  LOWER FOREGROUND / VIGNETTE MARGIN      |  (1360 – 1550) Quiet dark edge
-+------------------------------------------+  y = 1550
-|  [Card 1]  [Card 2]  [Card 3]  [Card 4]  |  (1550 – 1920) HUD HBox: x 48..1032,
-|   228x290   228x290   228x290   228x290  |                y 1570..1860, gap 24
-+------------------------------------------+  y = 1920
+|   [NW/NE L-Shaped Compact Village Rim]   |  (220–500) [Layer 2] Floating Cutaway 2:1 Diorama Plinth
+|          [ 3× MOB / BOSS+2 (SW) ]        |  (500–820)           Flat Widened Cobblestone Arena (3v3 & 3v(Boss+2))
+|                 [ VFX ]                  |  (820–980) [Layer 3] studio_64 Units (5x) + 2-Tier Shadows + UnitHarmony
+|        [ 3× HERO (NE) ]    [ PROP ]      |  (980–1320)
+|      [Thick Stone-and-Soil Cutaway]      |  (1320–1460) [Layer 1] Pale Mist + Floating Pebbles Beneath Plinth
++------------------------------------------+  y = 1460  [Layer 4] Deep Slate-Navy Dock (~24%, 2:1 Weave + Brass Trim)
+| [Mana]  [Card] [Card] [Card] [Card] [End]|  (1460–1920) [Layer 5] Symmetrical Mana Crystal / Crimson Wax-Seal Hourglass
++------------------------------------------+  y = 1920              + Taller Portrait Class-Tinted Cards (Empty Sockets)
 ```
 
-| ID | Name | Visual Composition | Lighting & Quiet Zone Rules |
+| ID | Name | Diorama Plinth Composition (Layer 2) | Lighting Preset (`ZoneLightingPreset`) |
 |---|---|---|---|
-| `env_001` | **Overgrown Sanctuary** *(Pilot Wave 1)* | Sun-dappled mossy limestone isometric courtyard (`2:1` diamond flagstones). Crumbling vine-draped stone archway & sunlit canopy at upper-left (`y: 0–520`). Clean, uncluttered stone battle floor across `y: 520–1360`. Deep pine-moss shadow ledge at `y: 1360–1920`. | Warm golden sunbeams slanting from top-left (`#F7E3AA`). Central floor stays quiet and low-contrast so `NE` Hero and `SW` Mob silhouettes read instantly. |
-| `env_002` | **Crystalline Spire Terrace** | Sunlit alabaster sky-terrace. Twin glacier-teal crystal obelisks framing the upper edges against cerulean sky (`y: 0–520`). Pale marble isometric battle floor with subtle inlaid brass compass lines (`y: 520–1360`). Deep slate-blue balustrade shadow at `y: 1360–1920`. | Crisp top-left daylight with teal crystal rim reflections. Floor avoids harsh dark checkerboard patterns. |
+| `env_001` | **Overgrown Sanctuary** *(Pilot Wave 1)* | Floating cutaway 2:1 isometric cobblestone plaza (`env_001_plinth_v001`), thick layered limestone-and-soil cutaway slab, compact L-shaped NW/NE village cottages & mossy archway framing rear edges, wide flat obstacle-free central arena for `3v3` & `3v(Boss+2)`. | Daylight Cerulean Sky + Warm Top-Left God Rays (`#F7E3AA`) + Cool Slate-Olive Ambient Tint. |
+| `env_002` | **Crystalline Spire Terrace** | Floating cutaway 2:1 alabaster-marble citadel slab with carved stone underside, compact L-shaped NW/NE glacier-teal crystal obelisks & balustrades, wide flat inlaid-brass arena floor. | High-Altitude Sky + Crisp Pale-Gold Top-Left Rim + Cool Slate-Blue Ambient Tint. |
 
 ---
 
-## 5. Card Layout Hierarchy (`art/cards/<id>/`)
+## 5. Card & HUD Layout Hierarchy (`art/cards/<id>/` & `art/ui/`)
 
-Cards display inside `ShowcaseStage.tscn` `HUD/Cards` (`HBoxContainer`: `x: 48..1032`, `y: 1570..1860`, `24 px` gap) → **4 cards × `228×290` px** on `1080×1920`.
+Cards sit centered inside the **Layer 4 Slate-Navy Dock** (lower `~24%` of `1080×1920`), symmetrically flanked by the **Mana crystal socket (left)** and **crimson wax-seal hourglass `End Turn` (right)**.
 
-- **Zero Baked AI Text:** All card art assets leave title ribbons, cost orbs, and stat boxes completely blank so Godot renders crisp pixel-font typography dynamically.
+- **Modular Frame + Icon Separation:** Blank **taller portrait class-tinted card frames** (`ui_card_frames_1x4_v001`) and **card art icons** (`ui_card_icons_2x2_v001`) are authored as separate layers and composited dynamically in Godot.
+- **Zero Baked AI Text:** All frames leave upper-left cost sockets, title ribbons, and stat/effect boxes completely blank so Godot renders crisp pixel-font typography and numbers dynamically.
 - **Dual-Use Hero Cards (`card_hero_001`..`003`):** Hero Cards always use **front / 3/4-front portrait framing** (since in-battle Hero sprites face `NE` rear-right) and serve **both the Battle Card HUD and the Codex / Collection view**.
 
 ### 5.1 Skill Card Hierarchy (`card_skill_*`)
-1. **Energy Cost Orb (Top-Left Corner, `44×44` screen px):** High-contrast sapphire/gold gem overlapping the upper-left corner.
-2. **Rarity Frame & Corner Flourish (Full Perimeter, `12 px` border):** Color-coded per Section 2.5 with top-left bevel highlight.
-3. **Illustration Window (`196×144` screen px, upper-middle):** Crisp pixel-art action scene matching the warm-fantasy palette.
-4. **Title Ribbon (`196×34` screen px):** Blank dark bevelled plate for pixel-font card title.
-5. **Type & Effect Band (`196×72` screen px):** Blank recessed slate-parchment panel for compact icon badge + stat text.
+1. **Empty Upper-Left Cost Socket:** Bevelled brass/stone circular socket overlapping the upper-left frame corner for dynamic Mana cost digits.
+2. **Taller Portrait Class-Tinted Frame:** Class-tinted & rarity-trimmed antique-brass bevel border (`ui_card_frames_1x4_v001`) with top-left key-light highlight.
+3. **Modular Art Window (Upper-Middle):** Swappable pixel-art icon (`ui_card_icons_2x2_v001`) against a dark high-contrast backing.
+4. **Blank Title Ribbon & Effect Panel (Lower Third):** Clean dark-slate plate + recessed parchment-slate box for crisp runtime text and sword/shield icon tags.
 
 ### 5.2 Hero Card Hierarchy (`card_hero_*` — Battle HUD + Codex / Collection)
-1. **Class Sigil Badge (Top-Left Corner, `44×44` screen px):** Role emblem instead of Energy Cost.
-2. **Ornate Heroic Frame (Antique Gold / Rarity Trim):** Crown flourish at top center distinguishing Hero Cards from Skill Cards.
-3. **Front / 3/4-Front Character Portrait Bust (`196×160` screen px):** Expressive front-facing pixel portrait matching the sprite's palette while showcasing unique hair/accessory details (sun-emblem clasp, braid accents, eyes).
-4. **Nameplate Banner (`196×36` screen px):** Blank plate for Hero name + epithet.
-5. **Stat Footer (`196×54` screen px):** Blank split pill sockets for **HP** (left, crimson trim) and **ATK** (right, gold trim).
+1. **Class Sigil Socket (Upper-Left):** Role emblem socket instead of Energy Cost.
+2. **Ornate Heroic Brass Frame:** Crown flourish at top center distinguishing Hero Cards from Skill Cards.
+3. **Front / 3/4-Front Portrait Bust:** Expressive front-facing pixel portrait matching the sprite's palette while showcasing unique hair/accessory details (sun-emblem clasp, braid accents, eyes).
+4. **Blank Nameplate & Stat Footer:** Clean plate for Hero name + split HP/ATK sockets.
 
 ---
 
 ## 6. Sign-Off Record
 
 - [x] Stage 2 Visual Direction approved by Project Owner.
-- [x] `hero_001_ref1` (`art/characters/hero_001/raw/hero_001_ref1_v001.png`) approved as chunky `studio_64` style anchor.
-- [x] True isometric `NE ↔ SW` battle facing pairing locked (`Heroes: NE`, `Monsters/Boss: SW`).
-- [ ] Gate A `mob_001_ref1` (`SW`) pending Project Owner generation & approval before Gate B begins.
+- [x] Gate A `2/2` approved: `hero_001_ref1_v001.png` (`NE`) + `mob_001_ref1_v001.png` (`SW`).
+- [x] True isometric `NE ↔ SW` battle facing pairing & `studio_64` `5×` scale (`foot_y = 58`) locked.
+- [x] Cutaway isometric 2:1 diorama + daylight sky + navy-brass UI 6-layer composition locked from approved combat mockup (`2e00c7ec.png`).
+- [ ] Gate B (`hero_001` Idle `NE`, `mob_001` Idle `SW`) and modular layer assets (`env_001_plinth_v001`, `ui_ornaments_v001`, `ui_card_frames_1x4_v001`, `ui_card_icons_2x2_v001`) pending PO authorization.

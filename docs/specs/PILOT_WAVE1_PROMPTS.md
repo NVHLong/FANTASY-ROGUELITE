@@ -6,7 +6,7 @@
 
 ---
 
-## 0. Pilot Gate & Credit Budget (19 NB3 Calls Total · 1 Completed)
+## 0. Pilot Gate & Credit Budget (18 NB3 Calls Total · 2 Completed)
 
 Execute strictly in **3 gated checkpoints**:
 
@@ -16,18 +16,26 @@ Execute strictly in **3 gated checkpoints**:
 2. **Gate B (2 calls — 50% cheaper via `studio_64` `2×4` single-shot!):**
    - `hero_001` Idle `NE` (1 call via `ref2_idle_NE_2x4.png`, all 8 frames in one `4:3 2K` sheet).
    - `mob_001` Idle `SW` (1 call via horizontally flipped `ref2_idle_SE_2x4.png`, all 8 frames in one `4:3 2K` sheet).
-3. **Gate C (15 calls):**
-   - Remaining combat strips (`hero_001` 4 actions in `NE`, `mob_001` 3 actions in `SW`), `env_001`, `prop_001`, 4 cards, and 2 VFX.
+3. **Gate C (15 calls — Modular Layer Separation Locked from Mockup `2e00c7ec.png`):**
+   - Remaining combat strips (`hero_001` 4 actions in `NE`, `mob_001` 3 actions in `SW`), **modular diorama & UI pack (`env_001_plinth_v001`, `ui_ornaments_v001`, `ui_card_frames_1x4_v001`, `ui_card_icons_2x2_v001`)**, `prop_001`, and 2 VFX.
 
 | Asset Group | Asset ID | Deliverables | Facing | Format / Size | NB3 Calls | Status |
 |---|---|---|---|---|---:|---|
 | Hero Master + Strips | `hero_001` | `ref1` + Idle (`2×4` 8f) + Attack, Skill Cast, Hit, Death (`1×4` each) | `NE` | `1:1 1K` / `4:3 2K` / `16:9 2K` | **6** | `ref1` APPROVED (5 left) |
 | Mob Master + Strips | `mob_001` | `ref1` + Idle (`2×4` 8f) + Attack, Hit, Death (`1×4` each) | `SW` | `1:1 1K` / `4:3 2K` / `16:9 2K` | **5** | `ref1` APPROVED (4 left) |
-| Environment Arena | `env_001` | Overgrown Sanctuary `9:16` battle background | `iso8` | `9:16 2K` | **1** | Gate C |
+| Diorama Plinth (Layer 2) | `env_001_plinth_v001` | Floating cutaway 2:1 isometric cobblestone plinth (no sky/UI) | `iso8` | `4:3 2K` | **1** | Gate C |
+| UI Ornaments (Layer 5) | `ui_ornaments_v001` | Mana crystal socket, wax-seal hourglass, HP/intent icons, brass trim | `UI` | `16:9 2K` | **1** | Gate C |
+| Card Frames (Layer 5) | `ui_card_frames_1x4_v001` | `1×4` blank taller-portrait class-tinted frames (empty cost sockets) | `UI` | `16:9 2K` | **1** | Gate C |
+| Card Art Icons (Layer 5) | `ui_card_icons_2x2_v001` | `2×2` grid: `hero_001` front bust + 3 `hero_001` skill icons | `UI` | `1:1 2K` | **1** | Gate C |
 | Rigid Prop (`ply2d`) | `prop_001` | Sanctuary Treasure Chest 4-view sheet → slice strip | `4-view` | `16:9 2K` | **1** | Gate C |
-| Cards (`hero_001`) | `card_hero_001`, `card_skill_001..003` | 1 Front Hero Card (HUD+Codex) + 3 Skill Cards | `3:4` | `3:4 1K` | **4** | Gate C |
 | Reusable VFX | `vfx_slash_001`, `vfx_impact_001` | Sword Slash + Hit Impact (`1×4` 4-frame strips) | `iso8` | `16:9 2K` | **2** | Gate C |
-| **Total Pilot Wave 1** | | | | | **19** | **2 Done (Gate A Complete) / 17 Remaining** |
+| **Total Pilot Wave 1** | | *(Note: Sky Layer 0 & Navy Dock Layer 4 are procedural/tileable in Godot)* | | | **18** | **2 Done (Gate A Complete) / 16 Remaining** |
+
+### Modular Layer Production Checklist (Asset Separation Rule)
+- [ ] **`env_001_plinth_v001`** (`art/environments/env_001/raw/env_001_plinth_v001.png`) — Isolated floating cutaway 2:1 isometric diorama plinth on `#FF00FF`; flat obstacle-free cobblestone arena widened for `3v3` & `3v(Boss+2)`; thick stone-and-soil slab; compact L-shaped NW/NE village perimeter; zero sky/clouds/characters/UI.
+- [ ] **`ui_ornaments_v001`** (`art/ui/ui_ornaments/raw/ui_ornaments_v001.png`) — Isolated HUD ornament sheet on `#FF00FF`: Mana crystal in brass/stone socket (left flank), crimson wax-seal hourglass `End Turn` button (right flank), crisp sword & shield intent icons, antique-brass hairline corner trim.
+- [ ] **`ui_card_frames_1x4_v001`** (`art/ui/ui_card_frames/raw/ui_card_frames_1x4_v001.png`) — `1×4` horizontal strip of 4 blank taller-portrait class-tinted card frames on `#FF00FF` with empty upper-left cost sockets, empty art window, empty title/effect boxes, zero text.
+- [ ] **`ui_card_icons_2x2_v001`** (`art/cards/hero_001_icons/raw/ui_card_icons_2x2_v001.png`) — `2×2` grid of 4 modular card illustrations (top-left: `card_hero_001` 3/4-front bust for HUD + Codex; top-right: `Sunlit Cleave`; bottom-left: `Aegis of Dawn`; bottom-right: `Solar Judgement`), zero frames/text.
 
 ---
 
@@ -248,22 +256,22 @@ STRICT STYLE & GRID LOCK:
 
 ## 3. `env_001` (Overgrown Sanctuary) & `prop_001` (`ply2d` Treasure Chest) — Gate C
 
-### 3.1 `env_001` — Overgrown Sanctuary Battle Arena (`9:16`)
-- **Format:** `9:16`, `2K` → nearest-neighbor scale to `1080×1920` (`art/environments/env_001/env_001.png`; **Primary SoC HD-2D choice:** `360×640` @ `3×` sunlit atmospheric pixel backdrop, or `216×384` @ `5×` for strict 1:1 texel match with `studio_64` units)
-- **Save Raw To:** `art/environments/env_001/raw/env_001_raw.png`
+### 3.1 `env_001_plinth_v001` — Floating Cutaway 2:1 Isometric Diorama Plinth (Layer 2)
+- **Format:** `4:3`, `2K` on flat solid `#FF00FF` magenta background (isolated plinth ONLY — sky, god rays, mist, and bottom dock are composited separately in Godot)
+- **Save Raw To:** `art/environments/env_001/raw/env_001_plinth_v001.png`
 
 ```text
-Pure 2D tactical pixel-art 9:16 vertical portrait battle arena background (crisp square pixel clusters, zero anti-aliasing, zero painterly blur, zero mixels) in muted warm-fantasy daylight style matching chunky tactical RPG sprites.
+Pure 2D tactical pixel-art floating cutaway 2:1 isometric battle diorama plinth isolated on a 100% flat solid pure magenta (#FF00FF) background (crisp square pixel clusters, thick dark espresso-black outer contour #261B1A, max 3-4 flat shades per surface, zero anti-aliasing, zero painterly blur, zero mixels).
 
-SCENE COMPOSITION — OVERGROWN SANCTUARY (2:1 isometric three-quarter view):
-- Upper Third (top 27% of frame): Daylight cerulean sky (#8BC4E6) peeking through warm meadow-moss canopy foliage (#8FB55B / #547D47) and a weathered vine-draped limestone archway in the upper-left corner, with soft diagonal warm golden sunlight shafts (#F7E3AA) slanting cleanly from the TOP-LEFT.
-- Middle Combat Arena (middle 45% of frame): Open, spacious, uncluttered 2:1 isometric courtyard floor built from sunlit limestone flagstones (#C2BCAA lit, #969487 mid, #5B6161 mortar crevices). Keep the central battle floor calm and low-contrast so foreground chunky characters pop cleanly — place mossy cracks and low ruined stone edges ONLY along the outer perimeter, keeping lower-left Hero (NE) and upper-right Mob (SW) zones completely clear.
-- Lower HUD Safe Margin (bottom 28% of frame): Deeper shaded pine-moss terrace ledge (#2C4738) forming a quiet dark visual base behind a bottom card-hand HUD.
+DIORAMA PLINTH COMPOSITION — OVERGROWN SANCTUARY (Layer 2 ONLY):
+- Floating Cutaway Slab: Thick layered weathered limestone masonry and earthy soil cutaway cross-section forming the bottom/sides of a floating 2:1 isometric island platform, with small overhanging moss tufts along the rim.
+- Widened Flat Central Cobblestone Arena: Spacious, completely flat, obstacle-free 2:1 isometric cobblestone plaza (#C2BCAA lit, #969487 mid, #5B6161 mortar crevices) widened cleanly across the center so 3v3 and 3v(Boss+2) unit formations stand unobstructed with generous breathing room. Keep center tiles low-contrast and calm.
+- Compact L-Shaped NW/NE Rear Perimeter: Tuck miniature warm-fantasy village framing (one compact stone cottage corner, low ruined sanctuary wall, lantern post, and meadow-moss shrubs #8FB55B/#547D47) tightly along the back NW and NE edges ONLY — leave front SW and SE edges completely open.
 
 STRICT TECHNICAL RULES:
-- Consistent screen-space TOP-LEFT key light across stonework, bevels, and foliage.
-- Max 3-4 flat hue-shifted pixel tones per surface, clean dark colored pixel outlines on architectural edges, zero soft airbrush gradients, zero depth-of-field blur.
-- STRICTLY ZERO characters, ZERO monsters, ZERO treasure chests, ZERO UI cards, ZERO health bars, ZERO text.
+- Consistent screen-space TOP-LEFT key light across all stone bevels, roofs, and cutaway faces.
+- 100% flat solid pure magenta (#FF00FF) everywhere outside the floating plinth.
+- STRICTLY ZERO sky, ZERO clouds, ZERO god rays, ZERO mist, ZERO characters, ZERO monsters, ZERO UI, ZERO text.
 ```
 
 ### 3.2 `prop_001` — Sanctuary Treasure Chest (`ply2d` Rigid Sprite-Stack Prop)
@@ -289,70 +297,62 @@ Strictly orthographic: zero perspective, zero tilt, zero 3/4 angle. Identical sc
 
 ---
 
-## 4. `hero_001` Cards (4 Cards: 1 Front Hero Card + 3 Skills) — Gate C
+## 4. Modular UI Ornaments, Blank Card Frames & Card Art Icons (Layer 5) — Gate C
 
-> **Dual-Use Hero Card & Zero Baked Text:** `card_hero_001` uses **front / 3/4-front framing** (serving both Battle Card HUD and Codex/Collection view) with original differentiating details (golden sun-emblem clasp + subtle side-braid accent) while preserving Aurelia's approved warm-fantasy palette. All 4 cards leave title/cost/stat plates blank for Godot UI text.
+> **Asset Separation Rule:** Never bake icons into frames or slice a flattened HUD mockup. Generate **UI Ornaments** (`ui_ornaments_v001`), **Blank Class-Tinted Card Frames** (`ui_card_frames_1x4_v001`), and **Card Art Icons** (`ui_card_icons_2x2_v001`) separately (3 NB3 calls total instead of 4 individual flattened cards — saves 1 credit and makes every frame reusable across all heroes/skills).
 
-### 4.1 `card_hero_001` — Hero Card: Aurelia, Sunblade Knight (Front / 3/4-Front · HUD + Codex)
-- **Format:** `3:4`, `1K` · **Image 1 (Palette & Craft Lock):** `art/characters/hero_001/raw/hero_001_ref1_v001.png`
-- **Save Raw To:** `art/cards/card_hero_001/raw/card_hero_001_raw.png`
+### 4.1 `ui_ornaments_v001` — Flanking HUD Ornaments & World Combat Icons
+- **Format:** `16:9`, `2K` on flat solid `#FF00FF` magenta background
+- **Save Raw To:** `art/ui/ui_ornaments/raw/ui_ornaments_v001.png`
 
 ```text
-Crisp 2D chunky tactical pixel-art fantasy Hero Card (3:4 portrait, ~96x128 virtual pixel art grid, hard-edged square pixels, zero anti-aliasing, zero painterly blur, muted warm-fantasy palette matching Image 1).
+Crisp 2D chunky tactical pixel-art fantasy UI icon & ornament asset sheet cleanly separated with generous empty spacing on a 100% flat solid pure magenta (#FF00FF) background (hard-edged square pixels, thick 1px dark espresso-black outer outline #261B1A, antique-brass & slate-navy warm-fantasy palette, top-left key light, zero anti-aliasing, zero blur, zero text, zero numbers):
 
-CARD LAYOUT & CONTENT:
-- Ornate Heroic Frame: Antique gold bevelled metal border (#D99B34 main, #F7E394 top-left highlight, #261B1A outer dark outline) with a small sun-crown flourish at top center and a clean blank circular emblem socket in the top-left corner.
-- Front / 3/4-Front Portrait Bust (upper 60% of card — dual-use for Battle HUD & Codex/Collection): Expressive 3/4-front pixel-art bust portrait of Aurelia, Sunblade Knight matching Image 1's muted warm-fantasy palette (honey-ochre hair with ahoge tuft AND a distinct thin side-braid accent tucked behind one ear for original silhouette identity, warm amber-gold eyes, antique brass pauldrons, weathered slate-teal cloak fastened with a distinctive golden sun-emblem clasp, pale ice-steel broadsword resting over shoulder) against a bright sunlit Overgrown Sanctuary sky (#8BC4E6) with warm top-left sunbeams (#F7E3AA).
-- Lower Plates (bottom 32% of card): Clean blank dark-slate nameplate ribbon (#383D47) above a tidy recessed footer bar with two blank stat pill sockets (left crimson trim, right gold trim).
+1. LEFT FLANK — MANA CRYSTAL SOCKET: Faceted glowing cerulean-cyan mana crystal (#61C8F2/#3D73BA/#E6FFFF) seated inside an ornate bevelled antique-brass and weathered slate-stone circular socket (#E5C470/#B88F48/#383D47).
+2. RIGHT FLANK — END TURN SEAL: Crimson wax-seal circular medallion (#C94F54/#99353B/#632229) rimmed in antique brass with a crisp golden-sand hourglass icon embossed in the center.
+3. WORLD INTENT ICONS (small crisp badges): Crossed pale ice-steel sword icon (Attack intent) and round antique-brass/slate-teal shield icon (Block intent).
+4. DOCK CORNER TRIM: Ornate L-shaped antique-brass hairline corner filigree ornament (#E5C470/#B88F48) for framing a deep slate-navy HUD dock.
 
 STRICT RULES:
-- Consistent top-left key light across portrait and metallic frame bevels; thick 1px dark espresso-black outline (#261B1A) on portrait silhouette.
-- STRICTLY ZERO text, ZERO letters, ZERO numbers, ZERO runes anywhere on the card. Leave nameplate and stat sockets completely blank.
+- Generous clean #FF00FF magenta gaps between every element.
+- STRICTLY ZERO text, ZERO letters, ZERO numbers, ZERO drop shadows, ZERO soft alpha glow.
 ```
 
-### 4.2 `card_skill_001` — Skill Card 1: Sunlit Cleave (Common Attack)
-- **Format:** `3:4`, `1K` · **Save Raw To:** `art/cards/card_skill_001/raw/card_skill_001_raw.png`
+### 4.2 `ui_card_frames_1x4_v001` — Blank Taller-Portrait Class-Tinted Card Frames (`1×4`)
+- **Format:** `16:9`, `2K` (`1×4` horizontal row on flat solid `#FF00FF` magenta background)
+- **Save Raw To:** `art/ui/ui_card_frames/raw/ui_card_frames_1x4_v001.png`
 
 ```text
-Crisp 2D chunky tactical pixel-art fantasy Skill Card (3:4 portrait, ~96x128 virtual pixel art grid, hard-edged square pixels, zero anti-aliasing, zero painterly blur).
+Crisp 2D chunky tactical pixel-art fantasy blank card frame template sheet: 4 taller-portrait card frames arranged in a clean 1x4 horizontal row on a 100% flat solid pure magenta (#FF00FF) background (hard-edged square pixels, 1px dark espresso-black outer outline #261B1A, top-left key light, zero anti-aliasing, zero blur).
 
-CARD LAYOUT & CONTENT:
-- Common Rarity Frame: Brushed silver-steel bevelled border (#7F8794 main, #BDC4CF top-left highlight, #261B1A outer dark outline) with a blank circular cost orb socket in the top-left corner.
-- Illustration Window (upper 58% of card): Dynamic chunky pixel-art action icon of a pale ice-steel broadsword with antique brass crossguard sweeping diagonally across the frame, trailing a bright steel-and-gold pixel slash arc (#FFFFFF core, #DDF2FA mid, #F2C249 sparks) against a deep slate-indigo backdrop (#243C63).
-- Lower Plates (bottom 34% of card): Clean blank dark-slate title ribbon (#383D47) above a blank recessed parchment-slate effect box.
+4 CLASS-TINTED BLANK FRAMES (left to right, identical taller-portrait proportions & layout):
+1. Hero / Sunblade Gold Frame: Ornate antique-brass border (#D99B34/#F7E394) with small top crown flourish and empty upper-left circular emblem socket.
+2. Vanguard Slate-Steel Frame (Common/Attack): Brushed silver-slate & brass bevel border (#7F8794/#BDC4CF) with empty upper-left circular cost socket.
+3. Guardian Emerald-Teal Frame (Uncommon/Defense): Muted sanctuary-emerald & brass bevel border (#468C63/#86CC9E) with empty upper-left circular cost socket.
+4. Arcanist Amethyst-Brass Frame (Epic/Skill): Muted amethyst-violet & antique-brass bevel border (#7F4EB3/#BF96E6, zero magenta tint) with empty upper-left circular cost socket.
 
-STRICT RULES:
-- Consistent top-left key light; STRICTLY ZERO text, ZERO letters, ZERO numbers anywhere on the card.
+EACH FRAME MUST HAVE:
+- Completely EMPTY solid dark-slate art window in the upper 56% (ready for Godot to composite modular card art icons).
+- Completely BLANK title ribbon and BLANK recessed lower effect box.
+- Completely EMPTY upper-left circular cost socket.
+- Generous #FF00FF magenta separation between all 4 frames. STRICTLY ZERO illustrations, ZERO text, ZERO letters, ZERO numbers.
 ```
 
-### 4.3 `card_skill_002` — Skill Card 2: Aegis of Dawn (Uncommon Defense)
-- **Format:** `3:4`, `1K` · **Save Raw To:** `art/cards/card_skill_002/raw/card_skill_002_raw.png`
+### 4.3 `ui_card_icons_2x2_v001` — `hero_001` Modular Card Art Icons (`2×2`)
+- **Format:** `1:1`, `2K` (`2×2` clean square grid of 4 standalone card illustrations — NO card borders, NO text)
+- **Image 1 (Palette & Character Lock):** `art/characters/hero_001/raw/hero_001_ref1_v001.png`
+- **Save Raw To:** `art/cards/hero_001_icons/raw/ui_card_icons_2x2_v001.png`
 
 ```text
-Crisp 2D chunky tactical pixel-art fantasy Skill Card (3:4 portrait, ~96x128 virtual pixel art grid, hard-edged square pixels, zero anti-aliasing, zero painterly blur).
+Crisp 2D chunky tactical pixel-art fantasy card illustration icon sheet arranged in a clean 2x2 grid (4 square panels separated by thin solid #261B1A dark dividers; hard-edged square pixels, muted warm-fantasy palette matching Image 1, max 3-4 flat shades per material, top-left key light, zero anti-aliasing, zero blur, zero card frames, zero text):
 
-CARD LAYOUT & CONTENT:
-- Uncommon Rarity Frame: Muted emerald-jade bevelled border (#468C63 main, #86CC9E top-left highlight, #1F3328 outer dark outline) with a blank circular cost orb socket in the top-left corner.
-- Illustration Window (upper 58% of card): Chunky pixel-art close-up of Aurelia's round antique-brass and slate-teal shield raised diagonally in guard, surrounded by a crisp hexagonal warm-gold and pale-cyan protective barrier ring (#FFF9D6 / #F2C249 / #59D6E6) deflecting pixel sparks against a deep pine-slate backdrop (#1F3328).
-- Lower Plates (bottom 34% of card): Clean blank dark-emerald title ribbon (#274534) above a blank recessed parchment-slate effect box.
-
-STRICT RULES:
-- Consistent top-left key light; STRICTLY ZERO text, ZERO letters, ZERO numbers anywhere on the card.
-```
-
-### 4.4 `card_skill_003` — Skill Card 3: Solar Judgement (Epic Ultimate Skill)
-- **Format:** `3:4`, `1K` · **Save Raw To:** `art/cards/card_skill_003/raw/card_skill_003_raw.png`
-
-```text
-Crisp 2D chunky tactical pixel-art fantasy Skill Card (3:4 portrait, ~96x128 virtual pixel art grid, hard-edged square pixels, zero anti-aliasing, zero painterly blur).
-
-CARD LAYOUT & CONTENT:
-- Epic Rarity Frame: Muted amethyst-violet bevelled border (#7F4EB3 main, #BF96E6 top-left highlight, #301F42 outer dark outline) with antique brass corner accents and a blank circular cost orb socket in the top-left corner.
-- Illustration Window (upper 58% of card): Dramatic chunky pixel-art ultimate skill scene of a vertical pillar of radiant warm-gold sunlight (#FFF9D6 core, #F2C249 mid, #CC7429 outer rays) plunging down onto an ice-steel broadsword planted into cracked sanctuary stone, scattering crisp pixel embers against a deep indigo twilight sky (#1E2C47).
-- Lower Plates (bottom 34% of card): Clean blank deep-amethyst title ribbon (#42295E) above a blank recessed parchment-slate effect box.
+- Top-Left Panel (card_hero_001 — Dual-Use Battle HUD & Codex Portrait): Expressive 3/4-front pixel-art bust portrait of Aurelia, Sunblade Knight matching Image 1's palette (honey-ochre hair with ahoge tuft AND a distinct thin side-braid accent tucked behind one ear for original identity, warm amber-gold eyes, antique brass pauldrons, weathered slate-teal cloak fastened with a distinctive golden sun-emblem clasp, pale ice-steel broadsword over shoulder) against sunlit daylight sky (#8BC4E6) with warm top-left sunbeams.
+- Top-Right Panel (card_skill_001 — Sunlit Cleave): Dynamic close-up of Aurelia's pale ice-steel broadsword with antique brass crossguard sweeping diagonally with a bright steel-and-gold pixel slash arc (#FFFFFF/#DDF2FA/#F2C249) against deep slate-indigo (#243C63).
+- Bottom-Left Panel (card_skill_002 — Aegis of Dawn): Aurelia's round antique-brass and slate-teal shield raised diagonally in guard surrounded by a crisp hexagonal warm-gold & cyan protective pixel barrier (#FFF9D6/#F2C249/#59D6E6) against deep pine-slate (#1F3328).
+- Bottom-Right Panel (card_skill_003 — Solar Judgement): Vertical pillar of radiant warm-gold sunlight (#FFF9D6/#F2C249/#CC7429) plunging onto an ice-steel broadsword planted in cracked sanctuary stone against deep indigo twilight (#1E2C47).
 
 STRICT RULES:
-- Consistent top-left key light; ZERO magenta tint; STRICTLY ZERO text, ZERO letters, ZERO numbers anywhere on the card.
+- STRICTLY ZERO card borders, ZERO cost orbs, ZERO text, ZERO letters, ZERO numbers.
 ```
 
 ---
