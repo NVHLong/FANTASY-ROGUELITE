@@ -13,7 +13,7 @@ float hash21(vec2 p) {
 
 void fragment() {
 	vec2 uv = UV;
-	vec2 center = vec2(0.5, 0.43);
+	vec2 center = vec2(0.5, 0.43) + tilt * vec2(0.055, 0.040);
 	vec2 d = (uv - center) * vec2(1.0, 1.32);
 	float r = length(d);
 	float ang = atan(d.y, d.x);
@@ -32,9 +32,10 @@ void fragment() {
 		float corona = exp(-r * r * 7.5) * (0.50 + 0.08 * sin(TIME * 2.4));
 		col += vec3(1.0, 0.87, 0.48) * corona;
 
-		// Subtle golden rim sheen inside the SSR window
+		// Subtle golden rim sheen + tilt-reactive foil sweep inside the SSR window
 		float ssr_rim = smoothstep(0.32, 0.52, max(abs(uv.x - 0.5), abs(uv.y - 0.5))) * 0.22;
-		col += vec3(1.0, 0.82, 0.36) * ssr_rim;
+		float ssr_sweep = smoothstep(0.20, 0.0, abs((uv.x * 0.72 + uv.y * 0.48) - (0.48 + tilt.x * 0.34 + tilt.y * 0.18)));
+		col += vec3(1.0, 0.86, 0.42) * (ssr_rim + ssr_sweep * (0.08 + 0.16 * length(tilt)));
 
 		// Periodic cyan lightning spark at sword tip (~0.71, 0.40)
 		vec2 tip_d = (uv - vec2(0.71, 0.40)) * vec2(1.0, 1.32);
@@ -56,10 +57,11 @@ void fragment() {
 		float wave = exp(-pow((r - wave_r) * 32.0, 2.0)) * (1.0 - wave_r / 0.68);
 		col += vec3(0.42, 0.94, 0.76) * wave * 0.34;
 
-		// Warm amber lotus lantern pulse (~0.71, 0.35)
+		// Warm amber lotus lantern pulse (~0.71, 0.35) + tilt-reactive jade sheen
 		vec2 lan_d = (uv - vec2(0.70, 0.34)) * vec2(1.0, 1.32);
 		float lan = exp(-dot(lan_d, lan_d) * 75.0) * (0.45 + 0.18 * sin(TIME * 3.4));
-		col += vec3(1.0, 0.74, 0.28) * lan;
+		float sr_sweep = smoothstep(0.20, 0.0, abs((uv.x * 0.72 + uv.y * 0.48) - (0.48 + tilt.x * 0.32 + tilt.y * 0.18)));
+		col += vec3(1.0, 0.74, 0.28) * lan + vec3(0.42, 0.94, 0.76) * sr_sweep * (0.06 + 0.14 * length(tilt));
 		alpha = clamp(max(max(col.r, col.g), col.b), 0.0, 0.82);
 	} else {
 		// R: Restrained drifting cold mist + subtle diagonal silver top-left sheen + icy tilt rim

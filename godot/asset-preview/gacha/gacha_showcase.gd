@@ -79,6 +79,7 @@ var _reveal_stars: Label
 var _reveal_new_badge: PanelContainer
 var _reveal_shard_chip: PanelContainer
 var _reveal_shard_lbl: Label
+var _reveal_tilt_btn: Button
 var _js_video_cb: Variant = null
 
 
@@ -89,11 +90,35 @@ func _ready() -> void:
 	_build_sanctuary_stage()
 	_build_bottom_ui()
 	_build_flash_and_reveal()
+	var dt := _get_device_tilt()
+	if dt and not dt.status_changed.is_connected(_sync_reveal_tilt_btn):
+		dt.status_changed.connect(_sync_reveal_tilt_btn)
 
 
 func _exit_tree() -> void:
+	var dt := _get_device_tilt()
+	if dt:
+		if dt.status_changed.is_connected(_sync_reveal_tilt_btn):
+			dt.status_changed.disconnect(_sync_reveal_tilt_btn)
+		dt.arm_ios_gesture(false)
 	BGM.duck_for_cutscene(false)
 	_cleanup_web_video_dom()
+
+
+func _get_device_tilt() -> Node:
+	return get_node_or_null("/root/DeviceTilt")
+
+
+func _sync_reveal_tilt_btn() -> void:
+	if not is_instance_valid(_reveal_tilt_btn):
+		return
+	var dt := _get_device_tilt()
+	if dt == null or _state != State.REVEAL or not dt.should_show_tilt_button():
+		_reveal_tilt_btn.visible = false
+		return
+	_reveal_tilt_btn.visible = true
+	_reveal_tilt_btn.text = dt.get_button_label()
+	UI_STYLE.apply_gold_pill(_reveal_tilt_btn, 20, dt.is_button_active_visual())
 
 
 func set_ui_visible(vis: bool) -> void:
@@ -549,6 +574,21 @@ func _build_flash_and_reveal() -> void:
 	)
 	_reveal_root.add_child(btn_ok)
 
+	_reveal_tilt_btn = Button.new()
+	_reveal_tilt_btn.name = "RevealTiltButton"
+	_reveal_tilt_btn.position = Vector2(856.0, 36.0)
+	_reveal_tilt_btn.size = Vector2(184.0, 52.0)
+	_reveal_tilt_btn.text = "TILT"
+	_reveal_tilt_btn.visible = false
+	_reveal_tilt_btn.pressed.connect(func() -> void:
+		SFX.play("ui_click")
+		var dt := _get_device_tilt()
+		if dt:
+			dt.toggle_or_request()
+		_sync_reveal_tilt_btn()
+	)
+	_reveal_root.add_child(_reveal_tilt_btn)
+
 
 func _process(delta: float) -> void:
 	_time += delta
@@ -797,6 +837,7 @@ func _show_reveal(grant_reward := true) -> void:
 		_reveal_card.queue_free()
 	_reveal_card = HERO_CARD_SCENE.instantiate() as Node2D
 	_reveal_card.set("preset_id", preset)
+	_reveal_card.set("mode_b_tilt", true)
 	_reveal_card.set("show_nameplate_label", true)
 	_reveal_card.position = Vector2(0.0, -40.0)
 	_reveal_root.add_child(_reveal_card)
@@ -807,17 +848,27 @@ func _show_reveal(grant_reward := true) -> void:
 	var chud := _reveal_card.get_node_or_null("HUD")
 	if chud:
 		chud.visible = false
-	if _reveal_card.has_method("apply_preset"):
-		_reveal_card.call("apply_preset", preset)
+	if _reveal_card.has_method("set_card_preset"):
+		_reveal_card.call("set_card_preset", preset)
 	var np := _reveal_card.get_node_or_null("CardViewport/CardRoot/NameplateLabel") as Label
 	if np:
 		np.visible = true
 	_reveal_root.visible = true
 	_is_summoning = false
+	var dt := _get_device_tilt()
+	if dt:
+		dt.recalibrate()
+		dt.arm_ios_gesture(true)
+	_sync_reveal_tilt_btn()
 
 
 func close_reveal() -> void:
+	var dt := _get_device_tilt()
+	if dt:
+		dt.arm_ios_gesture(false)
 	_reveal_root.visible = false
+	if _reveal_tilt_btn:
+		_reveal_tilt_btn.visible = false
 	if _reveal_card and is_instance_valid(_reveal_card):
 		_reveal_card.queue_free()
 		_reveal_card = null

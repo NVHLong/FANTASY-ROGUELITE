@@ -129,6 +129,7 @@ const PRESETS := {
 @export var mode_b_linear_filter := false
 @export var idle_drift_enabled := true
 @export var show_nameplate_label := false
+@export var device_tilt_enabled := true
 
 var _tilt_target := Vector2.ZERO
 var _current_tilt := Vector2.ZERO
@@ -203,6 +204,31 @@ void fragment() {
 	set_card_preset(preset_id)
 	_apply_mode_settings()
 	_apply_parallax(_current_tilt)
+	if get_parent() == get_tree().root:
+		var dt := _get_device_tilt()
+		if dt:
+			dt.recalibrate()
+			dt.arm_ios_gesture(true)
+
+
+func _exit_tree() -> void:
+	if get_parent() == get_tree().root:
+		var dt := _get_device_tilt()
+		if dt:
+			dt.arm_ios_gesture(false)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_MOUSE_EXIT:
+		_pointer_active = false
+
+
+func _get_device_tilt() -> Node:
+	return get_node_or_null("/root/DeviceTilt")
+
+
+func get_current_tilt() -> Vector2:
+	return _current_tilt
 
 
 static func oracle_material() -> ShaderMaterial:
@@ -294,7 +320,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_tilt_target = rel.clamp(Vector2(-1.0, -1.0), Vector2(1.0, 1.0))
 	elif event is InputEventMouseMotion:
 		# Ignore emulated mouse motion immediately after touch so mobile tilt never snaps
-		if _touch_dragging or (Time.get_ticks_msec() - _last_touch_ms) < 400:
+		if event.device == InputEvent.DEVICE_ID_EMULATION or _touch_dragging or (Time.get_ticks_msec() - _last_touch_ms) < 400:
 			return
 		var motion := event as InputEventMouseMotion
 		var vp_size := get_viewport_rect().size
@@ -326,10 +352,14 @@ func _process(delta: float) -> void:
 		_time += delta
 		var desired := _tilt_target
 		var sway := Vector2(sin(_time * 1.15) * IDLE_SWAY_AMP.x, cos(_time * 0.90) * IDLE_SWAY_AMP.y)
+		var dt := _get_device_tilt()
+		var has_gyro: bool = device_tilt_enabled and dt != null and dt.is_active()
 		if _touch_dragging:
 			desired = _tilt_target
 		elif _pointer_active:
 			desired = (_tilt_target + (sway * 0.35 if idle_drift_enabled else Vector2.ZERO)).clamp(Vector2(-1.0, -1.0), Vector2(1.0, 1.0))
+		elif has_gyro:
+			desired = dt.get_tilt()
 		else:
 			desired = sway if idle_drift_enabled else Vector2.ZERO
 

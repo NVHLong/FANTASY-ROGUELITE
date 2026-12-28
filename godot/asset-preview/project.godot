@@ -21,6 +21,7 @@ config/features=PackedStringArray("4.7", "GL Compatibility")
 [autoload]
 
 DemoFooter="*res://ui/demo_footer_overlay.gd"
+DeviceTilt="*res://ui/device_tilt.gd"
 
 [display]
 

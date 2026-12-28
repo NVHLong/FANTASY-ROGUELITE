@@ -5,6 +5,7 @@ const Card = preload("res://hero_card/hero_card_parallax.gd")
 const CARD_SCENE = preload("res://HeroCardParallax.tscn")
 const DECKS = preload("res://combat_ui/combat_dock.gd").HERO_DECKS
 const SFX = preload("res://audio/sfx_player.gd")
+const UI_STYLE = preload("res://ui/demo_ui_style.gd")
 const FONT = preload("res://ui/fonts/static/Cinzel-Bold.ttf")
 const GOLD = Color("#D9B25F")
 const IVORY = Color("#F4E6C8")
@@ -29,6 +30,7 @@ var transition: Tween
 var star_flash: ColorRect
 var touch_id := -1
 var touch_start := Vector2.ZERO
+var _tilt_btn: Button = null
 
 func _ready() -> void:
 	SFX.unlock()
@@ -58,7 +60,37 @@ func _ready() -> void:
 	card.scale = Vector2.ONE * 0.77
 	card.position = Vector2(540,769) - Vector2(540,930)*0.77
 	preset = profile.selected(hero)
+	var dt := _get_device_tilt()
+	if dt:
+		if not dt.status_changed.is_connected(_sync_tilt_btn):
+			dt.status_changed.connect(_sync_tilt_btn)
+		dt.recalibrate()
+		dt.arm_ios_gesture(true)
 	refresh()
+
+
+func _exit_tree() -> void:
+	var dt := _get_device_tilt()
+	if dt:
+		if dt.status_changed.is_connected(_sync_tilt_btn):
+			dt.status_changed.disconnect(_sync_tilt_btn)
+		dt.arm_ios_gesture(false)
+
+
+func _get_device_tilt() -> Node:
+	return get_node_or_null("/root/DeviceTilt")
+
+
+func _sync_tilt_btn() -> void:
+	if not is_instance_valid(_tilt_btn):
+		return
+	var dt := _get_device_tilt()
+	if dt == null or sprite_mode or not dt.should_show_tilt_button():
+		_tilt_btn.visible = false
+		return
+	_tilt_btn.visible = true
+	_tilt_btn.text = dt.get_button_label()
+	UI_STYLE.apply_gold_pill(_tilt_btn, 20, dt.is_button_active_visual())
 
 func panel(parent: Node, rect: Rect2, fill: Color, edge: Color, radius: int, border := 2) -> Panel:
 	var box := Panel.new()
@@ -183,6 +215,20 @@ func refresh() -> void:
 				ring.shadow_size = 12
 				ring.set_border_width_all(5)
 	button(ui,Rect2(792,385,183,72),"CARD" if sprite_mode else "SPRITE",toggle_mode,NAVY,GOLD,13,27).name = "SwitchMode"
+	_tilt_btn = Button.new()
+	_tilt_btn.name = "TiltButton"
+	_tilt_btn.position = Vector2(792, 468)
+	_tilt_btn.size = Vector2(183, 52)
+	_tilt_btn.text = "TILT"
+	_tilt_btn.pressed.connect(func() -> void:
+		SFX.play("ui_click")
+		var dt := _get_device_tilt()
+		if dt:
+			dt.toggle_or_request()
+		_sync_tilt_btn()
+	)
+	ui.add_child(_tilt_btn)
+	_sync_tilt_btn()
 	var rarity: String = ["SSR","SR","R"][data.rarity]
 	panel(ui,Rect2(105,385,183,72),Color(NAVY,0.92),GOLD,13)
 	label(ui,rarity,Rect2(105,384,183,72),34,GOLD,true)
@@ -286,6 +332,9 @@ func select_skin(key: String) -> void:
 	SFX.play("card_pick")
 	preset = key
 	profile.seen(key)
+	var dt := _get_device_tilt()
+	if dt:
+		dt.recalibrate()
 	refresh()
 
 func activate() -> void:
@@ -374,6 +423,12 @@ func toggle_mode() -> void:
 func show_mode(animate: bool) -> void:
 	touch_id = -1
 	card.set_collection_pointer(Vector2.ZERO,false)
+	var dt := _get_device_tilt()
+	if dt:
+		if not sprite_mode:
+			dt.recalibrate()
+		dt.arm_ios_gesture(not sprite_mode)
+	_sync_tilt_btn()
 	card.nameplate_label.text = Card.PRESETS[preset].name
 	if transition:
 		transition.kill()

@@ -3,8 +3,11 @@ extends Control
 signal modal_closed
 
 const HERO_CARD_SCENE := preload("res://HeroCardParallax.tscn")
+const UI_STYLE := preload("res://ui/demo_ui_style.gd")
+const SFX := preload("res://audio/sfx_player.gd")
 
 var _card_instance: Node = null
+var _tilt_btn: Button = null
 
 
 func _ready() -> void:
@@ -37,15 +40,61 @@ func _ready() -> void:
 	hint.add_theme_constant_override("outline_size", 5)
 	add_child(hint)
 
+	_tilt_btn = Button.new()
+	_tilt_btn.name = "ModalTiltButton"
+	_tilt_btn.position = Vector2(856.0, 36.0)
+	_tilt_btn.size = Vector2(184.0, 52.0)
+	_tilt_btn.text = "TILT"
+	_tilt_btn.visible = false
+	_tilt_btn.pressed.connect(func() -> void:
+		SFX.play("ui_click")
+		var dt := _get_device_tilt()
+		if dt:
+			dt.toggle_or_request()
+		_sync_tilt_btn()
+	)
+	add_child(_tilt_btn)
+
+	var dt := _get_device_tilt()
+	if dt and not dt.status_changed.is_connected(_sync_tilt_btn):
+		dt.status_changed.connect(_sync_tilt_btn)
+
+
+func _exit_tree() -> void:
+	var dt := _get_device_tilt()
+	if dt:
+		if dt.status_changed.is_connected(_sync_tilt_btn):
+			dt.status_changed.disconnect(_sync_tilt_btn)
+		dt.arm_ios_gesture(false)
+
+
+func _get_device_tilt() -> Node:
+	return get_node_or_null("/root/DeviceTilt")
+
+
+func _sync_tilt_btn() -> void:
+	if not is_instance_valid(_tilt_btn):
+		return
+	var dt := _get_device_tilt()
+	if dt == null or not visible or not dt.should_show_tilt_button():
+		_tilt_btn.visible = false
+		return
+	_tilt_btn.visible = true
+	_tilt_btn.text = dt.get_button_label()
+	UI_STYLE.apply_gold_pill(_tilt_btn, 20, dt.is_button_active_visual())
+
 
 func open_modal(show_label: bool = true, preset_id: String = "base_aurelia") -> void:
 	if _card_instance == null:
 		_card_instance = HERO_CARD_SCENE.instantiate()
+		_card_instance.set("mode_b_tilt", true)
 		add_child(_card_instance)
 		if _card_instance.has_node("StageBackdrop"):
 			_card_instance.get_node("StageBackdrop").visible = false
 		if _card_instance.has_node("HUD"):
 			_card_instance.get_node("HUD").visible = false
+		if _tilt_btn:
+			move_child(_tilt_btn, get_child_count() - 1)
 	if _card_instance.has_method("set_card_preset"):
 		_card_instance.set_card_preset(preset_id)
 	if _card_instance.has_method("set_qa_state") and show_label:
@@ -53,12 +102,22 @@ func open_modal(show_label: bool = true, preset_id: String = "base_aurelia") -> 
 		if _card_instance.has_node("CardViewport/CardRoot/NameplateLabel"):
 			_card_instance.get_node("CardViewport/CardRoot/NameplateLabel").visible = true
 	visible = true
+	var dt := _get_device_tilt()
+	if dt:
+		dt.recalibrate()
+		dt.arm_ios_gesture(true)
+	_sync_tilt_btn()
 
 
 func close_modal() -> void:
 	if not visible:
 		return
 	visible = false
+	var dt := _get_device_tilt()
+	if dt:
+		dt.arm_ios_gesture(false)
+	if _tilt_btn:
+		_tilt_btn.visible = false
 	modal_closed.emit()
 
 
