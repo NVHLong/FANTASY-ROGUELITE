@@ -6,21 +6,21 @@ signal end_turn_requested
 const HERO_DECKS := {
 	"hero_001": [
 		{"id": "attack", "card_type": "attack", "title": "STRIKE", "cost": 1, "desc": "Deal 6 damage.", "icon": "res://combat_ui/assets/icon_sword_strike.png"},
-		{"id": "heavy",  "card_type": "heavy",  "title": "HEAVY",  "cost": 2, "desc": "Deal 12 damage.", "icon": "res://combat_ui/assets/icon_greatsword_heavy.png"},
-		{"id": "guard",  "card_type": "guard",  "title": "GUARD",  "cost": 1, "desc": "Gain 7 Block.", "icon": "res://combat_ui/assets/icon_shield_guard.png"},
-		{"id": "skill",  "card_type": "skill",  "title": "HEAL",   "cost": 1, "desc": "Restore 8 HP.", "icon": "res://combat_ui/assets/icon_flask_heal.png"},
+		{"id": "heavy",  "card_type": "heavy",  "title": "HEAVY",  "cost": 2, "desc": "Deal 9 damage.", "icon": "res://combat_ui/assets/icon_greatsword_heavy.png"},
+		{"id": "guard",  "card_type": "guard",  "title": "GUARD",  "cost": 1, "desc": "Allies gain 6 Block.", "icon": "res://combat_ui/assets/icon_shield_guard.png"},
+		{"id": "skill",  "card_type": "skill",  "title": "HEAL",   "cost": 1, "desc": "Restore 6 HP to all.", "icon": "res://combat_ui/assets/icon_flask_heal.png"},
 	],
 	"hero_002": [
-		{"id": "lantern",  "card_type": "attack", "title": "LANTERN",  "cost": 1, "desc": "Cast lantern heal +8 HP.", "icon": "res://combat_ui/skills/hero_002_veyra_lantern.png"},
-		{"id": "radiance", "card_type": "heavy",  "title": "RADIANCE", "cost": 2, "desc": "Radiant pulse: 10 dmg + 6 heal.", "icon": "res://combat_ui/skills/hero_002_veyra_radiance.png"},
-		{"id": "guard",    "card_type": "guard",  "title": "GUARD",    "cost": 1, "desc": "Gain 7 Block.", "icon": "res://combat_ui/assets/icon_shield_guard.png"},
-		{"id": "skill",    "card_type": "skill",  "title": "HEAL",     "cost": 1, "desc": "Restore 8 HP.", "icon": "res://combat_ui/assets/icon_flask_heal.png"},
+		{"id": "lantern",  "card_type": "attack", "title": "LANTERN",  "cost": 1, "desc": "Restore 6 HP to all.", "icon": "res://combat_ui/skills/hero_002_veyra_lantern.png"},
+		{"id": "radiance", "card_type": "heavy",  "title": "RADIANCE", "cost": 2, "desc": "5 AoE dmg + 4 heal.", "icon": "res://combat_ui/skills/hero_002_veyra_radiance.png"},
+		{"id": "guard",    "card_type": "guard",  "title": "GUARD",    "cost": 1, "desc": "Allies gain 6 Block.", "icon": "res://combat_ui/assets/icon_shield_guard.png"},
+		{"id": "skill",    "card_type": "skill",  "title": "HEAL",     "cost": 1, "desc": "Restore 6 HP to all.", "icon": "res://combat_ui/assets/icon_flask_heal.png"},
 	],
 	"hero_003": [
-		{"id": "shot",   "card_type": "attack", "title": "SHOT",   "cost": 1, "desc": "Frost arrow for 8 dmg.", "icon": "res://combat_ui/skills/hero_003_cael_shot.png"},
-		{"id": "volley", "card_type": "heavy",  "title": "VOLLEY", "cost": 2, "desc": "3 frost arrows (3x5 dmg).", "icon": "res://combat_ui/skills/hero_003_cael_volley.png"},
-		{"id": "guard",  "card_type": "guard",  "title": "GUARD",  "cost": 1, "desc": "Gain 7 Block.", "icon": "res://combat_ui/assets/icon_shield_guard.png"},
-		{"id": "skill",  "card_type": "skill",  "title": "HEAL",   "cost": 1, "desc": "Restore 8 HP.", "icon": "res://combat_ui/assets/icon_flask_heal.png"},
+		{"id": "shot",   "card_type": "attack", "title": "SHOT",   "cost": 1, "desc": "Frost arrow: 6 dmg.", "icon": "res://combat_ui/skills/hero_003_cael_shot.png"},
+		{"id": "volley", "card_type": "heavy",  "title": "VOLLEY", "cost": 2, "desc": "5 AoE frost dmg.", "icon": "res://combat_ui/skills/hero_003_cael_volley.png"},
+		{"id": "guard",  "card_type": "guard",  "title": "GUARD",  "cost": 1, "desc": "Allies gain 6 Block.", "icon": "res://combat_ui/assets/icon_shield_guard.png"},
+		{"id": "skill",  "card_type": "skill",  "title": "HEAL",   "cost": 1, "desc": "Restore 6 HP to all.", "icon": "res://combat_ui/assets/icon_flask_heal.png"},
 	],
 }
 

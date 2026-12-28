@@ -3,6 +3,7 @@ extends Control
 const NAV_BAR_SCRIPT := preload("res://demo_nav/demo_nav_bar.gd")
 const CAMP_FX := preload("res://scripts/vfx/camp_map_fx.gd")
 const SFX := preload("res://audio/sfx_player.gd")
+const BGM := preload("res://audio/bgm_manager.gd")
 const RUN_STATE := preload("res://run_state.gd")
 const DASH_SH := preload("res://shaders/dashed_path_scroll.gdshader")
 const VIGNETTE_SH := preload("res://world_map/map_vignette.gdshader")
@@ -63,6 +64,7 @@ var _battle_style_locked: StyleBoxTexture
 func _ready() -> void:
 	size = Vector2(1080, 1920)
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	BGM.play_track("camp_map")
 	_load_map_manifest()
 
 	# Commander's dark wooden table backdrop (#151210)

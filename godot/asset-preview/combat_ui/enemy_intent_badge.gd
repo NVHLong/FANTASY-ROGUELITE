@@ -18,6 +18,16 @@ const TEXT_DEFEND := Color("#DFF4FF")
 		value = v
 		_sync()
 
+@export var custom_text := "":
+	set(t):
+		custom_text = t
+		_sync()
+
+@export var critical_style := false:
+	set(c):
+		critical_style = c
+		_sync()
+
 @export var bob_enabled := true
 @export var bob_amplitude_px := 3.0
 @export var bob_speed := 3.0
@@ -50,14 +60,36 @@ func _sync() -> void:
 		return
 	var is_atk := (intent_type == "attack")
 	icon_rect.texture = ICON_ATTACK if is_atk else ICON_DEFEND
-	value_label.text = str(value)
-	value_label.add_theme_color_override("font_color", TEXT_ATTACK if is_atk else TEXT_DEFEND)
+	value_label.text = custom_text if custom_text != "" else str(value)
+	var plate := bob_root.get_node_or_null("OuterPlate") as Panel
+	if critical_style:
+		bob_root.offset_left = -22.0
+		bob_root.offset_right = 22.0
+		value_label.add_theme_color_override("font_color", Color("#FFF4DC"))
+		if plate:
+			var p_st := StyleBoxFlat.new()
+			p_st.bg_color = Color("#461116", 0.96)
+			p_st.border_color = Color("#261B1A")
+			p_st.set_border_width_all(2)
+			p_st.set_corner_radius_all(9)
+			plate.add_theme_stylebox_override("panel", p_st)
+	else:
+		bob_root.offset_left = 0.0
+		bob_root.offset_right = 0.0
+		value_label.add_theme_color_override("font_color", TEXT_ATTACK if is_atk else TEXT_DEFEND)
+		if plate:
+			var p_st2 := StyleBoxFlat.new()
+			p_st2.bg_color = Color("#161E28", 0.92)
+			p_st2.border_color = Color("#261B1A")
+			p_st2.set_border_width_all(2)
+			p_st2.set_corner_radius_all(9)
+			plate.add_theme_stylebox_override("panel", p_st2)
 
 	# Class-tinted 1px inner trim inside the 2px #261B1A dark espresso outer stroke
 	var trim_style := StyleBoxFlat.new()
 	trim_style.draw_center = false
-	trim_style.border_color = TRIM_ATTACK if is_atk else TRIM_DEFEND
-	trim_style.set_border_width_all(1)
+	trim_style.border_color = Color("#FF4A3D") if critical_style else (TRIM_ATTACK if is_atk else TRIM_DEFEND)
+	trim_style.set_border_width_all(2 if critical_style else 1)
 	trim_style.set_corner_radius_all(7)
 	inner_trim.add_theme_stylebox_override("panel", trim_style)
 

@@ -14,8 +14,11 @@ const SFX_PATHS := {
 }
 
 const NODE_NAME := &"_DemoSfxPlayer"
+const BGM := preload("res://audio/bgm_manager.gd")
+const PREFS_PATH := "user://audio_prefs.cfg"
 
 static var _muted := false
+static var _prefs_loaded := false
 static var _unlocked := false
 
 var _players: Array[AudioStreamPlayer] = []
@@ -23,10 +26,28 @@ var _streams: Dictionary = {}
 var _cursor := 0
 
 
+static func _load_prefs_once() -> void:
+	if _prefs_loaded:
+		return
+	_prefs_loaded = true
+	var cfg := ConfigFile.new()
+	if cfg.load(PREFS_PATH) == OK:
+		_muted = bool(cfg.get_value("audio", "muted", false))
+	BGM.set_muted(_muted)
+
+
+static func _save_prefs() -> void:
+	var cfg := ConfigFile.new()
+	cfg.set_value("audio", "muted", _muted)
+	cfg.save(PREFS_PATH)
+
+
 func _ready() -> void:
+	_load_prefs_once()
+	var target_bus := "SFX" if AudioServer.get_bus_index(&"SFX") >= 0 else "Master"
 	for i in range(POOL_SIZE):
 		var p := AudioStreamPlayer.new()
-		p.bus = "Master"
+		p.bus = target_bus
 		add_child(p)
 		_players.append(p)
 	for k in SFX_PATHS.keys():
@@ -40,10 +61,11 @@ func _input(event: InputEvent) -> void:
 		return
 	if event is InputEventMouseButton or event is InputEventScreenTouch or event is InputEventKey:
 		if event.is_pressed():
-			_unlocked = true
+			unlock()
 
 
 static func _inst():
+	_load_prefs_once()
 	var ml := Engine.get_main_loop()
 	if not (ml is SceneTree):
 		return null
@@ -57,22 +79,32 @@ static func _inst():
 
 
 static func unlock() -> void:
+	_load_prefs_once()
 	_unlocked = true
 	_inst()
+	BGM.unlock()
 
 
 static func is_muted() -> bool:
+	_load_prefs_once()
 	return _muted
 
 
 static func set_muted(m: bool) -> void:
+	_prefs_loaded = true
 	_muted = m
+	_save_prefs()
+	BGM.set_muted(m)
 
 
 static func toggle_muted() -> bool:
+	_load_prefs_once()
 	_unlocked = true
 	_muted = not _muted
+	_save_prefs()
 	_inst()
+	BGM.unlock()
+	BGM.set_muted(_muted)
 	return _muted
 
 

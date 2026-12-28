@@ -5,6 +5,7 @@ enum State { IDLE, CHARGE, PLAYING_VIDEO, REVEAL }
 const HERO_CARD_SCENE := preload("res://HeroCardParallax.tscn")
 const SOC_THEME := preload("res://ui/soc_ui_theme.gd")
 const SFX := preload("res://audio/sfx_player.gd")
+const BGM := preload("res://audio/bgm_manager.gd")
 
 const TEMPLE_TEX := "res://gacha/assets/gacha_temple_base.png"
 const STATUE_TEX := "res://gacha/assets/gacha_goddess_statue.png"
@@ -70,6 +71,7 @@ var _reveal_aura: Sprite2D
 var _reveal_card: Node2D
 var _reveal_title: Label
 var _reveal_stars: Label
+var _reveal_new_badge: PanelContainer
 var _reveal_shard_chip: PanelContainer
 var _reveal_shard_lbl: Label
 var _js_video_cb: Variant = null
@@ -78,12 +80,14 @@ var _js_video_cb: Variant = null
 func _ready() -> void:
 	_rng.randomize()
 	set_anchors_preset(Control.PRESET_FULL_RECT)
+	BGM.play_track("camp_map")
 	_build_sanctuary_stage()
 	_build_bottom_ui()
 	_build_flash_and_reveal()
 
 
 func _exit_tree() -> void:
+	BGM.duck_for_cutscene(false)
 	_cleanup_web_video_dom()
 
 
@@ -436,10 +440,34 @@ func _build_flash_and_reveal() -> void:
 	_reveal_title.add_theme_constant_override("outline_size", 5)
 	_reveal_root.add_child(_reveal_title)
 
+	# Prominent NEW SKIN ribbon pill on reveal whenever an unowned skin is unlocked
+	_reveal_new_badge = PanelContainer.new()
+	_reveal_new_badge.position = Vector2(390.0, 276.0)
+	_reveal_new_badge.size = Vector2(300.0, 48.0)
+	_reveal_new_badge.visible = false
+	var nst := StyleBoxFlat.new()
+	nst.bg_color = Color("#8E2E26", 0.96)
+	nst.border_color = Color("#FFD659", 1.0)
+	nst.set_border_width_all(2)
+	nst.set_corner_radius_all(22)
+	nst.content_margin_left = 18
+	nst.content_margin_right = 18
+	nst.content_margin_top = 4
+	nst.content_margin_bottom = 4
+	_reveal_new_badge.add_theme_stylebox_override("panel", nst)
+	var nlbl := Label.new()
+	nlbl.text = "NEW SKIN UNLOCKED!"
+	nlbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	nlbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	SOC_THEME.apply_font(nlbl, 20)
+	nlbl.add_theme_color_override("font_color", Color("#FFF8DC"))
+	_reveal_new_badge.add_child(nlbl)
+	_reveal_root.add_child(_reveal_new_badge)
+
 	# Duplicate Soul Shard chip (>= 16 px horizontal padding)
 	_reveal_shard_chip = PanelContainer.new()
-	_reveal_shard_chip.position = Vector2(310.0, 1524.0)
-	_reveal_shard_chip.size = Vector2(460.0, 50.0)
+	_reveal_shard_chip.position = Vector2(290.0, 1524.0)
+	_reveal_shard_chip.size = Vector2(500.0, 50.0)
 	_reveal_shard_chip.visible = false
 	var cst := StyleBoxFlat.new()
 	cst.bg_color = Color("#141F2B", 0.90)
@@ -459,9 +487,18 @@ func _build_flash_and_reveal() -> void:
 	_reveal_shard_chip.add_child(_reveal_shard_lbl)
 	_reveal_root.add_child(_reveal_shard_chip)
 
-	var btn_ok := _make_clean_btn("OK", Vector2(320.0, 74.0), Color("#D9B25F", 0.95), Color("#FFF0C2", 1.0))
+	var btn_col := _make_clean_btn("COLLECTION", Vector2(300.0, 74.0), Color("#141F2B", 0.94), Color("#D9B25F", 1.0))
+	btn_col.position = Vector2(215.0, 1612.0)
+	btn_col.pressed.connect(func() -> void:
+		SFX.play("ui_click")
+		BGM.duck_for_cutscene(false)
+		get_tree().change_scene_to_file("res://SkinCollection.tscn")
+	)
+	_reveal_root.add_child(btn_col)
+
+	var btn_ok := _make_clean_btn("OK", Vector2(300.0, 74.0), Color("#D9B25F", 0.95), Color("#FFF0C2", 1.0))
 	btn_ok.add_theme_color_override("font_color", Color("#141F2B"))
-	btn_ok.position = Vector2(380.0, 1612.0)
+	btn_ok.position = Vector2(565.0, 1612.0)
 	btn_ok.pressed.connect(func() -> void:
 		SFX.play("ui_click")
 		close_reveal()
@@ -548,8 +585,21 @@ func start_summon(pulls: int = 1, forced_rarity: String = "") -> void:
 	if forced_rarity != "" and RARITY_DATA.has(forced_rarity):
 		_last_rarity = forced_rarity
 	else:
-		var r := _rng.randf()
-		_last_rarity = "SSR" if (pulls >= 10 or r < 0.35) else ("SR" if r < 0.72 else "R")
+		# Prioritize unowned skins on early demo pulls so players immediately unlock & equip skins in Collection!
+		var prof = Profile.get_profile()
+		var unowned: Array[String] = []
+		for rk in ["SSR", "SR", "R"]:
+			var preset_k: String = RARITY_DATA[rk]["preset"]
+			if not bool(prof.unlocked_skins.get(preset_k, false)):
+				unowned.append(rk)
+		if not unowned.is_empty():
+			if pulls >= 10:
+				_last_rarity = unowned[0] # SSR first if unowned, else SR, else R
+			else:
+				_last_rarity = unowned[_rng.randi() % unowned.size()]
+		else:
+			var r := _rng.randf()
+			_last_rarity = "SSR" if (pulls >= 10 or r < 0.35) else ("SR" if r < 0.72 else "R")
 
 	# STATE: CHARGE (~0.32s) -> brief golden flash into cutscene
 	_state = State.CHARGE
@@ -584,6 +634,7 @@ func _play_desktop_fallback_flash() -> void:
 
 
 func _play_web_cutscene_video() -> void:
+	BGM.duck_for_cutscene(true)
 	_flash_rect.color.a = 0.0
 	_js_video_cb = JavaScriptBridge.create_callback(_on_web_video_finished)
 	var win := JavaScriptBridge.get_interface("window")
@@ -638,6 +689,7 @@ func _play_web_cutscene_video() -> void:
 
 
 func _on_web_video_finished(_args: Array = []) -> void:
+	BGM.duck_for_cutscene(false)
 	_cleanup_web_video_dom()
 	if _state == State.PLAYING_VIDEO:
 		# Impact flash + micro shake bridging peak beam straight into REVEAL card
@@ -692,8 +744,10 @@ func _show_reveal(grant_reward := true) -> void:
 		star.color = col
 		_reveal_stars.add_child(star)
 	_reveal_title.text = str(info["label"])
+	if _reveal_new_badge:
+		_reveal_new_badge.visible = not is_dup
 	_reveal_shard_chip.visible = is_dup or (_pending_pulls >= 10)
-	_reveal_shard_lbl.text = "+10 Soul Shards" if is_dup else "×10 Pull Bonus: +10 Soul Shards"
+	_reveal_shard_lbl.text = "Duplicate: +10 Soul Shards" if is_dup else "×10 Pull Bonus: +10 Soul Shards"
 
 	if _reveal_card and is_instance_valid(_reveal_card):
 		_reveal_card.queue_free()

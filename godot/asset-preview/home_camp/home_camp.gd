@@ -5,6 +5,7 @@ const GAME_TITLE := "VERDANT OATH"
 
 const SOC_THEME := preload("res://ui/soc_ui_theme.gd")
 const SFX := preload("res://audio/sfx_player.gd")
+const BGM := preload("res://audio/bgm_manager.gd")
 
 const BG_TEX := "res://home_camp/assets/home_camp_bg_9x16.png"
 const CAMPFIRE_STRIP := "res://home_camp/assets/campfire_loop_strip.png"
@@ -26,6 +27,7 @@ var _time := 0.0
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
+	BGM.play_track("camp_map")
 	_build_background()
 	if SHOW_TITLE_ON_HOME:
 		_build_minimal_title()
