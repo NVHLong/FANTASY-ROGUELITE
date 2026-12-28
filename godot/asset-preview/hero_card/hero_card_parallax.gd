@@ -205,6 +205,13 @@ void fragment() {
 	_apply_parallax(_current_tilt)
 
 
+static func oracle_material() -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://collection/round_portrait.gdshader")
+	mat.set_shader_parameter("circular",false)
+	mat.set_shader_parameter("oracle",true)
+	return mat
+
 func set_card_preset(p_id: String) -> void:
 	if not PRESETS.has(p_id):
 		p_id = "base_aurelia"
@@ -213,6 +220,7 @@ func set_card_preset(p_id: String) -> void:
 		return
 	var cfg: Dictionary = PRESETS[p_id]
 	var tex_path: String = cfg["sprite"]
+	hero_sprite.material = oracle_material() if p_id == "sr_veyra" and not ResourceLoader.exists(tex_path) else null
 	if not ResourceLoader.exists(tex_path) and cfg.has("sprite_fallback"):
 		tex_path = cfg["sprite_fallback"]
 	if ResourceLoader.exists(tex_path):
@@ -260,6 +268,10 @@ func set_card_preset(p_id: String) -> void:
 	dust_particles.gravity = cfg["particle_grav"]
 	_apply_parallax(_current_tilt)
 
+
+func set_collection_pointer(direction: Vector2, active: bool) -> void:
+	_pointer_active = active
+	_tilt_target = direction.clamp(-Vector2.ONE,Vector2.ONE)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not is_visible_in_tree():
@@ -369,7 +381,7 @@ func _apply_parallax(tilt: Vector2) -> void:
 	var foil_mat := foil_glare.material as ShaderMaterial
 	if foil_mat:
 		foil_mat.set_shader_parameter("tilt", tilt)
-		foil_mat.set_shader_parameter("intensity", 0.22 if mode_b_tilt else 0.16)
+		foil_mat.set_shader_parameter("intensity", [0.24,0.18,0.12][PRESETS[preset_id].rarity] if mode_b_tilt else 0.16)
 	if _tilt_material:
 		_tilt_material.set_shader_parameter("tilt", tilt if mode_b_tilt else Vector2.ZERO)
 

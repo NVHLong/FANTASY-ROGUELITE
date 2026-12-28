@@ -29,7 +29,7 @@ const HERO_TOMBSTONE_PATH := "res://roster/assets/hero_tombstone.png"
 
 const UNIT_MOTION := preload("res://scripts/vfx/unit_procedural_motion.gd")
 const UNIT_ACTION := preload("res://scripts/vfx/unit_action_player.gd")
-const HERO_SKILL_VFX := preload("res://scripts/vfx/hero_skill_vfx.gd")
+const HERO_SKILL_VFX := preload("res://scripts/vfx/battle_skill_fx.gd")
 const SFX := preload("res://audio/sfx_player.gd")
 const ICON_AUDIO_ON := "res://ui/icons/icon_audio_on.png"
 const ICON_AUDIO_OFF := "res://ui/icons/icon_audio_off.png"
@@ -97,6 +97,11 @@ var boss := Sprite2D.new()
 var attack_strip: Texture2D
 var showcase_busy := false
 var use_alt_skins := false
+const Profile = preload("res://collection/demo_profile.gd")
+
+func _hero_preset(i: int) -> String:
+	return Profile.ALT[i] if use_alt_skins else Profile.get_profile().selected(i)
+
 var _hp_ratios: Dictionary = {}
 var _fx: Node2D
 var _hero_modal: Control
@@ -222,7 +227,7 @@ func _ready() -> void:
 	_presenter_bar.toggle_light_pressed.connect(_on_presenter_toggle_light)
 	_presenter_bar.toggle_skin_pressed.connect(_on_presenter_toggle_skin)
 	_presenter_bar.toggle_squad_pressed.connect(_on_presenter_toggle_squad)
-	_presenter_bar.open_hero_card_pressed.connect(func() -> void: _hero_modal.open_modal(true, "ssr_aurelia" if use_alt_skins else "base_aurelia"))
+	_presenter_bar.open_hero_card_pressed.connect(func() -> void: _hero_modal.open_modal(true, _hero_preset(0)))
 	_presenter_bar.reset_pressed.connect(_on_presenter_reset)
 
 	var nav := DEMO_NAV_SCRIPT.new()
@@ -498,7 +503,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	var now_ms := Time.get_ticks_msec()
 	if now_ms - _last_hero_tap_ms < 220:
 		return
-	var hero_presets := ["ssr_aurelia", "sr_veyra", "r_cael"] if use_alt_skins else ["base_aurelia", "base_veyra", "base_cael"]
+	var hero_presets := [_hero_preset(0),_hero_preset(1),_hero_preset(2)]
 	for i in range(heroes.size()):
 		var h: Sprite2D = heroes[i]
 		if not h.visible:
@@ -608,7 +613,7 @@ func _apply_real_squad_roster() -> void:
 	heroes[0].hframes = 4
 	heroes[0].offset = Vector2(0, -26)
 	heroes[0].scale = Vector2.ONE * float(ZOOM)
-	heroes[0].modulate = HERO_SKIN_DEFS[0].tint if use_alt_skins else Color.WHITE
+	heroes[0].modulate = HERO_SKIN_DEFS[0].tint if _hero_preset(0) == Profile.ALT[0] else Color.WHITE
 	if heroes[0].has_node("ContactShadow"):
 		heroes[0].get_node("ContactShadow").scale = Vector2(0.87, 1.0)
 	if not heroes[0].get_meta("is_ko", false):
@@ -623,7 +628,7 @@ func _apply_real_squad_roster() -> void:
 		heroes[1].frame = 0
 		heroes[1].offset = Vector2(0, -278)
 		heroes[1].scale = Vector2.ONE * (float(ZOOM) * v_mult)
-		heroes[1].modulate = HERO_SKIN_DEFS[1].tint if use_alt_skins else Color.WHITE
+		heroes[1].modulate = HERO_SKIN_DEFS[1].tint if _hero_preset(1) == Profile.ALT[1] else Color.WHITE
 		if heroes[1].has_node("AnimationPlayer"):
 			heroes[1].get_node("AnimationPlayer").stop()
 		if heroes[1].has_node("ContactShadow"):
@@ -638,7 +643,7 @@ func _apply_real_squad_roster() -> void:
 		heroes[2].frame = 0
 		heroes[2].offset = Vector2(0, -598)
 		heroes[2].scale = Vector2.ONE * (float(ZOOM) * c_mult)
-		heroes[2].modulate = HERO_SKIN_DEFS[2].tint if use_alt_skins else Color.WHITE
+		heroes[2].modulate = HERO_SKIN_DEFS[2].tint if _hero_preset(2) == Profile.ALT[2] else Color.WHITE
 		if heroes[2].has_node("AnimationPlayer"):
 			heroes[2].get_node("AnimationPlayer").stop()
 		if heroes[2].has_node("ContactShadow"):
@@ -1212,7 +1217,7 @@ func _cast_veyra_ward() -> void:
 	SFX.play("lantern_heal")
 	for h in heroes:
 		if h.visible and not h.get_meta("is_ko", false):
-			_fx.spawn_shield(h.position + Vector2(0, -105))
+			_fx.spawn_barrier(h.position, 0.55)
 			_fx.spawn_pop(h.position + Vector2(0, -210), "+6 WARD", Color("#8AE8FF"), 30)
 	var tw := create_tween()
 	tw.tween_interval(0.55)
@@ -1222,7 +1227,7 @@ func _cast_veyra_ward() -> void:
 func _cast_veyra_radiance() -> void:
 	var veyra: Sprite2D = heroes[1] if heroes.size() > 1 and heroes[1].visible else heroes[0]
 	showcase_busy = true
-	var allies: Array[Vector2] = []
+	var allies := PackedVector2Array()
 	for h in heroes:
 		if h.visible and not h.get_meta("is_ko", false):
 			allies.append(h.position + Vector2(0, -110))
@@ -1232,10 +1237,13 @@ func _cast_veyra_radiance() -> void:
 		var orig_hf := veyra.hframes
 		var orig_f := veyra.frame
 		var orig_off := veyra.offset
+		var orig_scale := veyra.scale
 		var cast_tex := load(HERO2_CAST_PATH) as Texture2D
 		veyra.texture = cast_tex
+		veyra.scale = Vector2.ONE * ZOOM
+		_sync_contact_shadow(veyra)
 		veyra.hframes = 4
-		veyra.offset = Vector2(0, -cast_tex.get_height() * 0.5)
+		veyra.offset = Vector2(0, 3.0 - cast_tex.get_height() * 0.5)
 		veyra.frame = 0
 		var tw := create_tween()
 		tw.tween_interval(0.11)
@@ -1244,7 +1252,12 @@ func _cast_veyra_radiance() -> void:
 		tw.tween_callback(func() -> void:
 			veyra.frame = 2
 			SFX.play("lantern_heal")
-			HERO_SKILL_VFX.spawn_veyra_lantern_cast(_fx, veyra.position + Vector2(78, -135), allies, func() -> void:
+			var beams := PackedVector2Array()
+			for target in enemies + [boss]:
+				if target.visible and not target.get_meta("is_ko", false):
+					beams.append(target.position + Vector2(0, -158 if target == boss else -105))
+			HERO_SKILL_VFX.launch(_fx, "radiance", veyra.position + Vector2(92, -185), beams, 0.21)
+			HERO_SKILL_VFX.spawn_veyra_lantern_cast(_fx, veyra.position + Vector2(92, -185), allies, func() -> void:
 				for h in heroes:
 					if h.visible and not h.get_meta("is_ko", false):
 						_fx.spawn_heal(h.position + Vector2(0, -100))
@@ -1258,7 +1271,7 @@ func _cast_veyra_radiance() -> void:
 						_set_unit_hp_ratio(foe, 0.85 if r <= 0.20 else r)
 			)
 		)
-		tw.tween_interval(0.15)
+		tw.tween_interval(0.24)
 		tw.tween_callback(func() -> void: veyra.frame = 3)
 		tw.tween_interval(0.14)
 		tw.tween_callback(func() -> void:
@@ -1266,6 +1279,8 @@ func _cast_veyra_radiance() -> void:
 			veyra.hframes = orig_hf
 			veyra.frame = orig_f
 			veyra.offset = orig_off
+			veyra.scale = orig_scale
+			_sync_contact_shadow(veyra)
 			_apply_unit_idle_breathe(veyra, 1)
 			_complete_hero_action()
 		)
@@ -1313,11 +1328,14 @@ func _cast_cael_shot(is_volley: bool) -> void:
 	var orig_hf := cael.hframes
 	var orig_f := cael.frame
 	var orig_off := cael.offset
+	var orig_scale := cael.scale
 	if ResourceLoader.exists(HERO3_ATTACK_PATH):
 		var atk_tex := load(HERO3_ATTACK_PATH) as Texture2D
 		cael.texture = atk_tex
+		cael.scale = Vector2.ONE * ZOOM
+		_sync_contact_shadow(cael)
 		cael.hframes = 4
-		cael.offset = Vector2(0, -atk_tex.get_height() * 0.5)
+		cael.offset = Vector2(0, 3.0 - atk_tex.get_height() * 0.5)
 	cael.frame = 0
 	var tw := create_tween()
 	tw.tween_interval(0.10)
@@ -1325,7 +1343,7 @@ func _cast_cael_shot(is_volley: bool) -> void:
 	tw.tween_interval(0.10)
 	tw.tween_callback(func() -> void:
 		cael.frame = 2
-		var from_p := cael.position + Vector2(82, -108)
+		var from_p := cael.position + Vector2(88, -150)
 		var shots := 3 if is_volley else 1
 		for s in range(shots):
 			var dly := float(s) * 0.09
@@ -1359,6 +1377,8 @@ func _cast_cael_shot(is_volley: bool) -> void:
 		cael.hframes = orig_hf
 		cael.frame = orig_f
 		cael.offset = orig_off
+		cael.scale = orig_scale
+		_sync_contact_shadow(cael)
 		_apply_unit_idle_breathe(cael, 2)
 		_complete_hero_action()
 	)
@@ -1390,7 +1410,9 @@ func _cast_aurelia_attack(heavy: bool) -> void:
 	tw.tween_property(caster, "position", strike_pos, 0.14).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	tw.tween_callback(func() -> void:
 		caster.frame = 1
-		_fx.spawn_slash(foe.position + Vector2(0, -105), heavy)
+		HERO_SKILL_VFX.launch(_fx, "heavy" if heavy else "slash", foe.position + Vector2(0, -105), [], 0.0)
+		if heavy:
+			UNIT_MOTION.play_boss_slam_juice(_stage_cam, foe.position, null, 3.0)
 		SFX.play("slash_hit")
 		_fx.spawn_pop(foe.position + Vector2(0, -200), "-12" if heavy else "-6", Color("#FFE066") if heavy else Color("#FFFDF5"), 42 if heavy else 36)
 		_trigger_hit_react(foe, Vector2(1.0, -0.5), 85.0 if heavy else 50.0)
@@ -1402,7 +1424,7 @@ func _cast_aurelia_attack(heavy: bool) -> void:
 	tw.tween_interval(0.10)
 	tw.tween_callback(func() -> void:
 		caster.frame = 3
-		caster.modulate = HERO_SKIN_DEFS[0].tint if use_alt_skins else Color.WHITE
+		caster.modulate = HERO_SKIN_DEFS[0].tint if _hero_preset(0) == Profile.ALT[0] else Color.WHITE
 	)
 	tw.tween_property(caster, "position", home, 0.20).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 	tw.tween_callback(func() -> void:
@@ -1437,7 +1459,7 @@ func _cast_guard_and_cael() -> void:
 				cael.texture = strip
 				cael.hframes = 4
 				cael.scale = Vector2.ONE * float(ZOOM)
-				cael.offset = Vector2(0, -23)
+				cael.offset = Vector2(0, -24.5)
 				cael.frame = 0
 				_sync_contact_shadow(cael)
 			)
@@ -1446,7 +1468,7 @@ func _cast_guard_and_cael() -> void:
 			tw.tween_interval(0.11)
 			tw.tween_callback(func() -> void:
 				cael.frame = 2
-				var from_p := cael.position + Vector2(64, -108)
+				var from_p := cael.position + Vector2(88, -150)
 				var to_p := foe.position + Vector2(0, -105)
 				SFX.play("arrow_release")
 				HERO_SKILL_VFX.spawn_cael_arrow(_fx, from_p, to_p, func() -> void:
@@ -1494,7 +1516,7 @@ func _cast_heal_veyra() -> void:
 			veyra.texture = strip
 			veyra.hframes = 4
 			veyra.scale = Vector2.ONE * float(ZOOM)
-			veyra.offset = Vector2(0, -23)
+			veyra.offset = Vector2(0, -25)
 			veyra.frame = 0
 			_sync_contact_shadow(veyra)
 		)
@@ -1508,9 +1530,9 @@ func _cast_heal_veyra() -> void:
 				if h.visible and not h.get_meta("is_ko", false):
 					allies.append(h.position + Vector2(0, -95))
 			SFX.play("lantern_heal")
-			HERO_SKILL_VFX.spawn_veyra_lantern_cast(_fx, veyra.position + Vector2(78, -135), allies, _apply_heal_all_heroes)
+			HERO_SKILL_VFX.spawn_veyra_lantern_cast(_fx, veyra.position + Vector2(92, -185), allies, _apply_heal_all_heroes)
 		)
-		tw.tween_interval(0.13)
+		tw.tween_interval(0.24)
 		tw.tween_callback(func() -> void: veyra.frame = 3)
 		tw.tween_interval(0.10)
 		tw.tween_callback(func() -> void:
@@ -1595,15 +1617,25 @@ func _queue_strip_action(tw: Tween, foe: Sprite2D, hero: Sprite2D, pop_txt: Stri
 	tw.tween_interval(0.14 if foe == enemies[2] else 0.11)
 	tw.tween_callback(func() -> void: foe.frame = 1)
 	tw.tween_interval(0.11)
+	var flight := 0.20 if foe == enemies[1] else 0.12
 	tw.tween_callback(func() -> void:
 		foe.frame = 2
-		_fx.spawn_slash(hero.position + Vector2(0, -100), is_boss_slam, true)
+		if is_boss_slam:
+			HERO_SKILL_VFX.spawn_boss_slam(_fx, foe.position)
+			HERO_SKILL_VFX.launch(_fx, "quake", foe.position, [hero.position], flight)
+			UNIT_MOTION.play_boss_slam_juice(_stage_cam, foe.position, null, 9.0)
+			SFX.play("boss_slam")
+		else:
+			var shaman: bool = foe == enemies[1]
+			var tip := foe.position + (Vector2(-90, -145) if shaman else Vector2(-152, -66))
+			HERO_SKILL_VFX.launch(_fx, "spore" if shaman else "spear", tip, [hero.position + Vector2(0,-100)], flight)
+	)
+	tw.tween_interval(flight)
+	tw.tween_callback(func() -> void:
 		_fx.spawn_pop(hero.position + Vector2(0, -195), pop_txt, Color("#FF9E9E"), 42 if is_boss_slam else 34)
 		_trigger_hit_react(hero, Vector2(-1.0, 0.5), 60.0)
 		if is_boss_slam:
-			UNIT_MOTION.play_boss_slam_juice(_stage_cam, boss.global_position, null, 9.0)
-			HERO_SKILL_VFX.spawn_boss_slam(_fx, boss.global_position)
-			SFX.play("boss_slam")
+			HERO_SKILL_VFX.launch(_fx, "impact", hero.position + Vector2(0,-55), [], 0.0)
 		else:
 			SFX.play("slash_hit")
 		var r: float = _hp_ratios.get(hero, 0.85) - dmg_ratio
@@ -1636,7 +1668,7 @@ func _queue_enemy_lunge(tw: Tween, foe: Sprite2D, hero: Sprite2D, pop_txt: Strin
 	tw.tween_callback(func() -> void:
 		if alt_strip != null:
 			foe.frame = 1
-		_fx.spawn_slash(hero.position + Vector2(0, -100), false, true)
+		HERO_SKILL_VFX.launch(_fx, "claw", hero.position + Vector2(0, -100), [], 0.0)
 		_fx.spawn_pop(hero.position + Vector2(0, -190), pop_txt, Color("#FF9E9E"), 34)
 		_trigger_hit_react(hero, Vector2(-1.0, 0.5), 50.0)
 		var r: float = _hp_ratios.get(hero, 0.85) - dmg_ratio
