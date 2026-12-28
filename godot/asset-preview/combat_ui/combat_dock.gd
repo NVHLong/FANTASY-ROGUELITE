@@ -30,7 +30,7 @@ const HERO_DECKS := {
 @export var outer_tilt_deg := 4.0
 @export var inner_tilt_deg := 1.3
 @export var card_spacing_px := 233.0
-@export var inner_bottom_y := 1848.0
+@export var inner_bottom_y := 1832.0
 @export var hand_center_x := 540.0
 
 var active_hero_id := "hero_001"

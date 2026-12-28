@@ -4,6 +4,7 @@ const SHOW_TITLE_ON_HOME := true
 const GAME_TITLE := "VERDANT OATH"
 
 const SOC_THEME := preload("res://ui/soc_ui_theme.gd")
+const UI_STYLE := preload("res://ui/demo_ui_style.gd")
 const SFX := preload("res://audio/sfx_player.gd")
 const BGM := preload("res://audio/bgm_manager.gd")
 
@@ -291,16 +292,10 @@ func _build_campfire() -> void:
 func _build_top_audio_toggle() -> void:
 	_audio_btn = Button.new()
 	_audio_btn.name = "AudioToggleButton"
-	_audio_btn.position = Vector2(1002, 24)
-	_audio_btn.size = Vector2(56, 56)
+	_audio_btn.position = Vector2(990, 22)
+	_audio_btn.size = Vector2(68, 68)
 	_audio_btn.z_index = 35
-	_audio_btn.focus_mode = Control.FOCUS_NONE
-	_audio_btn.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_audio_btn.expand_icon = true
-	var st := SOC_THEME.make_glass_panel(28, 2)
-	_audio_btn.add_theme_stylebox_override("normal", st)
-	_audio_btn.add_theme_stylebox_override("hover", st)
-	_audio_btn.add_theme_stylebox_override("pressed", st)
+	UI_STYLE.apply_round_icon(_audio_btn, 68.0)
 	_audio_btn.pressed.connect(func() -> void:
 		SFX.toggle_muted()
 		_sync_audio_btn()
@@ -319,42 +314,34 @@ func _sync_audio_btn() -> void:
 
 
 func _build_minimal_bottom_nav() -> void:
-	# Minimal, responsive 3-button bottom navigation (>= 64 px tall): Map | Collection | Gacha
+	# Unified Collection-style 3-button bottom navigation cleared well above bilingual footer
 	var row := HBoxContainer.new()
 	row.name = "MinimalNavRow"
-	row.position = Vector2(90, 1774)
-	row.size = Vector2(900, 74)
+	row.position = Vector2(56, 1752)
+	row.size = Vector2(968, 86)
 	row.z_index = 30
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 24)
+	row.add_theme_constant_override("separation", 20)
 	add_child(row)
 
 	var entries := [
-		["Map", "res://WorldMap.tscn", true],
-		["Collection", "res://SkinCollection.tscn", false],
-		["Gacha", "res://GachaShowcase.tscn", false],
+		["WORLD MAP", "res://WorldMap.tscn", "crimson"],
+		["COLLECTION", "res://SkinCollection.tscn", "slate"],
+		["SUMMON", "res://GachaShowcase.tscn", "navy"],
 	]
 	for item in entries:
 		var lbl: String = item[0]
 		var target: String = item[1]
-		var is_primary: bool = item[2]
+		var style_kind: String = item[2]
 		var btn := Button.new()
 		btn.text = lbl
-		btn.custom_minimum_size = Vector2(276, 72)
-		btn.focus_mode = Control.FOCUS_NONE
-		SOC_THEME.apply_font(btn, 28)
-		btn.add_theme_color_override("font_color", SOC_THEME.CREAM_TEXT)
-		btn.add_theme_color_override("font_hover_color", Color.WHITE)
-		var st := StyleBoxFlat.new()
-		st.bg_color = Color("#8E2E26", 0.92) if is_primary else Color("#141F2B", 0.86)
-		st.border_color = Color("#D9B25F", 0.90)
-		st.set_border_width_all(2)
-		st.set_corner_radius_all(12)
-		var st_h := st.duplicate() as StyleBoxFlat
-		st_h.bg_color = Color("#A83A30", 0.96) if is_primary else Color("#223447", 0.92)
-		btn.add_theme_stylebox_override("normal", st)
-		btn.add_theme_stylebox_override("hover", st_h)
-		btn.add_theme_stylebox_override("pressed", st_h)
+		btn.custom_minimum_size = Vector2(304, 84)
+		if style_kind == "crimson":
+			UI_STYLE.apply_primary_crimson(btn, 25, true)
+		elif style_kind == "slate":
+			UI_STYLE.apply_secondary_navy(btn, 25, true, true)
+		else:
+			UI_STYLE.apply_secondary_navy(btn, 25, false, true)
 		btn.pressed.connect(func() -> void:
 			SFX.play("ui_click")
 			get_tree().change_scene_to_file(target)

@@ -1,10 +1,14 @@
 extends Control
 
 const NAV_BAR_SCRIPT := preload("res://demo_nav/demo_nav_bar.gd")
+const UI_STYLE := preload("res://ui/demo_ui_style.gd")
 const CAMP_FX := preload("res://scripts/vfx/camp_map_fx.gd")
 const SFX := preload("res://audio/sfx_player.gd")
 const BGM := preload("res://audio/bgm_manager.gd")
 const RUN_STATE := preload("res://run_state.gd")
+const Profile := preload("res://collection/demo_profile.gd")
+const ICON_AUDIO_ON := "res://ui/icons/icon_audio_on.png"
+const ICON_AUDIO_OFF := "res://ui/icons/icon_audio_off.png"
 const DASH_SH := preload("res://shaders/dashed_path_scroll.gdshader")
 const VIGNETTE_SH := preload("res://world_map/map_vignette.gdshader")
 
@@ -44,6 +48,8 @@ var _nodes: Array = []
 var _route_points := PackedVector2Array()
 var _current_node_idx := 0
 var _selected_node_idx := -1
+var _max_unlocked_route := 0
+var _node_buttons: Dictionary = {}
 var _map_canvas: Control
 var _token: Node2D
 var _token_pawn: Node2D
@@ -51,14 +57,14 @@ var _ripple_ring: Node2D
 var _ripple_t := 0.0
 var _clouds: Array[Control] = []
 var _tooltip: PanelContainer
+var _tooltip_lbl: Label
 var _tooltip_tw: Tween
 var _preview_card: PanelContainer
 var _card_title: Label
 var _card_sub: Label
 var _portrait_row: HBoxContainer
 var _battle_btn: Button
-var _battle_style_active: StyleBoxTexture
-var _battle_style_locked: StyleBoxTexture
+var _audio_btn: Button
 
 
 func _ready() -> void:
@@ -66,6 +72,7 @@ func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	BGM.play_track("camp_map")
 	_load_map_manifest()
+	_compute_campaign_frontier()
 
 	# Commander's dark wooden table backdrop (#151210)
 	var table_bg := ColorRect.new()
@@ -93,24 +100,42 @@ func _ready() -> void:
 
 	_build_mountain_clouds()
 
-	# Dashed brick-ink trail following exact route_points from world_map_nodes.json
-	var trail := Line2D.new()
-	trail.points = _route_points
-	trail.width = 7.0
-	trail.default_color = Color("#A8442C", 0.90)
-	trail.texture_mode = Line2D.LINE_TEXTURE_STRETCH
-	trail.joint_mode = Line2D.LINE_JOINT_ROUND
-	trail.begin_cap_mode = Line2D.LINE_CAP_ROUND
-	trail.end_cap_mode = Line2D.LINE_CAP_ROUND
-	var dash_mat := ShaderMaterial.new()
-	dash_mat.shader = DASH_SH
-	dash_mat.set_shader_parameter("dash_color", Color("#A8442C", 0.92))
-	dash_mat.set_shader_parameter("dash_count", 38.0)
-	dash_mat.set_shader_parameter("gap_ratio", 0.44)
-	dash_mat.set_shader_parameter("scroll_speed", 0.40)
-	dash_mat.set_shader_parameter("glow_strength", 0.14)
-	trail.material = dash_mat
-	_map_canvas.add_child(trail)
+	# Split route trail: locked ahead is dimmed dark muted brown; unlocked path scrolls in brick-red ink
+	var split_idx := clampi(_max_unlocked_route, 0, maxi(0, _route_points.size() - 1))
+	if split_idx < _route_points.size() - 1:
+		var locked_pts := PackedVector2Array()
+		for k in range(split_idx, _route_points.size()):
+			locked_pts.append(_route_points[k])
+		var locked_trail := Line2D.new()
+		locked_trail.points = locked_pts
+		locked_trail.width = 6.0
+		locked_trail.default_color = Color("#3F3633", 0.46)
+		locked_trail.joint_mode = Line2D.LINE_JOINT_ROUND
+		locked_trail.begin_cap_mode = Line2D.LINE_CAP_ROUND
+		locked_trail.end_cap_mode = Line2D.LINE_CAP_ROUND
+		_map_canvas.add_child(locked_trail)
+
+	if split_idx >= 1:
+		var unlocked_pts := PackedVector2Array()
+		for k in range(0, split_idx + 1):
+			unlocked_pts.append(_route_points[k])
+		var trail := Line2D.new()
+		trail.points = unlocked_pts
+		trail.width = 7.0
+		trail.default_color = Color("#A8442C", 0.90)
+		trail.texture_mode = Line2D.LINE_TEXTURE_STRETCH
+		trail.joint_mode = Line2D.LINE_JOINT_ROUND
+		trail.begin_cap_mode = Line2D.LINE_CAP_ROUND
+		trail.end_cap_mode = Line2D.LINE_CAP_ROUND
+		var dash_mat := ShaderMaterial.new()
+		dash_mat.shader = DASH_SH
+		dash_mat.set_shader_parameter("dash_color", Color("#A8442C", 0.92))
+		dash_mat.set_shader_parameter("dash_count", maxf(8.0, 38.0 * float(split_idx) / maxf(1.0, float(_route_points.size() - 1))))
+		dash_mat.set_shader_parameter("gap_ratio", 0.44)
+		dash_mat.set_shader_parameter("scroll_speed", 0.40)
+		dash_mat.set_shader_parameter("glow_strength", 0.14)
+		trail.material = dash_mat
+		_map_canvas.add_child(trail)
 
 	# Sparse warm golden ambient dust
 	var dust := CPUParticles2D.new()
@@ -126,9 +151,9 @@ func _ready() -> void:
 	dust.color = Color("#F5D88A", 0.32)
 	_map_canvas.add_child(dust)
 
-	# Ink ripple ring under active location
+	# Ink ripple ring under active location (highest unlocked major stage)
 	_ripple_ring = Node2D.new()
-	_ripple_ring.position = _node_pos(0)
+	_ripple_ring.position = _node_pos(_current_node_idx)
 	_ripple_ring.draw.connect(_draw_ripple)
 	_map_canvas.add_child(_ripple_ring)
 
@@ -159,6 +184,28 @@ func _ready() -> void:
 	var nav := NAV_BAR_SCRIPT.new()
 	nav.active_tab = "map"
 	add_child(nav)
+
+	_audio_btn = Button.new()
+	_audio_btn.name = "AudioToggleButton"
+	_audio_btn.position = Vector2(996, 14)
+	_audio_btn.size = Vector2(56, 56)
+	_audio_btn.z_index = 45
+	UI_STYLE.apply_round_icon(_audio_btn, 56.0)
+	_audio_btn.pressed.connect(func() -> void:
+		SFX.toggle_muted()
+		_sync_audio_btn()
+		SFX.play("ui_click")
+	)
+	add_child(_audio_btn)
+	_sync_audio_btn()
+
+
+func _sync_audio_btn() -> void:
+	if not _audio_btn:
+		return
+	var p := ICON_AUDIO_OFF if SFX.is_muted() else ICON_AUDIO_ON
+	if ResourceLoader.exists(p):
+		_audio_btn.icon = load(p) as Texture2D
 
 
 func _load_map_manifest() -> void:
@@ -210,10 +257,71 @@ void fragment() {
 		_clouds.append(wisp)
 
 
+func _compute_campaign_frontier() -> void:
+	var prof = Profile.get_profile()
+	var unlocked_stage: int = clampi(int(prof.unlocked_stage), 0, Profile.STAGE_ORDER.size() - 1)
+	var frontier_id: String = Profile.STAGE_ORDER[unlocked_stage]
+	_max_unlocked_route = 0
+	_current_node_idx = 0
+	for i in range(_nodes.size()):
+		if str(_nodes[i].get("id", "")) == frontier_id:
+			_max_unlocked_route = int(_nodes[i].get("route_index", 0))
+			_current_node_idx = i
+			break
+
+
+func _is_node_unlocked(idx: int) -> bool:
+	if idx < 0 or idx >= _nodes.size():
+		return false
+	var data: Dictionary = _nodes[idx]
+	if str(data.get("size", "minor")) == "major":
+		var nid: String = str(data.get("id", ""))
+		if Profile.STAGE_ORDER.has(nid):
+			return Profile.get_profile().is_stage_unlocked(nid) and bool(data.get("demo_playable", true))
+		return bool(data.get("demo_playable", true))
+	return int(data.get("route_index", 999)) <= _max_unlocked_route
+
+
+func _make_padlock_badge(pos: Vector2) -> Panel:
+	var badge := Panel.new()
+	badge.position = pos
+	badge.size = Vector2(34, 34)
+	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var bst := StyleBoxFlat.new()
+	bst.bg_color = Color("#141F2B", 0.96)
+	bst.border_color = Color("#7A6A4E")
+	bst.set_border_width_all(2)
+	bst.set_corner_radius_all(17)
+	badge.add_theme_stylebox_override("panel", bst)
+	# Crisp vector padlock shackle + body (WebGL2 safe, zero emoji glyph dependency)
+	var shackle := Panel.new()
+	shackle.position = Vector2(10, 6)
+	shackle.size = Vector2(14, 15)
+	shackle.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sst := StyleBoxFlat.new()
+	sst.bg_color = Color.TRANSPARENT
+	sst.border_color = Color("#C8B89A")
+	sst.set_border_width_all(2)
+	sst.set_corner_radius_all(6)
+	shackle.add_theme_stylebox_override("panel", sst)
+	badge.add_child(shackle)
+	var body := Panel.new()
+	body.position = Vector2(7, 14)
+	body.size = Vector2(20, 14)
+	body.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var body_st := StyleBoxFlat.new()
+	body_st.bg_color = Color("#C8B89A")
+	body_st.set_corner_radius_all(3)
+	body.add_theme_stylebox_override("panel", body_st)
+	badge.add_child(body)
+	return badge
+
+
 func _build_major_pin(idx: int, data: Dictionary) -> void:
 	var pos := _node_pos(idx)
 	var nid: String = str(data.get("id", ""))
 	var is_boss := str(data.get("type", "")) == "boss"
+	var unlocked := _is_node_unlocked(idx)
 	var pin_tex: Texture2D = PIN_TEXTURES.get(nid, PIN_TEXTURES["oakhaven_village"])
 	var sz := MAJOR_PIN_SIZE + (10.0 if is_boss else 0.0)
 
@@ -222,13 +330,15 @@ func _build_major_pin(idx: int, data: Dictionary) -> void:
 	btn.size = Vector2(sz, sz)
 	btn.flat = true
 	btn.focus_mode = Control.FOCUS_NONE
+	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if unlocked else Control.CURSOR_ARROW
 	btn.pressed.connect(func() -> void: select_node(idx))
 	_map_canvas.add_child(btn)
+	_node_buttons[idx] = btn
 
 	var sh := Node2D.new()
 	sh.position = Vector2(sz * 0.5, sz * 0.5)
 	sh.draw.connect(func() -> void:
-		sh.draw_circle(Vector2(3, 6), sz * 0.45, Color(0.08, 0.05, 0.03, 0.36))
+		sh.draw_circle(Vector2(3, 6), sz * 0.45, Color(0.08, 0.05, 0.03, 0.36 if unlocked else 0.22))
 	)
 	btn.add_child(sh)
 
@@ -238,18 +348,26 @@ func _build_major_pin(idx: int, data: Dictionary) -> void:
 	icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	icon.size = Vector2(sz, sz)
 	icon.texture = pin_tex
+	icon.modulate = Color.WHITE if unlocked else Color(0.36, 0.36, 0.40, 0.86)
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	btn.add_child(icon)
 
-	# Slim landmark tag locked to game palette: #1C2938 (normal) / #8E2E26 (Boss), border #D9B25F, text #F4E6C8
+	if not unlocked:
+		btn.add_child(_make_padlock_badge(Vector2(sz - 30.0, sz - 32.0)))
+
+	# Slim landmark tag: full brightness when unlocked, darkened slate when not yet reached
 	var rib_w := 268.0 if is_boss else 224.0
 	var rib := PanelContainer.new()
 	rib.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	rib.position = pos + Vector2(-rib_w * 0.5, sz * 0.5 + 4.0)
 	rib.custom_minimum_size = Vector2(rib_w, 34.0)
 	var rst := StyleBoxFlat.new()
-	rst.bg_color = Color("#8E2E26", 0.92) if is_boss else Color("#1C2938", 0.90)
-	rst.border_color = Color("#D9B25F")
+	if unlocked:
+		rst.bg_color = Color("#8E2E26", 0.92) if is_boss else Color("#1C2938", 0.90)
+		rst.border_color = Color("#D9B25F")
+	else:
+		rst.bg_color = Color("#151920", 0.86)
+		rst.border_color = Color("#5A5346")
 	rst.set_border_width_all(2)
 	rst.set_corner_radius_all(8)
 	rst.content_margin_left = 12.0
@@ -264,54 +382,31 @@ func _build_major_pin(idx: int, data: Dictionary) -> void:
 	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	lbl.add_theme_font_size_override("font_size", 18 if is_boss else 17)
-	lbl.add_theme_color_override("font_color", Color("#F4E6C8"))
+	lbl.add_theme_color_override("font_color", Color("#F4E6C8") if unlocked else Color("#8A8378"))
 	rib.add_child(lbl)
-
-	# Show "Coming Soon" lock pill strictly when demo_playable == false (flipping JSON to true unlocks immediately!)
-	if not bool(data.get("demo_playable", true)):
-		var lock_pill := PanelContainer.new()
-		lock_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		lock_pill.position = pos + Vector2(-72.0, -sz * 0.5 - 30.0)
-		lock_pill.custom_minimum_size = Vector2(144.0, 26.0)
-		var lst := StyleBoxFlat.new()
-		lst.bg_color = Color("#241714", 0.92)
-		lst.border_color = Color("#C99642")
-		lst.set_border_width_all(1)
-		lst.set_corner_radius_all(8)
-		lst.content_margin_left = 8
-		lst.content_margin_right = 8
-		lst.content_margin_top = 2
-		lst.content_margin_bottom = 2
-		lock_pill.add_theme_stylebox_override("panel", lst)
-		_map_canvas.add_child(lock_pill)
-		var lock_lbl := Label.new()
-		lock_lbl.text = str(data.get("status_badge", "Coming Soon"))
-		lock_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		lock_lbl.add_theme_font_size_override("font_size", 14)
-		lock_lbl.add_theme_color_override("font_color", Color("#F5C97B"))
-		lock_pill.add_child(lock_lbl)
 
 
 func _build_minor_pin(idx: int, data: Dictionary) -> void:
 	var pos := _node_pos(idx)
 	var icon_key: String = str(data.get("icon", "skirmish"))
 	var pin_tex: Texture2D = PIN_TEXTURES.get(icon_key, PIN_TEXTURES["skirmish"])
-	var locked := bool(data.get("locked_in_demo", false))
+	var unlocked := _is_node_unlocked(idx)
 
 	var btn := Button.new()
 	btn.position = pos - Vector2(28, 28)
 	btn.size = Vector2(56, 56) # >= 48 px touch target
 	btn.flat = true
 	btn.focus_mode = Control.FOCUS_NONE
+	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if unlocked else Control.CURSOR_ARROW
 	btn.pressed.connect(func() -> void: select_node(idx))
 	_map_canvas.add_child(btn)
+	_node_buttons[idx] = btn
 
-	# Subtle warm cream-gold outer rim + soft paper shadow so swords/campfire/chest read crisply on parchment
 	var rim := Node2D.new()
 	rim.position = Vector2(28, 28)
 	rim.draw.connect(func() -> void:
-		rim.draw_circle(Vector2(1.5, 3.0), MINOR_PIN_SIZE * 0.50, Color(0.08, 0.05, 0.03, 0.34))
-		rim.draw_circle(Vector2.ZERO, MINOR_PIN_SIZE * 0.50 + 2.0, Color("#F6E7C1", 0.90 if not locked else 0.68))
+		rim.draw_circle(Vector2(1.5, 3.0), MINOR_PIN_SIZE * 0.50, Color(0.08, 0.05, 0.03, 0.34 if unlocked else 0.22))
+		rim.draw_circle(Vector2.ZERO, MINOR_PIN_SIZE * 0.50 + 2.0, Color("#F6E7C1", 0.90) if unlocked else Color("#4E4742", 0.65))
 	)
 	btn.add_child(rim)
 
@@ -322,7 +417,7 @@ func _build_minor_pin(idx: int, data: Dictionary) -> void:
 	icon.position = Vector2(4, 4)
 	icon.size = Vector2(MINOR_PIN_SIZE, MINOR_PIN_SIZE)
 	icon.texture = pin_tex
-	icon.modulate = Color(0.96, 0.92, 0.86, 0.92) if locked else Color(1.14, 1.10, 1.04, 1.0)
+	icon.modulate = Color(1.14, 1.10, 1.04, 1.0) if unlocked else Color(0.38, 0.38, 0.42, 0.78)
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	btn.add_child(icon)
 
@@ -330,7 +425,7 @@ func _build_minor_pin(idx: int, data: Dictionary) -> void:
 func _build_aurelia_token() -> void:
 	_token = Node2D.new()
 	_token.name = "AureliaPawn"
-	_token.position = _node_pos(0) + PAWN_SEAL_OFFSET
+	_token.position = _node_pos(_current_node_idx) + PAWN_SEAL_OFFSET
 	_token.z_index = 12
 	_map_canvas.add_child(_token)
 
@@ -380,23 +475,27 @@ func _build_coming_soon_tooltip() -> void:
 	st.content_margin_top = 6
 	st.content_margin_bottom = 6
 	_tooltip.add_theme_stylebox_override("panel", st)
-	var lbl := Label.new()
-	lbl.text = "Coming Soon"
-	lbl.add_theme_font_size_override("font_size", 18)
-	lbl.add_theme_color_override("font_color", Color("#FFE08A"))
-	_tooltip.add_child(lbl)
+	_tooltip_lbl = Label.new()
+	_tooltip_lbl.text = "Coming Soon"
+	_tooltip_lbl.add_theme_font_size_override("font_size", 18)
+	_tooltip_lbl.add_theme_color_override("font_color", Color("#FFE08A"))
+	_tooltip.add_child(_tooltip_lbl)
 	_map_canvas.add_child(_tooltip)
 
 
-func _show_minor_tooltip(pos: Vector2) -> void:
-	_tooltip.position = pos + Vector2(-74.0, -78.0)
+func _show_minor_tooltip(pos: Vector2, msg: String = "Coming Soon") -> void:
+	if _tooltip_lbl:
+		_tooltip_lbl.text = msg
+	_tooltip.reset_size()
+	var tw_w := maxf(148.0, _tooltip.size.x)
+	_tooltip.position = Vector2(clampf(pos.x - tw_w * 0.5, 24.0, 1056.0 - tw_w), pos.y - 84.0)
 	_tooltip.visible = true
 	_tooltip.modulate.a = 1.0
 	if _tooltip_tw and _tooltip_tw.is_valid():
 		_tooltip_tw.kill()
 	_tooltip_tw = create_tween()
-	_tooltip_tw.tween_interval(1.6)
-	_tooltip_tw.tween_property(_tooltip, "modulate:a", 0.0, 0.35)
+	_tooltip_tw.tween_interval(1.45)
+	_tooltip_tw.tween_property(_tooltip, "modulate:a", 0.0, 0.30)
 	_tooltip_tw.tween_callback(func() -> void: _tooltip.visible = false)
 
 
@@ -451,42 +550,17 @@ func _build_preview_card() -> void:
 	vbox.add_child(btn_row)
 
 	var close_btn := Button.new()
-	close_btn.text = "Close"
-	close_btn.custom_minimum_size = Vector2(146, 62)
-	close_btn.focus_mode = Control.FOCUS_NONE
-	close_btn.add_theme_font_size_override("font_size", 22)
-	close_btn.add_theme_color_override("font_color", Color("#F4E6C8"))
-	var cst := StyleBoxFlat.new()
-	cst.bg_color = Color("#141F2B", 0.88)
-	cst.border_color = Color("#D9B25F")
-	cst.set_border_width_all(2)
-	cst.set_corner_radius_all(10)
-	close_btn.add_theme_stylebox_override("normal", cst)
-	close_btn.add_theme_stylebox_override("hover", cst)
-	close_btn.add_theme_stylebox_override("pressed", cst)
+	close_btn.text = "CLOSE"
+	close_btn.custom_minimum_size = Vector2(156, 66)
+	UI_STYLE.apply_secondary_navy(close_btn, 21, false, false)
 	close_btn.pressed.connect(_hide_preview_card)
 	btn_row.add_child(close_btn)
 
-	_battle_style_active = StyleBoxTexture.new()
-	_battle_style_active.texture = TEX_BTN_BATTLE
-	_battle_style_active.content_margin_left = 24.0
-	_battle_style_active.content_margin_right = 24.0
-
-	_battle_style_locked = StyleBoxTexture.new()
-	_battle_style_locked.texture = TEX_PANEL_DARK
-
 	_battle_btn = Button.new()
 	_battle_btn.text = "BATTLE"
-	_battle_btn.custom_minimum_size = Vector2(260, 62)
+	_battle_btn.custom_minimum_size = Vector2(280, 66)
 	_battle_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_battle_btn.focus_mode = Control.FOCUS_NONE
-	_battle_btn.add_theme_font_size_override("font_size", 26)
-	_battle_btn.add_theme_color_override("font_color", Color("#F4E6C8"))
-	_battle_btn.add_theme_color_override("font_outline_color", Color("#261B1A"))
-	_battle_btn.add_theme_constant_override("outline_size", 4)
-	_battle_btn.add_theme_stylebox_override("normal", _battle_style_active)
-	_battle_btn.add_theme_stylebox_override("hover", _battle_style_active)
-	_battle_btn.add_theme_stylebox_override("pressed", _battle_style_active)
+	UI_STYLE.apply_primary_crimson(_battle_btn, 25, true)
 	_battle_btn.pressed.connect(_on_enter_battle_pressed)
 	btn_row.add_child(_battle_btn)
 
@@ -552,6 +626,20 @@ func select_node_by_id(node_id: String, instant: bool = false) -> void:
 func select_node(idx: int, instant: bool = false) -> void:
 	if idx < 0 or idx >= _nodes.size():
 		return
+	# Strictly block moving the player pawn to unreached/locked stages!
+	if not _is_node_unlocked(idx):
+		var dest_locked := _node_pos(idx)
+		SFX.play("ko_drop", -10.0)
+		_show_minor_tooltip(dest_locked, "Locked · Clear previous stage")
+		if _node_buttons.has(idx):
+			var btn: Control = _node_buttons[idx]
+			var bx := btn.position.x
+			var stw := create_tween()
+			stw.tween_property(btn, "position:x", bx - 6.0, 0.04)
+			stw.tween_property(btn, "position:x", bx + 6.0, 0.05)
+			stw.tween_property(btn, "position:x", bx - 3.0, 0.04)
+			stw.tween_property(btn, "position:x", bx, 0.04)
+		return
 	var start_r := int(_nodes[_current_node_idx].get("route_index", 0))
 	var end_r := int(_nodes[idx].get("route_index", 0))
 	var pts := PackedVector2Array()
@@ -597,19 +685,18 @@ func _show_preview_card(data: Dictionary, instant: bool = false) -> void:
 	var playable := bool(data.get("demo_playable", true))
 	_battle_btn.disabled = not playable
 	_battle_btn.text = "BATTLE" if playable else "COMING SOON"
-	var st := _battle_style_active if playable else _battle_style_locked
-	_battle_btn.add_theme_stylebox_override("normal", st)
-	_battle_btn.add_theme_stylebox_override("hover", st)
-	_battle_btn.add_theme_stylebox_override("pressed", st)
-	_battle_btn.add_theme_stylebox_override("disabled", _battle_style_locked)
-	# Gently lift map canvas (-135 px) so Oakhaven Village wax seal & label stay 100% unobstructed above card!
+	if playable:
+		UI_STYLE.apply_primary_crimson(_battle_btn, 25, true)
+	else:
+		UI_STYLE.apply_secondary_navy(_battle_btn, 22, false, false)
+	# Gently lift map canvas (-150 px) so Oakhaven Village wax seal & label stay 100% unobstructed above card and card clears footer!
 	if instant:
-		_preview_card.position.y = 1694.0
-		_map_canvas.position.y = -135.0
+		_preview_card.position.y = 1668.0
+		_map_canvas.position.y = -150.0
 	else:
 		var tw := create_tween()
-		tw.tween_property(_preview_card, "position:y", 1694.0, 0.24).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-		tw.parallel().tween_property(_map_canvas, "position:y", -135.0, 0.24).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		tw.tween_property(_preview_card, "position:y", 1668.0, 0.24).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		tw.parallel().tween_property(_map_canvas, "position:y", -150.0, 0.24).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 
 func _hide_preview_card() -> void:

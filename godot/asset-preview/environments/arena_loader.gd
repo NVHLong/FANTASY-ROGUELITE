@@ -8,6 +8,8 @@ const FULL_SHELL_POS := Vector2(555.0, 179.0 + 861.0 * 1.66)
 const DEFAULT_OAKHAVEN_TEX := "res://assets/env/env_001_plinth_v001.png"
 const DEFAULT_BASE_DECK_TEX := "res://environments/battle_arenas/base_deck_stone.png"
 const VERDANT_DYNAMIC_STAGE := preload("res://environments/verdant_sanctum_stage.gd")
+const BIOME_DYNAMIC_STAGE := preload("res://environments/dynamic_biome_stage.gd")
+const OAKHAVEN_SPARROWS := preload("res://environments/oakhaven_sparrows.gd")
 
 static var _prop_shadow_tex: Texture2D = null
 
@@ -25,42 +27,27 @@ const BIOME_DEFAULTS := {
 		"front_props": [],
 	},
 	"sporecap_grove": {
-		"mode": "full_island",
+		"mode": "dynamic_biome_island",
+		"biome_key": "sporecap_grove",
 		"texture_path": "res://environments/battle_arenas/env_002_sporecap_grove.png",
-		"layout_json": "res://environments/battle_arenas/arena_sporecap_grove_layout.json",
-		"sky_zenith": Color("#37524C"),
-		"sky_haze": Color("#6B8778"),
-		"sky_cloud": Color("#C9D1B6"),
-		"sky_shade": Color("#879681"),
-		"dock_color": Color("#15211C", 1.0),
-		"terrain_tint": Color(0.86, 0.94, 0.87, 1.0),
-		"atmosphere_tint": Color("#B7C9B4"),
-		"sunbeam_color": Color("#BFE6C6", 0.72),
+		"sky_zenith": null,
+		"dock_color": Color(0.0, 0.0, 0.0, 0.0),
+		"terrain_tint": Color.WHITE,
+		"atmosphere_tint": Color("#D7EAD8"),
+		"sunbeam_color": null,
 		"ambient_fx": "floating_spores",
 		"back_props": [],
-		"front_props": [
-			{
-				"tex_path": "res://environments/battle_props/sporecap_grove/hanging_vine_mushrooms.png",
-				"offset": [495.0, 1485.0],
-				"scale": 5.0,
-				"flip_h": false,
-				"z_order": 0,
-				"hang_top": true,
-			}
-		],
+		"front_props": [],
 	},
 	"ashen_ruins": {
-		"mode": "full_island",
+		"mode": "dynamic_biome_island",
+		"biome_key": "ashen_ruins",
 		"texture_path": "res://environments/battle_arenas/env_003_ashen_ruins.png",
-		"layout_json": "res://environments/battle_arenas/arena_ashen_ruins_layout.json",
-		"sky_zenith": Color("#363547"),
-		"sky_haze": Color("#6A6678"),
-		"sky_cloud": Color("#B6B2BE"),
-		"sky_shade": Color("#7B7687"),
-		"dock_color": Color("#1C1C22", 1.0),
-		"terrain_tint": Color(0.84, 0.84, 0.90, 1.0),
-		"atmosphere_tint": Color("#AEAAB8"),
-		"sunbeam_color": Color("#C8C6DC", 0.55),
+		"sky_zenith": null,
+		"dock_color": Color(0.0, 0.0, 0.0, 0.0),
+		"terrain_tint": Color.WHITE,
+		"atmosphere_tint": Color("#CEC4CE"),
+		"sunbeam_color": null,
 		"ambient_fx": "drifting_ash",
 		"back_props": [],
 		"front_props": [],
@@ -129,17 +116,26 @@ static func load_arena(stage: Node2D, config: Dictionary) -> void:
 	if village == null:
 		return
 
-	# Handle dynamic 9-layer Map 4 (Verdant Sanctum · Boss) using isolated island + live sky/mist/sunbeams/spores/rune
+	# Handle dynamic layered Map 2 (Sporecap Grove) & Map 3 (Ashen Ruins) + Map 4 (Verdant Sanctum · Boss)
 	var dyn_node := stage.get_node_or_null("VerdantSanctumDynamicStage") as Node2D
+	var biome_dyn := stage.get_node_or_null("DynamicBiomeStage") as Node2D
+	var sparrows := stage.get_node_or_null("OakhavenSparrows") as Node2D
+
 	if mode == "dynamic_island_sanctum" and ResourceLoader.exists(str(config.get("texture_path", ""))):
 		if dyn_node == null:
 			dyn_node = VERDANT_DYNAMIC_STAGE.new()
 			stage.add_child(dyn_node)
 		dyn_node.visible = true
+		if biome_dyn:
+			biome_dyn.visible = false
+		if sparrows:
+			sparrows.visible = false
 		var old_baked := stage.get_node_or_null("BakedArenaLayer")
 		if old_baked:
 			old_baked.visible = false
 		village.visible = false
+		if stage.has_node("UnitShadows"):
+			stage.get_node("UnitShadows").apply(village.zone, true)
 		if stage.has_node("Background/Sky"):
 			stage.get_node("Background/Sky").visible = false
 		if stage.has_node("Background/Rays"):
@@ -152,12 +148,57 @@ static func load_arena(stage: Node2D, config: Dictionary) -> void:
 			stage.get_node("Atmosphere").visible = false
 		if stage.has_node("Pollen"):
 			stage.get_node("Pollen").visible = false
+		if stage.has_node("Insects"):
+			stage.get_node("Insects").visible = false
+		return
+	elif mode == "dynamic_biome_island" and ResourceLoader.exists(str(config.get("texture_path", ""))):
+		if dyn_node:
+			dyn_node.visible = false
+		if sparrows:
+			sparrows.visible = false
+		if biome_dyn == null:
+			biome_dyn = BIOME_DYNAMIC_STAGE.new()
+			biome_dyn.name = "DynamicBiomeStage"
+			stage.add_child(biome_dyn)
+		biome_dyn.configure(str(config.get("biome_key", "sporecap_grove")))
+		var old_baked2 := stage.get_node_or_null("BakedArenaLayer")
+		if old_baked2:
+			old_baked2.visible = false
+		village.visible = false
+		if stage.has_node("UnitShadows"):
+			stage.get_node("UnitShadows").apply(village.zone, true)
+		if stage.has_node("Background/Sky"):
+			stage.get_node("Background/Sky").visible = false
+		if stage.has_node("Background/Rays"):
+			stage.get_node("Background/Rays").visible = false
+		if stage.has_node("BiomePropsLayer"):
+			stage.get_node("BiomePropsLayer").visible = false
+		if stage.has_node("PixelBackdropLayer"):
+			stage.get_node("PixelBackdropLayer").visible = false
+		if stage.has_node("Atmosphere"):
+			stage.get_node("Atmosphere").visible = false
+		if stage.has_node("Pollen"):
+			stage.get_node("Pollen").visible = false
+		if stage.has_node("Insects"):
+			stage.get_node("Insects").visible = false
 		return
 	else:
 		if dyn_node:
 			dyn_node.visible = false
+		if biome_dyn:
+			biome_dyn.visible = false
 		if stage.has_node("Pollen"):
 			stage.get_node("Pollen").visible = true
+		if stage.has_node("Insects"):
+			stage.get_node("Insects").visible = true
+		# Map 1 (Oakhaven Village): attach & show flying sparrows across sunlit village sky!
+		if str(config.get("texture_path", "")) == DEFAULT_OAKHAVEN_TEX:
+			if sparrows == null:
+				sparrows = OAKHAVEN_SPARROWS.new()
+				stage.add_child(sparrows)
+			sparrows.visible = true
+		elif sparrows:
+			sparrows.visible = false
 
 	# Handle single baked full-screen 1080x1920 arena (fallback if any)
 	var baked_node := stage.get_node_or_null("BakedArenaLayer") as Sprite2D

@@ -15,8 +15,12 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 [application]
 
 config/name="Fantasy Roguelite Asset Preview"
-run/main_scene="res://home_camp/HomeCamp.tscn"
+run/main_scene="res://ui/SplashScreen.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
+
+[autoload]
+
+DemoFooter="*res://ui/demo_footer_overlay.gd"
 
 [display]
 

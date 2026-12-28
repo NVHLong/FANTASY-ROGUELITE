@@ -33,6 +33,7 @@ const HERO_SKILL_VFX := preload("res://scripts/vfx/battle_skill_fx.gd")
 const SFX := preload("res://audio/sfx_player.gd")
 const BGM := preload("res://audio/bgm_manager.gd")
 const SOC_THEME := preload("res://ui/soc_ui_theme.gd")
+const UI_STYLE := preload("res://ui/demo_ui_style.gd")
 const ICON_AUDIO_ON := "res://ui/icons/icon_audio_on.png"
 const ICON_AUDIO_OFF := "res://ui/icons/icon_audio_off.png"
 const ICON_GUIDE := "res://ui/icons/icon_guide.png"
@@ -73,6 +74,7 @@ const HERO_MODAL_SCRIPT := preload("res://combat_ui/hero_card_modal.gd")
 const PRESENTER_BAR_SCRIPT := preload("res://combat_ui/presenter_bar.gd")
 const DEMO_NAV_SCRIPT := preload("res://demo_nav/demo_nav_bar.gd")
 const DEMO_GUIDE_SCRIPT := preload("res://combat_ui/demo_guide_panel.gd")
+const BATTLE_INTRO_SCRIPT := preload("res://combat_ui/battle_intro_banner.gd")
 const RUN_STATE := preload("res://run_state.gd")
 
 const HERO_SKIN_DEFS := [
@@ -110,6 +112,8 @@ var _unit_max_hp: Dictionary = {}
 var _unit_block: Dictionary = {}
 var _enemy_dmg: Dictionary = {}
 var _battle_ended := false
+var is_intro_playing := false
+var _intro_banner: Control = null
 var _active_combat_tw: Tween = null
 var _result_overlay: Control = null
 var _fx: Node2D
@@ -126,6 +130,7 @@ var _ko_mat: ShaderMaterial
 var _unit_base_mats: Dictionary = {}
 var _hero_tombstones: Dictionary = {}
 var _ko_tweens: Dictionary = {}
+var _ko_saved_visuals: Dictionary = {}
 var _tombstone_tex: Texture2D
 var _biome_props_layer: Node2D
 var _biome_back_props: Node2D
@@ -256,10 +261,11 @@ func _ready() -> void:
 	)
 	$HUD.add_child(_guide_btn)
 
-	_audio_btn = _make_top_pill("", Vector2(172, 14), Vector2(54, 48))
+	_audio_btn = Button.new()
 	_audio_btn.name = "AudioToggleButton"
-	_audio_btn.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_audio_btn.expand_icon = true
+	_audio_btn.position = Vector2(172, 13)
+	_audio_btn.size = Vector2(52, 52)
+	UI_STYLE.apply_round_icon(_audio_btn, 52.0)
 	_audio_btn.pressed.connect(_on_toggle_audio)
 	$HUD.add_child(_audio_btn)
 	_sync_audio_btn()
@@ -293,6 +299,7 @@ func _ready() -> void:
 	for u in heroes + enemies + [boss]:
 		_hp_ratios[u] = 0.85
 		u.set_meta("is_ko", false)
+		u.set_meta("is_dead", false)
 
 	var enc := RUN_STATE.consume_encounter(get_tree())
 	if enc.has("formation") and str(enc["formation"]) != "":
@@ -303,6 +310,7 @@ func _ready() -> void:
 	_init_stage_combat_stats()
 	_update_presenter_labels()
 	get_window().title = "F1 Hướng dẫn  1-4 Lá bài  End Turn  G 3v3  V Boss  Z Sáng  K KO  C Mana  R Reset  Tab Trình diễn"
+	_play_battle_intro()
 
 
 func _exit_tree() -> void:
@@ -314,17 +322,7 @@ func _make_top_pill(txt: String, pos: Vector2, sz: Vector2) -> Button:
 	b.text = txt
 	b.position = pos
 	b.size = sz
-	b.focus_mode = Control.FOCUS_NONE
-	b.add_theme_font_size_override("font_size", 19)
-	b.add_theme_color_override("font_color", Color("#FFD659"))
-	var st := StyleBoxFlat.new()
-	st.bg_color = Color("#121A26", 0.90)
-	st.border_color = Color("#D9B25F")
-	st.set_border_width_all(2)
-	st.set_corner_radius_all(20)
-	b.add_theme_stylebox_override("normal", st)
-	b.add_theme_stylebox_override("hover", st)
-	b.add_theme_stylebox_override("pressed", st)
+	UI_STYLE.apply_gold_pill(b, 18, false)
 	return b
 
 
@@ -450,9 +448,40 @@ func place(unit: Sprite2D, anchor: Vector2) -> void:
 
 
 func set_formation(mode: String, _ignored_scale: int = ZOOM) -> void:
-	# Stop procedural motion BEFORE moving units so _exit_tree() doesn't snap back to previous formation's _rest!
+	# Stop procedural motion & restore any KO state cleanly before repositioning units
+	for tomb in _hero_tombstones.values():
+		if is_instance_valid(tomb):
+			tomb.visible = false
 	for u in heroes + enemies + [boss]:
 		UNIT_MOTION.stop(u)
+		if _ko_tweens.has(u):
+			var ktw: Tween = _ko_tweens[u]
+			if ktw and ktw.is_valid():
+				ktw.kill()
+			_ko_tweens.erase(u)
+		u.set_meta("is_dead", false)
+		u.set_meta("is_ko", false)
+		if _ko_saved_visuals.has(u):
+			var sv: Dictionary = _ko_saved_visuals[u]
+			u.region_enabled = sv["region_enabled"]
+			u.texture = sv["texture"]
+			u.hframes = sv["hframes"]
+			u.vframes = sv["vframes"]
+			u.frame = sv["frame"]
+			u.offset = sv["offset"]
+			u.scale = sv["scale"]
+			if u.has_node("ContactShadow"):
+				(u.get_node("ContactShadow") as Node2D).scale = sv["cs_scale"]
+		u.rotation_degrees = 0.0
+		u.modulate = Color.WHITE
+		u.material = _boss_rune_mat if u == boss else _unit_base_mats.get(u, u.material)
+		if u.has_node("ContactShadow"):
+			var cs := u.get_node("ContactShadow") as CanvasItem
+			cs.visible = true
+			cs.modulate.a = 1.0
+		if u.has_node("Overlay"):
+			u.get_node("Overlay").modulate.a = 1.0
+	_ko_saved_visuals.clear()
 	formation = mode
 	var squad := mode.begins_with("3v")
 	boss.visible = (mode == "3v_boss")
@@ -565,16 +594,8 @@ func _style_wave_boss_btn() -> void:
 	if not _wave_boss_btn:
 		return
 	var is_boss := (formation == "3v_boss")
-	_wave_boss_btn.text = "Wave: Boss" if is_boss else "Boss Wave"
-	_wave_boss_btn.add_theme_color_override("font_color", Color("#1B1416") if is_boss else Color("#FFD659"))
-	var st := StyleBoxFlat.new()
-	st.bg_color = Color("#E5C05A") if is_boss else Color("#121A26", 0.90)
-	st.border_color = Color("#FFF0B8") if is_boss else Color("#D9B25F")
-	st.set_border_width_all(2)
-	st.set_corner_radius_all(20)
-	_wave_boss_btn.add_theme_stylebox_override("normal", st)
-	_wave_boss_btn.add_theme_stylebox_override("hover", st)
-	_wave_boss_btn.add_theme_stylebox_override("pressed", st)
+	_wave_boss_btn.text = "WAVE: BOSS" if is_boss else "BOSS WAVE"
+	UI_STYLE.apply_gold_pill(_wave_boss_btn, 18, is_boss)
 
 
 func _make_boss_shockwave() -> Node2D:
@@ -600,7 +621,7 @@ func _make_boss_shockwave() -> Node2D:
 
 
 func _apply_unit_idle_breathe(u: Sprite2D, idx: int) -> void:
-	if not is_instance_valid(u) or not u.visible or u.get_meta("is_ko", false):
+	if not is_instance_valid(u) or not u.visible or u.get_meta("is_ko", false) or u.get_meta("is_dead", false):
 		return
 	var amp := 3.0 if u == boss else 2.0
 	var period := 2.6 if u == boss else (1.7 + float(idx % 3) * 0.25)
@@ -608,7 +629,7 @@ func _apply_unit_idle_breathe(u: Sprite2D, idx: int) -> void:
 
 
 func _trigger_hit_react(u: Sprite2D, knock_dir: Vector2, hitstop_ms: float) -> void:
-	if not is_instance_valid(u) or u.get_meta("is_ko", false):
+	if not is_instance_valid(u) or u.get_meta("is_ko", false) or u.get_meta("is_dead", false):
 		return
 	var flash_mat: ShaderMaterial = _boss_rune_mat if u == boss else null
 	UNIT_MOTION.play_hit_react(u, knock_dir, flash_mat, hitstop_ms)
@@ -819,7 +840,11 @@ func _create_hero_tombstone(hero: Sprite2D) -> void:
 	tomb.scale = Vector2.ONE * float(ZOOM)
 	tomb.offset = Vector2(0, -_tombstone_tex.get_height() * 0.5 + 3.0)
 	tomb.visible = false
-	# Forward-right projected silhouette shadow (no round contact oval underneath)
+	# Exact same UnitHarmony.gdshader rim & ambient lighting as Heroes
+	var harm_mat := ShaderMaterial.new()
+	harm_mat.shader = preload("res://UnitHarmony.gdshader")
+	tomb.material = harm_mat
+	# Exact same Cast.gdshader projected silhouette shadow as grounding.gd (no round contact oval underneath)
 	var cast := Sprite2D.new()
 	cast.name = "ForwardCastShadow"
 	cast.texture = _tombstone_tex
@@ -830,156 +855,216 @@ func _create_hero_tombstone(hero: Sprite2D) -> void:
 	cast_mat.shader = preload("res://Cast.gdshader")
 	cast_mat.set_shader_parameter("modular", false)
 	cast.material = cast_mat
-	cast.modulate = $Village.zone.shadow_color
-	# Exact same Cast.gdshader projection matrix as grounding.gd for 100% uniform shadows
 	cast.transform = Transform2D(Vector2(0.92, 0.0), Vector2(-0.70, 0.235), Vector2.ZERO)
 	tomb.add_child(cast)
 	add_child(tomb)
 	_hero_tombstones[hero] = tomb
+	_sync_tombstone_lighting(tomb)
 
 
-func _play_ko(u: Sprite2D) -> void:
-	if u.get_meta("is_ko", false):
+func _sync_tombstone_lighting(tomb: Sprite2D) -> void:
+	if not is_instance_valid(tomb) or not $Village.zone:
 		return
+	var z: ZoneLightingPreset = $Village.zone
+	if tomb.material is ShaderMaterial:
+		var mat := tomb.material as ShaderMaterial
+		mat.set_shader_parameter("enabled", true)
+		mat.set_shader_parameter("rim", z.rim)
+		mat.set_shader_parameter("shade", z.shadow_color)
+	var cast := tomb.get_node_or_null("ForwardCastShadow") as Sprite2D
+	if cast:
+		cast.modulate = z.shadow_color
+		if cast.material is ShaderMaterial:
+			(cast.material as ShaderMaterial).set_shader_parameter("modular", $Village.modular)
+
+
+func _play_ko(u: Sprite2D, start_delay: float = 0.0) -> void:
+	if not is_instance_valid(u) or u.get_meta("is_dead", false) or u.get_meta("is_ko", false):
+		return
+	u.set_meta("is_dead", true)
 	u.set_meta("is_ko", true)
+
+	# Immediately cancel idle breathing, AnimationPlayer, and any lingering action driver
 	UNIT_MOTION.stop(u)
 	if u.has_node("AnimationPlayer"):
 		u.get_node("AnimationPlayer").stop()
+	var old_act := u.get_node_or_null("_UnitActionPlayer")
+	if old_act:
+		u.remove_child(old_act)
+		old_act.queue_free()
+	if _ko_tweens.has(u):
+		var old_tw: Tween = _ko_tweens[u]
+		if old_tw and old_tw.is_valid():
+			old_tw.kill()
+
+	# Hide HP bar, Intent badge, and ActiveTurnRing immediately on lethal hit
 	if u.has_node("Overlay/Intent"):
 		u.get_node("Overlay/Intent").visible = false
-	if u in heroes and u.has_node("Overlay/HP"):
+	if u.has_node("Overlay/HP"):
 		u.get_node("Overlay/HP").visible = false
 	_unit_hp[u] = 0
+	_unit_block[u] = 0
 	_set_unit_hp_ratio(u, 0.0)
 
 	var is_hero := u in heroes
-	var ko_cfg: Dictionary = {}
+	if is_hero and _active_turn_ring and (_all_visible_heroes_ko() or _active_turn_ring.position.distance_to(u.position) < 40.0):
+		_active_turn_ring.visible = false
+
+	# Snapshot original visuals so RETRY / NEXT STAGE restores cleanly
+	if not _ko_saved_visuals.has(u):
+		var cs_scale := Vector2.ONE
+		if u.has_node("ContactShadow"):
+			cs_scale = (u.get_node("ContactShadow") as Node2D).scale
+		_ko_saved_visuals[u] = {
+			"texture": u.texture,
+			"hframes": u.hframes,
+			"vframes": u.vframes,
+			"frame": u.frame,
+			"offset": u.offset,
+			"scale": u.scale,
+			"position": u.position,
+			"region_enabled": u.region_enabled,
+			"cs_scale": cs_scale,
+		}
+
+	# Resolve dedicated 4-frame KO strip if available (played ONCE, no loop)
+	var ko_tex: Texture2D = null
+	var ko_off := Vector2(0.0, -23.0)
+	var ko_frames := [0, 1, 2, 3]
 	var h_idx := heroes.find(u)
 	if h_idx >= 0 and ResourceLoader.exists(HERO_KO_PATHS[h_idx]):
-		ko_cfg = {
-			"texture": HERO_KO_PATHS[h_idx],
-			"hframes": 4,
-			"vframes": 1,
-			"offset": Vector2(0, -23),
-			"scale": Vector2.ONE * float(ZOOM),
-			"durations_ms": [110, 110, 120, 120],
-			"ko_fade": true,
-			"desat_amount": 0.30,
-			"fade_alpha": 0.94,
-		}
+		ko_tex = load(HERO_KO_PATHS[h_idx]) as Texture2D
+		ko_off = Vector2(0.0, -23.0)
 	elif u == enemies[0]:
-		# mob_001_ko: F3 & F4 nearly identical -> snappy 0->1->2 then hold fallen pose
-		ko_cfg = {
-			"texture": MOB1_KO_STRIP,
-			"hframes": 4,
-			"vframes": 1,
-			"offset": Vector2(0, -23),
-			"scale": Vector2.ONE * float(ZOOM),
-			"durations_ms": [110, 110, 120, 10],
-			"ko_fade": true,
-			"desat_amount": 0.28,
-			"fade_alpha": 0.94,
-		}
+		ko_tex = MOB1_KO_STRIP
+		ko_frames = [0, 1, 2] # F2 & F3 nearly identical -> crisp 3-step collapse
 	elif u == enemies[1]:
-		ko_cfg = {
-			"texture": MOB2_KO_STRIP,
-			"hframes": 4,
-			"vframes": 1,
-			"offset": Vector2(0, -23),
-			"scale": Vector2.ONE * float(ZOOM),
-			"durations_ms": [115, 115, 120, 120],
-			"ko_fade": true,
-			"desat_amount": 0.28,
-			"fade_alpha": 0.94,
-		}
+		ko_tex = MOB2_KO_STRIP
 	elif u == enemies[2]:
-		ko_cfg = {
-			"texture": MOB3_KO_STRIP,
-			"hframes": 4,
-			"vframes": 1,
-			"offset": Vector2(0, -23),
-			"scale": Vector2.ONE * float(ZOOM),
-			"durations_ms": [120, 115, 120, 120],
-			"ko_fade": true,
-			"desat_amount": 0.28,
-			"fade_alpha": 0.94,
-		}
+		ko_tex = MOB3_KO_STRIP
 	elif u == boss:
-		ko_cfg = {
-			"texture": BOSS_KO_STRIP,
-			"hframes": 4,
-			"vframes": 1,
-			"offset": Vector2(0, -29.5),
-			"scale": Vector2.ONE * float(ZOOM),
-			"durations_ms": [130, 130, 140, 140],
-			"ko_fade": true,
-			"desat_amount": 0.26,
-			"fade_alpha": 0.95,
-		}
+		ko_tex = BOSS_KO_STRIP
+		ko_off = Vector2(0.0, -29.5)
 
-	var finish_ko := func() -> void:
-		if not is_instance_valid(u) or not u.get_meta("is_ko", false):
+	var home_pos := u.position
+	var tw := create_tween()
+	_ko_tweens[u] = tw
+	if start_delay > 0.0:
+		tw.tween_interval(start_delay)
+
+	# 1. White-red lethal impact flash + isometric knockback recoil
+	var recoil_vec := Vector2(-18.0, 10.0) if is_hero else Vector2(14.0, -8.0)
+	var recoil_dur := 0.10 if is_hero else 0.08
+	tw.tween_callback(func() -> void:
+		if not is_instance_valid(u) or not u.get_meta("is_dead", false):
 			return
-		var tw := create_tween()
-		_ko_tweens[u] = tw
-		if is_hero:
-			# Hero: hold fallen pose ~0.2s -> replace with stone tombstone (hide HP bar, keep soft shadow)
-			tw.tween_interval(0.20)
-			tw.tween_callback(func() -> void:
-				if not u.get_meta("is_ko", false):
-					return
-				_fx.spawn_ko_dust(u.position, false)
-				u.visible = false
-				if u.has_node("Overlay"):
-					u.get_node("Overlay").visible = false
-				if _hero_tombstones.has(u):
-					var tomb: Sprite2D = _hero_tombstones[u]
-					tomb.position = u.position
-					tomb.visible = true
-			)
-		else:
-			# Monster/Boss: hold fallen pose ~0.28s -> dust puffs + dissolve alpha 1->0 over 0.45s -> hide all
-			tw.tween_interval(0.28)
-			tw.tween_callback(func() -> void:
-				if u.get_meta("is_ko", false):
-					_fx.spawn_ko_dust(u.position, u == boss)
-			)
-			tw.tween_property(u, "modulate:a", 0.0, 0.45).set_trans(Tween.TRANS_SINE)
-			if u.has_node("Overlay"):
-				tw.parallel().tween_property(u.get_node("Overlay"), "modulate:a", 0.0, 0.35)
-			tw.tween_callback(func() -> void:
-				if not u.get_meta("is_ko", false):
-					return
-				u.visible = false
-				if u.has_node("ContactShadow"):
-					u.get_node("ContactShadow").visible = false
-				if u.has_node("Overlay"):
-					u.get_node("Overlay").visible = false
-					u.get_node("Overlay").modulate.a = 1.0
-				u.modulate.a = 1.0
-			)
+		u.material = null
+		u.modulate = Color(2.1, 0.78, 0.78, 1.0)
+		SFX.play("ko_drop")
+	)
+	tw.tween_property(u, "position", (home_pos + recoil_vec).round(), recoil_dur).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
-	if not ko_cfg.is_empty():
-		var start_ko := func() -> void:
-			UNIT_ACTION.play_ko_sequence(u, ko_cfg, true, func() -> void:
-				_sync_contact_shadow(u)
-				finish_ko.call()
-			)
+	# 2. Collapse onto the stone floor (dedicated 4-frame KO strip played once, or procedural tip-over fallback)
+	var corpse_tint := Color(0.56, 0.52, 0.60, 0.94) if is_hero else Color(0.58, 0.54, 0.60, 0.96)
+	if ko_tex != null:
+		var step_dur := (0.28 if is_hero else 0.24) / float(maxi(1, ko_frames.size() - 1))
+		tw.tween_callback(func() -> void:
+			if not is_instance_valid(u) or not u.get_meta("is_dead", false):
+				return
+			u.region_enabled = false
+			u.texture = ko_tex
+			u.hframes = 4
+			u.vframes = 1
+			u.offset = ko_off
+			u.scale = Vector2.ONE * float(ZOOM)
+			u.rotation_degrees = 0.0
+			u.frame = ko_frames[0]
 			_sync_contact_shadow(u)
-		if u == enemies[2]:
-			UNIT_MOTION.play_hit_react(u, Vector2(1.0, -0.3), null, 45.0)
-			var jtw := create_tween()
-			jtw.tween_interval(0.08)
-			jtw.tween_callback(start_ko)
-		else:
-			start_ko.call()
+			# Run tint transition on independent tween so frame stepping is never delayed
+			var ctw := create_tween()
+			ctw.tween_property(u, "modulate", corpse_tint, 0.24).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		)
+		for fi in range(1, ko_frames.size()):
+			var f_val: int = ko_frames[fi]
+			tw.tween_interval(step_dur)
+			tw.tween_callback(func() -> void:
+				if not is_instance_valid(u) or not u.get_meta("is_dead", false):
+					return
+				u.frame = f_val
+				if f_val == ko_frames[ko_frames.size() - 1]:
+					_fx.spawn_ko_dust(u.position, u == boss)
+					if is_hero and u.has_node("ContactShadow"):
+						var cs := u.get_node("ContactShadow") as Node2D
+						cs.scale = Vector2(cs.scale.x * 1.18, cs.scale.y * 0.72)
+			)
 	else:
-		u.set_meta("is_ko", true)
-		u.material = _ko_mat
-		finish_ko.call()
+		# Procedural HD-2D tip-over fallback around foot anchor
+		var fall_deg := -82.0 if is_hero else 80.0
+		var fall_dur := 0.32 if is_hero else 0.28
+		tw.tween_property(u, "rotation_degrees", fall_deg, fall_dur).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.parallel().tween_property(u, "modulate", corpse_tint, fall_dur)
+		tw.tween_callback(func() -> void:
+			if is_instance_valid(u) and u.get_meta("is_dead", false):
+				_fx.spawn_ko_dust(u.position, u == boss)
+		)
+
+	# 3. Post-collapse resolution:
+	# - Heroes: hold fallen pose briefly (~0.22s) -> dissolve Hero -> materialize lit & shadowed stone tombstone
+	# - Monsters/Boss: 2 crisp blinks -> dissolve alpha -> 0 -> hide sprite & contact shadow
+	if is_hero:
+		tw.tween_interval(0.22)
+		tw.tween_property(u, "modulate:a", 0.0, 0.22).set_trans(Tween.TRANS_SINE)
+		if u.has_node("ContactShadow"):
+			tw.parallel().tween_property(u.get_node("ContactShadow"), "modulate:a", 0.0, 0.20)
+		tw.tween_callback(func() -> void:
+			if not is_instance_valid(u) or not u.get_meta("is_dead", false):
+				return
+			_fx.spawn_ko_dust(home_pos, false)
+			u.visible = false
+			u.modulate = Color.WHITE
+			if u.has_node("ContactShadow"):
+				var cs := u.get_node("ContactShadow") as CanvasItem
+				cs.visible = false
+				cs.modulate.a = 1.0
+			if u.has_node("Overlay"):
+				u.get_node("Overlay").visible = false
+				u.get_node("Overlay").modulate.a = 1.0
+			if _hero_tombstones.has(u):
+				var tomb: Sprite2D = _hero_tombstones[u]
+				tomb.position = home_pos.round()
+				tomb.scale = Vector2(float(ZOOM), float(ZOOM) * 0.84)
+				tomb.modulate = Color(1.0, 1.0, 1.0, 0.0)
+				_sync_tombstone_lighting(tomb)
+				tomb.visible = true
+				var ttw := create_tween().set_parallel(true)
+				ttw.tween_property(tomb, "modulate:a", 1.0, 0.18).set_trans(Tween.TRANS_SINE)
+				ttw.tween_property(tomb, "scale", Vector2.ONE * float(ZOOM), 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		)
+	else:
+		tw.tween_interval(0.06)
+		tw.tween_property(u, "modulate:a", 0.32, 0.05)
+		tw.tween_property(u, "modulate:a", 0.88, 0.05)
+		tw.tween_property(u, "modulate:a", 0.32, 0.05)
+		tw.tween_property(u, "modulate:a", 0.82, 0.05)
+		tw.tween_property(u, "modulate:a", 0.0, 0.32).set_trans(Tween.TRANS_SINE)
+		if u.has_node("ContactShadow"):
+			tw.parallel().tween_property(u.get_node("ContactShadow"), "modulate:a", 0.0, 0.28)
+		tw.tween_callback(func() -> void:
+			if not is_instance_valid(u) or not u.get_meta("is_dead", false):
+				return
+			u.visible = false
+			if u.has_node("ContactShadow"):
+				var cs := u.get_node("ContactShadow") as CanvasItem
+				cs.visible = false
+				cs.modulate.a = 1.0
+			if u.has_node("Overlay"):
+				u.get_node("Overlay").visible = false
+				u.get_node("Overlay").modulate.a = 1.0
+			u.modulate = Color.WHITE
+		)
 
 
-func revive_all() -> void:
+func revive_all(play_intro: bool = false) -> void:
 	_abort_active_combat_and_vfx()
 	_hide_result_overlay()
 	_battle_ended = false
@@ -989,18 +1074,37 @@ func revive_all() -> void:
 	for u in heroes + enemies + [boss]:
 		UNIT_ACTION._reset(u)
 		UNIT_MOTION.stop(u)
+		u.set_meta("is_dead", false)
 		u.set_meta("is_ko", false)
+		if _ko_saved_visuals.has(u):
+			var sv: Dictionary = _ko_saved_visuals[u]
+			u.region_enabled = sv["region_enabled"]
+			u.texture = sv["texture"]
+			u.hframes = sv["hframes"]
+			u.vframes = sv["vframes"]
+			u.frame = sv["frame"]
+			u.offset = sv["offset"]
+			u.scale = sv["scale"]
+			u.position = sv["position"]
+			if u.has_node("ContactShadow"):
+				(u.get_node("ContactShadow") as Node2D).scale = sv["cs_scale"]
 		u.rotation_degrees = 0.0
 		u.modulate = Color.WHITE
 		u.material = _boss_rune_mat if u == boss else _unit_base_mats.get(u, u.material)
 		if u.has_node("ContactShadow"):
-			u.get_node("ContactShadow").visible = true
+			var cs := u.get_node("ContactShadow") as CanvasItem
+			cs.visible = true
+			cs.modulate.a = 1.0
 		if u.has_node("Overlay"):
+			u.get_node("Overlay").visible = true
 			u.get_node("Overlay").modulate.a = 1.0
+	_ko_saved_visuals.clear()
 	if get_tree().has_meta("pending_formation"):
 		formation = str(get_tree().get_meta("pending_formation"))
 		get_tree().remove_meta("pending_formation")
 	set_formation(formation)
+	if play_intro:
+		_play_battle_intro()
 
 
 func _cycle_biome() -> void:
@@ -1082,7 +1186,48 @@ func _sync_stage_bgm() -> void:
 	BGM.play_track(track)
 
 
+func _stage_display_name() -> String:
+	match _active_biome:
+		"oakhaven_village":
+			return "Oakhaven Village"
+		"sporecap_grove":
+			return "Sporecap Grove"
+		"ashen_ruins":
+			return "Ashen Ruins"
+		"verdant_sanctum":
+			return "Verdant Sanctum · Boss"
+		_:
+			return "Roadside Skirmish"
+
+
+func _stop_battle_intro() -> void:
+	is_intro_playing = false
+	if _intro_banner and is_instance_valid(_intro_banner):
+		if _intro_banner.has_method("cancel_and_cleanup"):
+			_intro_banner.cancel_and_cleanup()
+		_intro_banner.queue_free()
+	_intro_banner = null
+
+
+func _play_battle_intro() -> void:
+	_stop_battle_intro()
+	is_intro_playing = true
+	if _active_turn_ring:
+		_active_turn_ring.visible = false
+	var banner := BATTLE_INTRO_SCRIPT.new()
+	banner.name = "BattleIntroBanner"
+	$HUD.add_child(banner)
+	_intro_banner = banner
+	banner.play_intro(_stage_display_name(), _stage_cam, func() -> void:
+		_intro_banner = null
+		is_intro_playing = false
+		if not _battle_ended:
+			_sync_turn_ui(false)
+	)
+
+
 func _abort_active_combat_and_vfx() -> void:
+	_stop_battle_intro()
 	if _active_combat_tw and _active_combat_tw.is_valid():
 		_active_combat_tw.kill()
 	_active_combat_tw = null
@@ -1150,8 +1295,8 @@ func _init_stage_combat_stats() -> void:
 		b_int.set("critical_style", true)
 
 
-func _deal_damage(target: Sprite2D, raw_dmg: int, pierce_block: bool = false, min_hp: int = 0) -> int:
-	if not is_instance_valid(target) or target.get_meta("is_ko", false):
+func _deal_damage(target: Sprite2D, raw_dmg: int, pierce_block: bool = false, min_hp: int = 0, ko_delay: float = 0.0) -> int:
+	if not is_instance_valid(target) or target.get_meta("is_ko", false) or target.get_meta("is_dead", false):
 		return 0
 	var dmg := raw_dmg
 	if not pierce_block:
@@ -1166,8 +1311,7 @@ func _deal_damage(target: Sprite2D, raw_dmg: int, pierce_block: bool = false, mi
 	_unit_hp[target] = next_hp
 	_set_unit_hp_ratio(target, float(next_hp) / float(max_hp))
 	if next_hp <= 0:
-		SFX.play("ko_drop")
-		_play_ko(target)
+		_play_ko(target, ko_delay)
 	return dmg
 
 
@@ -1216,6 +1360,8 @@ func _show_battle_result(is_victory: bool) -> void:
 	_hide_result_overlay()
 	_battle_ended = true
 	showcase_busy = true
+	if is_victory:
+		Profile.get_profile().mark_stage_cleared(_active_biome)
 	if _active_turn_ring:
 		_active_turn_ring.visible = false
 
@@ -1223,33 +1369,28 @@ func _show_battle_result(is_victory: bool) -> void:
 	ov.name = "BattleResultOverlay"
 	ov.set_anchors_preset(Control.PRESET_FULL_RECT)
 	ov.mouse_filter = Control.MOUSE_FILTER_STOP
+	ov.z_index = 60
+	ov.modulate.a = 0.0
 	$HUD.add_child(ov)
 	_result_overlay = ov
+	var fade_in := create_tween()
+	fade_in.tween_property(ov, "modulate:a", 1.0, 0.24).set_trans(Tween.TRANS_SINE)
 
 	var dim := ColorRect.new()
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	dim.color = Color(0.04, 0.06, 0.09, 0.74)
 	ov.add_child(dim)
 
-	var card_h := 460.0 if is_victory else 580.0
+	var card_h := 480.0 if is_victory else 590.0
 	var box := PanelContainer.new()
-	box.position = Vector2(140.0, (1920.0 - card_h) * 0.5)
-	box.size = Vector2(800.0, card_h)
-	var st := StyleBoxFlat.new()
-	st.bg_color = Color("#141F2B", 0.96)
-	st.border_color = Color("#D9B25F") if is_victory else Color("#C95648")
-	st.set_border_width_all(4)
-	st.set_corner_radius_all(20)
-	st.content_margin_left = 44
-	st.content_margin_right = 44
-	st.content_margin_top = 36
-	st.content_margin_bottom = 36
-	box.add_theme_stylebox_override("panel", st)
+	box.position = Vector2(120.0, (1920.0 - card_h) * 0.5)
+	box.size = Vector2(840.0, card_h)
+	box.add_theme_stylebox_override("panel", UI_STYLE.make_modal_panel_style(UI_STYLE.GOLD))
 	ov.add_child(box)
 
 	var vb := VBoxContainer.new()
 	vb.alignment = BoxContainer.ALIGNMENT_CENTER
-	vb.add_theme_constant_override("separation", 18)
+	vb.add_theme_constant_override("separation", 20)
 	box.add_child(vb)
 
 	var title := Label.new()
@@ -1265,7 +1406,7 @@ func _show_battle_result(is_victory: bool) -> void:
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	SOC_THEME.apply_font(sub, 24)
-	sub.add_theme_color_override("font_color", Color("#F4E6C8"))
+	sub.add_theme_color_override("font_color", UI_STYLE.IVORY)
 	if is_victory:
 		sub.text = "Stage Cleared! Your party advances deeper into the realm."
 	else:
@@ -1274,17 +1415,17 @@ func _show_battle_result(is_victory: bool) -> void:
 
 	var rule := ColorRect.new()
 	rule.custom_minimum_size = Vector2(0, 2)
-	rule.color = Color("#D9B25F", 0.65)
+	rule.color = Color(UI_STYLE.GOLD, 0.72)
 	vb.add_child(rule)
 
 	if is_victory:
-		var b_next := _make_result_btn("NEXT STAGE", Color("#D9B25F", 0.96), Color("#FFF0C2"), Color("#141F2B"))
+		var b_next := _make_result_btn("NEXT STAGE", "crimson")
 		b_next.pressed.connect(func() -> void:
 			SFX.play("ui_click")
 			_advance_to_next_stage()
 		)
 		vb.add_child(b_next)
-		var b_map := _make_result_btn("WORLD MAP", Color("#1E2C3C", 0.94), Color("#D9B25F"), Color("#F4E6C8"))
+		var b_map := _make_result_btn("WORLD MAP", "navy")
 		b_map.pressed.connect(func() -> void:
 			SFX.play("ui_click")
 			_go_scene_clean("res://WorldMap.tscn")
@@ -1293,32 +1434,32 @@ func _show_battle_result(is_victory: bool) -> void:
 	else:
 		var grid := GridContainer.new()
 		grid.columns = 2
-		grid.add_theme_constant_override("h_separation", 18)
-		grid.add_theme_constant_override("v_separation", 16)
+		grid.add_theme_constant_override("h_separation", 20)
+		grid.add_theme_constant_override("v_separation", 18)
 		vb.add_child(grid)
 
-		var b_retry := _make_result_btn("RETRY", Color("#8E2E26", 0.96), Color("#FFD659"), Color("#FFF8E8"))
+		var b_retry := _make_result_btn("RETRY", "crimson")
 		b_retry.pressed.connect(func() -> void:
 			SFX.play("ui_click")
-			revive_all()
+			revive_all(true)
 		)
 		grid.add_child(b_retry)
 
-		var b_sum := _make_result_btn("SUMMON", Color("#D9B25F", 0.96), Color("#FFF0C2"), Color("#141F2B"))
+		var b_sum := _make_result_btn("SUMMON", "slate")
 		b_sum.pressed.connect(func() -> void:
 			SFX.play("ui_click")
 			_go_scene_clean("res://GachaShowcase.tscn")
 		)
 		grid.add_child(b_sum)
 
-		var b_col := _make_result_btn("COLLECTION", Color("#223B59", 0.96), Color("#D9B25F"), Color("#F4E6C8"))
+		var b_col := _make_result_btn("COLLECTION", "slate")
 		b_col.pressed.connect(func() -> void:
 			SFX.play("ui_click")
 			_go_scene_clean("res://SkinCollection.tscn")
 		)
 		grid.add_child(b_col)
 
-		var b_wmap := _make_result_btn("WORLD MAP", Color("#1E2C3C", 0.96), Color("#D9B25F"), Color("#F4E6C8"))
+		var b_wmap := _make_result_btn("WORLD MAP", "navy")
 		b_wmap.pressed.connect(func() -> void:
 			SFX.play("ui_click")
 			_go_scene_clean("res://WorldMap.tscn")
@@ -1326,25 +1467,18 @@ func _show_battle_result(is_victory: bool) -> void:
 		grid.add_child(b_wmap)
 
 
-func _make_result_btn(txt: String, bg_col: Color, border_col: Color, font_col: Color) -> Button:
+func _make_result_btn(txt: String, kind: String) -> Button:
 	var b := Button.new()
 	b.text = txt
-	b.custom_minimum_size = Vector2(320, 74)
+	b.custom_minimum_size = Vector2(340, 82)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	b.focus_mode = Control.FOCUS_NONE
-	SOC_THEME.apply_font(b, 26)
-	b.add_theme_color_override("font_color", font_col)
-	b.add_theme_color_override("font_hover_color", font_col)
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = bg_col
-	sb.border_color = border_col
-	sb.set_border_width_all(2)
-	sb.set_corner_radius_all(12)
-	var sb_h := sb.duplicate() as StyleBoxFlat
-	sb_h.bg_color = bg_col.lightened(0.10)
-	b.add_theme_stylebox_override("normal", sb)
-	b.add_theme_stylebox_override("hover", sb_h)
-	b.add_theme_stylebox_override("pressed", sb_h)
+	match kind:
+		"crimson":
+			UI_STYLE.apply_primary_crimson(b, 26, true)
+		"slate":
+			UI_STYLE.apply_secondary_navy(b, 25, true, true)
+		_:
+			UI_STYLE.apply_secondary_navy(b, 25, false, true)
 	return b
 
 
@@ -1368,13 +1502,16 @@ func _advance_to_next_stage() -> void:
 	_battle_ended = false
 	_active_biome = next_biome
 	formation = next_form
-	revive_all()
+	revive_all(false)
 	apply_stage_biome(next_biome)
+	_play_battle_intro()
 
 
 func _on_presenter_toggle_light() -> void:
 	$Village.zone = $Village.SUNSET if $Village.zone == $Village.DAY else $Village.DAY
 	$Village.apply_light()
+	for tomb in _hero_tombstones.values():
+		_sync_tombstone_lighting(tomb)
 	_update_presenter_labels()
 
 
@@ -1441,7 +1578,7 @@ func _first_alive_enemy() -> Sprite2D:
 
 
 func _on_dock_cast_requested(card_type: String, _cost: int) -> void:
-	if showcase_busy or _battle_ended or _waiting_end_turn or _turn_actions_left <= 0:
+	if showcase_busy or is_intro_playing or _battle_ended or _waiting_end_turn or _turn_actions_left <= 0:
 		return
 	SFX.play("card_pick")
 	match card_type:
@@ -1531,7 +1668,7 @@ func _complete_hero_action() -> void:
 			$HUD/Dock.set_turn_state($HUD/Dock.active_hero_id, 0, _turn_actions_max, false, false)
 		var vtw := create_tween()
 		_active_combat_tw = vtw
-		vtw.tween_interval(0.60)
+		vtw.tween_interval(0.95)
 		vtw.tween_callback(func() -> void:
 			HERO_SKILL_VFX.clear_all(_fx)
 			_fx.clear_all()
@@ -1565,7 +1702,7 @@ func _sync_turn_ui(animate: bool) -> void:
 	if $HUD/Dock.has_method("set_turn_state"):
 		$HUD/Dock.set_turn_state(hid, _turn_actions_left, _turn_actions_max, false, animate)
 	if _active_turn_ring:
-		_active_turn_ring.visible = true
+		_active_turn_ring.visible = not is_intro_playing
 		_active_turn_ring.position = heroes[active_idx].position + Vector2(0.0, 2.0)
 
 
@@ -1623,8 +1760,9 @@ func _cast_veyra_radiance() -> void:
 				for foe in enemies + [boss]:
 					if foe.visible and not foe.get_meta("is_ko", false):
 						_fx.spawn_pop(foe.position + Vector2(0, -200), "-5", Color("#FFE066"), 36)
-						_trigger_hit_react(foe, Vector2(0.8, -0.5), 55.0)
 						_deal_damage(foe, 5)
+						if not foe.get_meta("is_dead", false):
+							_trigger_hit_react(foe, Vector2(0.8, -0.5), 55.0)
 			)
 		)
 		tw.tween_interval(0.24)
@@ -1721,8 +1859,9 @@ func _cast_cael_shot(is_volley: bool) -> void:
 				var dmg_amt := 5 if is_volley else 6
 				HERO_SKILL_VFX.spawn_cael_arrow(_fx, from_p, to_p, func() -> void:
 					_fx.spawn_pop(target_foe.position + Vector2(0, -195), "-%d" % dmg_amt, Color("#8AE8FF"), 34)
-					_trigger_hit_react(target_foe, Vector2(1.0, -0.5), 45.0)
 					_deal_damage(target_foe, dmg_amt)
+					if not target_foe.get_meta("is_dead", false):
+						_trigger_hit_react(target_foe, Vector2(1.0, -0.5), 45.0)
 				)
 			)
 	)
@@ -1773,8 +1912,9 @@ func _cast_aurelia_attack(heavy: bool) -> void:
 		SFX.play("slash_hit")
 		var dmg_val := 9 if heavy else 6
 		_fx.spawn_pop(foe.position + Vector2(0, -200), "-%d" % dmg_val, Color("#FFE066") if heavy else Color("#FFFDF5"), 42 if heavy else 36)
-		_trigger_hit_react(foe, Vector2(1.0, -0.5), 85.0 if heavy else 50.0)
 		_deal_damage(foe, dmg_val)
+		if not foe.get_meta("is_dead", false):
+			_trigger_hit_react(foe, Vector2(1.0, -0.5), 85.0 if heavy else 50.0)
 	)
 	tw.tween_interval(0.11)
 	tw.tween_callback(func() -> void: caster.frame = 2)
@@ -1867,7 +2007,7 @@ func _apply_heal_all_heroes() -> void:
 
 
 func _on_dock_end_turn_requested() -> void:
-	if showcase_busy or _battle_ended:
+	if showcase_busy or is_intro_playing or _battle_ended:
 		return
 	var target_h: Sprite2D = null
 	for h in heroes:
@@ -1948,24 +2088,24 @@ func _queue_boss_wipe_slam(tw: Tween) -> void:
 	)
 	tw.tween_interval(0.14)
 
-	# 3. True 99 damage piercing all Block/Guard -> wipe all 3 Heroes to 0 HP + hit flash + knockback + KO
+	# 3. True 99 damage piercing all Block/Guard -> staggered 0.00/0.04/0.08s knockback + collapse onto stone floor
 	tw.tween_callback(func() -> void:
 		if _active_turn_ring:
 			_active_turn_ring.visible = false
-		for h in heroes:
+		for hi in range(heroes.size()):
+			var h: Sprite2D = heroes[hi]
 			if h.visible and not h.get_meta("is_ko", false):
 				HERO_SKILL_VFX.launch(_fx, "impact", h.position + Vector2(0, -55), [], 0.0)
 				_fx.spawn_pop(h.position + Vector2(0, -205), "-99", Color("#FF4A3D"), 46)
-				_trigger_hit_react(h, Vector2(-1.2, 0.6), 70.0)
-				_deal_damage(h, 99, true, 0)
+				_deal_damage(h, 99, true, 0, float(hi) * 0.04)
 	)
 	tw.tween_interval(0.18)
 	tw.tween_callback(func() -> void:
 		boss.frame = 3
 		_apply_unit_idle_breathe(boss, 6)
 	)
-	# 4. Wait ~0.85s for KO & shockwave dust -> purge transient VFX -> show DEFEAT modal
-	tw.tween_interval(0.85)
+	# 4. Wait for all 3 Heroes to collapse -> dissolve -> materialize lit/shadowed tombstones (~1.08s) + 0.85s hold -> DEFEAT
+	tw.tween_interval(1.75)
 	tw.tween_callback(func() -> void:
 		HERO_SKILL_VFX.clear_all(_fx)
 		_fx.clear_all()

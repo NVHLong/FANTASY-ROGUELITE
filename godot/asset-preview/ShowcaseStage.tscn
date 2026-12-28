@@ -1,74 +1,47 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bb3046dpo4vss"]
 
 [ext_resource type="PackedScene" path="res://ReferenceStage.tscn" id="1_stage"]
-[ext_resource type="Texture2D" path="res://hero_001_idle_NE_strip_64.png" id="2_idle"]
-[ext_resource type="Texture2D" path="res://mob_001_idle_SW_strip_64.png" id="3_idle"]
-[ext_resource type="Script" path="res://showcase.gd" id="4_preview"]
-
-[ext_resource type="Shader" path="res://Dock.gdshader" id="navy"]
-[ext_resource type="Shader" path="res://Sky.gdshader" id="sky"]
-[ext_resource type="Shader" path="res://Courtyard.gdshader" id="courtyard"]
-[ext_resource type="Shader" path="res://Rays.gdshader" id="rays"]
-[ext_resource type="Script" path="res://village.gd" id="village"]
-[ext_resource type="Script" path="res://grounding.gd" id="grounding"]
-[ext_resource type="Script" path="res://atmosphere.gd" id="air"]
-[ext_resource type="Script" path="res://dock.gd" id="trim"]
-[ext_resource type="Script" path="res://combat_ui/combat_dock.gd" id="combat_dock"]
+[ext_resource type="Texture2D" uid="uid://btgtbr0q4b3dv" path="res://hero_001_idle_NE_strip_64.png" id="2_idle"]
+[ext_resource type="Texture2D" uid="uid://c1jh43uov0jdh" path="res://mob_001_idle_SW_strip_64.png" id="3_idle"]
+[ext_resource type="Script" uid="uid://qx1y0ptmm0nm" path="res://showcase.gd" id="4_preview"]
+[ext_resource type="Script" uid="uid://c8r8n1ed75tng" path="res://atmosphere.gd" id="air"]
 [ext_resource type="PackedScene" path="res://combat_ui/CombatCard.tscn" id="combat_card"]
-[ext_resource type="Texture2D" path="res://combat_ui/assets/hud_mana_socket.png" id="hud_mana"]
-[ext_resource type="Texture2D" path="res://combat_ui/assets/hud_end_turn_seal.png" id="hud_endturn"]
-[ext_resource type="Texture2D" path="res://combat_ui/assets/icon_sword_strike.png" id="icon_strike"]
-[ext_resource type="Texture2D" path="res://combat_ui/assets/icon_greatsword_heavy.png" id="icon_heavy"]
-[ext_resource type="Texture2D" path="res://combat_ui/assets/icon_shield_guard.png" id="icon_guard"]
-[ext_resource type="Texture2D" path="res://combat_ui/assets/icon_flask_heal.png" id="icon_heal"]
-
-[sub_resource type="ShaderMaterial" id="Navy"]
-shader = ExtResource("navy")
+[ext_resource type="Script" uid="uid://dxj8w2vbvvgyn" path="res://combat_ui/combat_dock.gd" id="combat_dock"]
+[ext_resource type="Shader" uid="uid://qjm3yma1da13" path="res://Courtyard.gdshader" id="courtyard"]
+[ext_resource type="Script" uid="uid://cdtu0xq00iaad" path="res://grounding.gd" id="grounding"]
+[ext_resource type="Texture2D" uid="uid://i3sofsi0yqwr" path="res://combat_ui/assets/hud_end_turn_seal.png" id="hud_endturn"]
+[ext_resource type="Texture2D" uid="uid://e0ddshh3swrw" path="res://combat_ui/assets/hud_mana_socket.png" id="hud_mana"]
+[ext_resource type="Texture2D" uid="uid://do54paxhn7slx" path="res://combat_ui/assets/icon_shield_guard.png" id="icon_guard"]
+[ext_resource type="Texture2D" uid="uid://b453gkq6xefhg" path="res://combat_ui/assets/icon_flask_heal.png" id="icon_heal"]
+[ext_resource type="Texture2D" uid="uid://dp0t580ys86d" path="res://combat_ui/assets/icon_greatsword_heavy.png" id="icon_heavy"]
+[ext_resource type="Shader" uid="uid://okxnkqa0aoo2" path="res://Dock.gdshader" id="navy"]
+[ext_resource type="Shader" uid="uid://by207bm44kc00" path="res://Rays.gdshader" id="rays"]
+[ext_resource type="Shader" uid="uid://c0aao73exmn66" path="res://Sky.gdshader" id="sky"]
+[ext_resource type="Script" uid="uid://cn8ymk6b461fh" path="res://dock.gd" id="trim"]
+[ext_resource type="Script" uid="uid://dsvljnxipg2hw" path="res://village.gd" id="village"]
 
 [sub_resource type="ShaderMaterial" id="Sky"]
 shader = ExtResource("sky")
+shader_parameter/zenith = Color(0, 0, 0, 1)
+shader_parameter/haze = Color(0, 0, 0, 1)
+shader_parameter/cloud = Color(0, 0, 0, 1)
+shader_parameter/shade = Color(0, 0, 0, 1)
+shader_parameter/modular = false
 
-[sub_resource type="ShaderMaterial" id="Court"]
-shader = ExtResource("courtyard")
-
-[sub_resource type="ShaderMaterial" id="Sun"]
-shader = ExtResource("rays")
-
-
-[sub_resource type="Animation" id="ShortNeutral"]
-length = 1.0
-loop_mode = 1
-step = 0.125
-tracks/0/type = "value"
-tracks/0/path = NodePath(".:frame")
-tracks/0/interp = 0
-tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.125, 0.5, 0.875),
-"transitions": PackedFloat32Array(1, 1, 1, 1),
-"update": 1,
-"values": [0, 1, 2, 3]
-}
-
-[sub_resource type="Animation" id="Equal"]
-length = 1.0
-loop_mode = 1
-step = 0.125
-tracks/0/type = "value"
-tracks/0/path = NodePath(".:frame")
-tracks/0/interp = 0
-tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.25, 0.5, 0.75),
-"transitions": PackedFloat32Array(1, 1, 1, 1),
-"update": 1,
-"values": [0, 1, 2, 3]
-}
+[sub_resource type="ShaderMaterial" id="Navy"]
+shader = ExtResource("navy")
+shader_parameter/twilight = false
+shader_parameter/biome_dock_override = Color(0, 0, 0, 0)
 
 [sub_resource type="Animation" id="attack_NE"]
 length = 0.44
 step = 0.02
 tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
 tracks/0/path = NodePath(".:frame")
 tracks/0/interp = 0
+tracks/0/loop_wrap = true
 tracks/0/keys = {
 "times": PackedFloat32Array(0, 0.14, 0.22, 0.34),
 "transitions": PackedFloat32Array(1, 1, 1, 1),
@@ -80,8 +53,11 @@ tracks/0/keys = {
 length = 0.4
 step = 0.02
 tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
 tracks/0/path = NodePath(".:frame")
 tracks/0/interp = 0
+tracks/0/loop_wrap = true
 tracks/0/keys = {
 "times": PackedFloat32Array(0, 0.1, 0.2, 0.3),
 "transitions": PackedFloat32Array(1, 1, 1, 1),
@@ -89,17 +65,68 @@ tracks/0/keys = {
 "values": [0, 1, 2, 3]
 }
 
+[sub_resource type="Animation" id="Equal"]
+loop_mode = 1
+step = 0.125
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:frame")
+tracks/0/interp = 0
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.25, 0.5, 0.75),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 1,
+"values": [0, 1, 2, 3]
+}
+
+[sub_resource type="Animation" id="ShortNeutral"]
+loop_mode = 1
+step = 0.125
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:frame")
+tracks/0/interp = 0
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.125, 0.5, 0.875),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 1,
+"values": [0, 1, 2, 3]
+}
+
 [sub_resource type="AnimationLibrary" id="Library_NE"]
-_data = {&"attack_NE": SubResource("attack_NE"), &"attack_equal_NE": SubResource("attack_equal_NE"), &"idle_NE": SubResource("ShortNeutral"), &"equal_NE": SubResource("Equal")}
+_data = {
+&"attack_NE": SubResource("attack_NE"),
+&"attack_equal_NE": SubResource("attack_equal_NE"),
+&"equal_NE": SubResource("Equal"),
+&"idle_NE": SubResource("ShortNeutral")
+}
 
 [sub_resource type="AnimationLibrary" id="Library_SW"]
-_data = {&"attack_SW": SubResource("attack_NE"), &"attack_equal_SW": SubResource("attack_equal_NE"), &"idle_SW": SubResource("ShortNeutral"), &"equal_SW": SubResource("Equal")}
+_data = {
+&"attack_SW": SubResource("attack_NE"),
+&"attack_equal_SW": SubResource("attack_equal_NE"),
+&"equal_SW": SubResource("Equal"),
+&"idle_SW": SubResource("ShortNeutral")
+}
 
-[node name="ShowcaseStage" instance=ExtResource("1_stage")]
+[sub_resource type="ShaderMaterial" id="Court"]
+shader = ExtResource("courtyard")
+shader_parameter/modular = false
+shader_parameter/twilight = false
+
+[sub_resource type="ShaderMaterial" id="Sun"]
+shader = ExtResource("rays")
+shader_parameter/sun = Color(0, 0, 0, 1)
+
+[node name="ShowcaseStage" unique_id=1015540097 instance=ExtResource("1_stage")]
 y_sort_enabled = true
 script = ExtResource("4_preview")
 
-[node name="Meadow" type="TextureRect" parent="Background" index="1"]
+[node name="Meadow" type="TextureRect" parent="Background" index="1" unique_id=1837166322]
 visible = false
 texture_filter = 1
 offset_right = 1080.0
@@ -107,19 +134,35 @@ offset_bottom = 1920.0
 mouse_filter = 2
 expand_mode = 1
 
+[node name="Sky" type="ColorRect" parent="Background" index="2" unique_id=778268691]
+material = SubResource("Sky")
+offset_right = 1080.0
+offset_bottom = 1920.0
+mouse_filter = 2
+
+[node name="Rays" type="Control" parent="Background" index="3" unique_id=981070476]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 1080.0
+offset_bottom = 1920.0
+mouse_filter = 2
+
+[node name="Navy" type="Polygon2D" parent="Background/Rays" index="0" unique_id=1423416009]
+material = SubResource("Navy")
+
 [node name="Hero" parent="." index="1"]
 texture = ExtResource("2_idle")
 hframes = 4
 
 [node name="AnimationPlayer" parent="Hero" index="0"]
-libraries = {&"": SubResource("Library_NE")}
-autoplay = "idle_NE"
+libraries/ = SubResource("Library_NE")
+autoplay = &"idle_NE"
 
-[node name="ContactShadow" type="Polygon2D" parent="Hero"]
+[node name="ContactShadow" type="Polygon2D" parent="Hero" index="1" unique_id=58940091]
 show_behind_parent = true
 position = Vector2(0, 0.6)
-color = Color(0.095, 0.068, 0.044, 0.28)
 scale = Vector2(0.87, 1)
+color = Color(0.095, 0.068, 0.044, 0.28)
 polygon = PackedVector2Array(15, 0, 14.71, 0.62, 13.86, 1.22, 12.47, 1.78, 10.61, 2.26, 8.33, 2.66, 5.74, 2.96, 2.93, 3.14, 0, 3.2, -2.93, 3.14, -5.74, 2.96, -8.33, 2.66, -10.61, 2.26, -12.47, 1.78, -13.86, 1.22, -14.71, 0.62, -15, 0, -14.71, -0.62, -13.86, -1.22, -12.47, -1.78, -10.61, -2.26, -8.33, -2.66, -5.74, -2.96, -2.93, -3.14, 0, -3.2, 2.93, -3.14, 5.74, -2.96, 8.33, -2.66, 10.61, -2.26, 12.47, -1.78, 13.86, -1.22, 14.71, -0.62)
 
 [node name="Mob" parent="." index="2"]
@@ -127,10 +170,10 @@ texture = ExtResource("3_idle")
 hframes = 4
 
 [node name="AnimationPlayer" parent="Mob" index="0"]
-libraries = {&"": SubResource("Library_SW")}
-autoplay = "idle_SW"
+libraries/ = SubResource("Library_SW")
+autoplay = &"idle_SW"
 
-[node name="ContactShadow" type="Polygon2D" parent="Mob"]
+[node name="ContactShadow" type="Polygon2D" parent="Mob" index="1" unique_id=1273322383]
 show_behind_parent = true
 position = Vector2(0, 0.6)
 color = Color(0.095, 0.068, 0.044, 0.28)
@@ -142,10 +185,10 @@ texture = ExtResource("3_idle")
 hframes = 4
 
 [node name="AnimationPlayer" parent="Mob2" index="0"]
-libraries = {&"": SubResource("Library_SW")}
-autoplay = "idle_SW"
+libraries/ = SubResource("Library_SW")
+autoplay = &"idle_SW"
 
-[node name="ContactShadow" type="Polygon2D" parent="Mob2"]
+[node name="ContactShadow" type="Polygon2D" parent="Mob2" index="1" unique_id=1698103747]
 show_behind_parent = true
 position = Vector2(0, 0.6)
 color = Color(0.095, 0.068, 0.044, 0.28)
@@ -156,114 +199,52 @@ texture = ExtResource("3_idle")
 hframes = 4
 
 [node name="AnimationPlayer" parent="Mob3" index="0"]
-libraries = {&"": SubResource("Library_SW")}
-autoplay = "idle_SW"
+libraries/ = SubResource("Library_SW")
+autoplay = &"idle_SW"
 
-[node name="ContactShadow" type="Polygon2D" parent="Mob3"]
+[node name="ContactShadow" type="Polygon2D" parent="Mob3" index="1" unique_id=292346706]
 show_behind_parent = true
 position = Vector2(0, 0.6)
 color = Color(0.095, 0.068, 0.044, 0.28)
 polygon = PackedVector2Array(15, 0, 14.71, 0.62, 13.86, 1.22, 12.47, 1.78, 10.61, 2.26, 8.33, 2.66, 5.74, 2.96, 2.93, 3.14, 0, 3.2, -2.93, 3.14, -5.74, 2.96, -8.33, 2.66, -10.61, 2.26, -12.47, 1.78, -13.86, 1.22, -14.71, 0.62, -15, 0, -14.71, -0.62, -13.86, -1.22, -12.47, -1.78, -10.61, -2.26, -8.33, -2.66, -5.74, -2.96, -2.93, -3.14, 0, -3.2, 2.93, -3.14, 5.74, -2.96, 8.33, -2.66, 10.61, -2.26, 12.47, -1.78, 13.86, -1.22, 14.71, -0.62)
 
-[node name="Sky" type="ColorRect" parent="Background"]
-material = SubResource("Sky")
-offset_right = 1080.0
-offset_bottom = 1920.0
-mouse_filter = 2
+[node name="Prop" parent="." index="5"]
+texture_filter = 1
 
-[node name="Rays" type="Control" parent="Background"]
-offset_right = 1080.0
-offset_bottom = 1920.0
-mouse_filter = 2
-
-[node name="Navy" type="Polygon2D" parent="Background/Rays"]
-material = SubResource("Navy")
-
-[node name="Atmosphere" type="Node2D" parent="."]
-script = ExtResource("air")
-z_index = -7
-
-[node name="Insects" type="Node2D" parent="."]
-z_index = 2
-script = ExtResource("air")
-
-[node name="Village" type="Node2D" parent="."]
-script = ExtResource("village")
-z_index = -6
-
-[node name="FullShell" type="Node2D" parent="Village"]
-
-[node name="BasePlinth" type="Node2D" parent="Village"]
-
-[node name="GroundOverlays" type="Node2D" parent="Village"]
-
-[node name="PropShadows" type="Node2D" parent="Village"]
-
-[node name="CourtyardLight" type="ColorRect" parent="Village"]
-z_index = 2
-material = SubResource("Court")
-offset_right = 1080.0
-offset_bottom = 1920.0
-mouse_filter = 2
-
-[node name="Sunbeams" type="ColorRect" parent="Village"]
-z_index = 2
-material = SubResource("Sun")
-offset_right = 1080.0
-offset_bottom = 1920.0
-mouse_filter = 2
-
-[node name="UnitShadows" type="Node2D" parent="."]
-z_index = -3
-script = ExtResource("grounding")
-
-[node name="YSortWorld" type="Node2D" parent="."]
-y_sort_enabled = true
-
-[node name="Pollen" type="CPUParticles2D" parent="."]
-position = Vector2(466, 840)
-amount = 68
-lifetime = 9.0
-preprocess = 8.0
-emission_shape = 3
-emission_rect_extents = Vector2(495, 520)
-direction = Vector2(1, -1)
-gravity = Vector2(0, 0)
-initial_velocity_min = 12.0
-initial_velocity_max = 25.0
-scale_amount_min = 2.0
-scale_amount_max = 4.0
-
-[node name="Dock" type="Control" parent="HUD"]
+[node name="Dock" type="Control" parent="HUD" index="1" unique_id=2065447626]
+layout_mode = 3
+anchors_preset = 15
 anchor_right = 1.0
-anchor_top = 0.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
 script = ExtResource("combat_dock")
 
-[node name="CardRowAnchor" type="Control" parent="HUD/Dock"]
+[node name="CardRowAnchor" type="Control" parent="HUD/Dock" index="0" unique_id=1364534021]
+anchors_preset = 0
 offset_left = 80.0
 offset_top = 1615.0
 offset_right = 1000.0
 offset_bottom = 1865.0
 mouse_filter = 2
 
-[node name="ManaAnchor" type="Marker2D" parent="HUD/Dock"]
+[node name="ManaAnchor" type="Marker2D" parent="HUD/Dock" index="1" unique_id=1445801099]
 position = Vector2(135, 1470)
 
-[node name="EndTurnAnchor" type="Marker2D" parent="HUD/Dock"]
+[node name="EndTurnAnchor" type="Marker2D" parent="HUD/Dock" index="2" unique_id=1030915270]
 position = Vector2(945, 1470)
 
-[node name="Brass" type="Control" parent="HUD/Dock"]
+[node name="Brass" type="Control" parent="HUD/Dock" index="3" unique_id=1714896801]
+anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("trim")
 
-[node name="ManaSocket" type="TextureRect" parent="HUD/Dock"]
+[node name="ManaSocket" type="TextureRect" parent="HUD/Dock" index="4" unique_id=2066807264]
 texture_filter = 1
+layout_mode = 0
 offset_left = 55.0
 offset_top = 1387.0
 offset_right = 215.0
@@ -272,7 +253,7 @@ texture = ExtResource("hud_mana")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="ManaLabel" type="Label" parent="HUD/Dock/ManaSocket"]
+[node name="ManaLabel" type="Label" parent="HUD/Dock/ManaSocket" index="0" unique_id=143971954]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -287,8 +268,9 @@ text = "3/3"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="EndTurnSeal" type="TextureButton" parent="HUD/Dock"]
+[node name="EndTurnSeal" type="TextureButton" parent="HUD/Dock" index="5" unique_id=432869480]
 texture_filter = 1
+layout_mode = 0
 offset_left = 867.0
 offset_top = 1392.0
 offset_right = 1023.0
@@ -297,23 +279,21 @@ texture_normal = ExtResource("hud_endturn")
 ignore_texture_size = true
 stretch_mode = 5
 
-[node name="HandRow" type="Control" parent="HUD/Dock"]
+[node name="HandRow" type="Control" parent="HUD/Dock" index="6" unique_id=1430910993]
+anchors_preset = 0
 offset_right = 1080.0
 offset_bottom = 1920.0
 mouse_filter = 2
 
-[node name="CardStrike" parent="HUD/Dock/HandRow" instance=ExtResource("combat_card")]
+[node name="CardStrike" parent="HUD/Dock/HandRow" index="0" unique_id=476615548 instance=ExtResource("combat_card")]
+anchors_preset = 0
 offset_left = 83.0
 offset_top = 1616.0
 offset_right = 298.0
 offset_bottom = 1868.0
-card_type = "attack"
-title = "STRIKE"
-cost = 1
-description = "Deal 6 damage."
-icon_texture = ExtResource("icon_strike")
 
-[node name="CardHeavy" parent="HUD/Dock/HandRow" instance=ExtResource("combat_card")]
+[node name="CardHeavy" parent="HUD/Dock/HandRow" index="1" unique_id=1481500478 instance=ExtResource("combat_card")]
+anchors_preset = 0
 offset_left = 316.0
 offset_top = 1596.0
 offset_right = 531.0
@@ -324,24 +304,79 @@ cost = 2
 description = "Deal 12 damage."
 icon_texture = ExtResource("icon_heavy")
 
-[node name="CardGuard" parent="HUD/Dock/HandRow" instance=ExtResource("combat_card")]
+[node name="CardGuard" parent="HUD/Dock/HandRow" index="2" unique_id=1208039271 instance=ExtResource("combat_card")]
+anchors_preset = 0
 offset_left = 549.0
 offset_top = 1596.0
 offset_right = 764.0
 offset_bottom = 1848.0
 card_type = "guard"
 title = "GUARD"
-cost = 1
 description = "Gain 7 Block."
 icon_texture = ExtResource("icon_guard")
 
-[node name="CardHeal" parent="HUD/Dock/HandRow" instance=ExtResource("combat_card")]
+[node name="CardHeal" parent="HUD/Dock/HandRow" index="3" unique_id=2112777055 instance=ExtResource("combat_card")]
+anchors_preset = 0
 offset_left = 782.0
 offset_top = 1616.0
 offset_right = 997.0
 offset_bottom = 1868.0
 card_type = "skill"
 title = "HEAL"
-cost = 1
 description = "Restore 8 HP."
 icon_texture = ExtResource("icon_heal")
+
+[node name="Atmosphere" type="Node2D" parent="." index="8" unique_id=296794276]
+z_index = -7
+script = ExtResource("air")
+
+[node name="Insects" type="Node2D" parent="." index="9" unique_id=2079595411]
+z_index = 2
+script = ExtResource("air")
+
+[node name="Village" type="Node2D" parent="." index="10" unique_id=1901697739]
+z_index = -6
+script = ExtResource("village")
+
+[node name="FullShell" type="Node2D" parent="Village" index="0" unique_id=1480780706]
+
+[node name="BasePlinth" type="Node2D" parent="Village" index="1" unique_id=1869562174]
+
+[node name="GroundOverlays" type="Node2D" parent="Village" index="2" unique_id=601792793]
+
+[node name="PropShadows" type="Node2D" parent="Village" index="3" unique_id=1276396739]
+
+[node name="CourtyardLight" type="ColorRect" parent="Village" index="4" unique_id=307093415]
+z_index = 2
+material = SubResource("Court")
+offset_right = 1080.0
+offset_bottom = 1920.0
+mouse_filter = 2
+
+[node name="Sunbeams" type="ColorRect" parent="Village" index="5" unique_id=1599335254]
+z_index = 2
+material = SubResource("Sun")
+offset_right = 1080.0
+offset_bottom = 1920.0
+mouse_filter = 2
+
+[node name="UnitShadows" type="Node2D" parent="." index="11" unique_id=2139090949]
+z_index = -3
+script = ExtResource("grounding")
+
+[node name="YSortWorld" type="Node2D" parent="." index="12" unique_id=1031939689]
+y_sort_enabled = true
+
+[node name="Pollen" type="CPUParticles2D" parent="." index="13" unique_id=213811610]
+position = Vector2(466, 840)
+amount = 68
+lifetime = 9.0
+preprocess = 8.0
+emission_shape = 3
+emission_rect_extents = Vector2(495, 520)
+direction = Vector2(1, -1)
+gravity = Vector2(0, 0)
+initial_velocity_min = 12.0
+initial_velocity_max = 25.0
+scale_amount_min = 2.0
+scale_amount_max = 4.0

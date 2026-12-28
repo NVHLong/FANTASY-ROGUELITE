@@ -4,8 +4,12 @@ enum State { IDLE, CHARGE, PLAYING_VIDEO, REVEAL }
 
 const HERO_CARD_SCENE := preload("res://HeroCardParallax.tscn")
 const SOC_THEME := preload("res://ui/soc_ui_theme.gd")
+const UI_STYLE := preload("res://ui/demo_ui_style.gd")
 const SFX := preload("res://audio/sfx_player.gd")
 const BGM := preload("res://audio/bgm_manager.gd")
+const ICON_BACK := "res://ui/icons/icon_back.png"
+const ICON_AUDIO_ON := "res://ui/icons/icon_audio_on.png"
+const ICON_AUDIO_OFF := "res://ui/icons/icon_audio_off.png"
 
 const TEMPLE_TEX := "res://gacha/assets/gacha_temple_base.png"
 const STATUE_TEX := "res://gacha/assets/gacha_goddess_statue.png"
@@ -65,6 +69,7 @@ var _orb_glow: Sprite2D
 var _orb_spill: Sprite2D
 var _orb_hit_btn: Button
 var _bottom_ui: Control
+var _audio_btn: Button
 var _flash_rect: ColorRect
 var _reveal_root: Control
 var _reveal_aura: Sprite2D
@@ -365,30 +370,64 @@ func _build_bottom_ui() -> void:
 	_orb_hit_btn.pressed.connect(func() -> void: start_summon(1))
 	_bottom_ui.add_child(_orb_hit_btn)
 
-	# Minimal 3 buttons in bottom 1/5 dark stone floor: Back | x1 | x10
-	var row := HBoxContainer.new()
-	row.name = "BottomButtons"
-	row.position = Vector2(96.0, 1746.0)
-	row.size = Vector2(888.0, 76.0)
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 24)
-	_bottom_ui.add_child(row)
-
-	var btn_back := _make_clean_btn("Back", Vector2(216.0, 72.0), Color("#141F2B", 0.88), Color("#D9B25F", 0.85))
-	btn_back.pressed.connect(func() -> void:
+	# Top-left circular Back button & top-right circular Mute toggle matching Codex Collection
+	var top_back := Button.new()
+	top_back.name = "TopBackButton"
+	top_back.position = Vector2(36.0, 22.0)
+	top_back.size = Vector2(72.0, 72.0)
+	UI_STYLE.apply_round_icon(top_back, 72.0)
+	if ResourceLoader.exists(ICON_BACK):
+		top_back.icon = load(ICON_BACK) as Texture2D
+	top_back.pressed.connect(func() -> void:
 		SFX.play("ui_click")
 		_cleanup_web_video_dom()
 		get_tree().change_scene_to_file("res://home_camp/HomeCamp.tscn")
 	)
-	row.add_child(btn_back)
+	_bottom_ui.add_child(top_back)
 
-	var btn_x1 := _make_clean_btn("×1", Vector2(300.0, 72.0), Color("#8E2E26", 0.94), Color("#F4E6C8", 0.95))
+	_audio_btn = Button.new()
+	_audio_btn.name = "AudioToggleButton"
+	_audio_btn.position = Vector2(972.0, 22.0)
+	_audio_btn.size = Vector2(72.0, 72.0)
+	UI_STYLE.apply_round_icon(_audio_btn, 72.0)
+	_audio_btn.pressed.connect(func() -> void:
+		SFX.toggle_muted()
+		_sync_audio_btn()
+		SFX.play("ui_click")
+	)
+	_bottom_ui.add_child(_audio_btn)
+	_sync_audio_btn()
+
+	# Unified Collection-style bottom Summon CTAs cleared well above bilingual footer
+	var row := HBoxContainer.new()
+	row.name = "BottomButtons"
+	row.position = Vector2(76.0, 1736.0)
+	row.size = Vector2(928.0, 92.0)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 24)
+	_bottom_ui.add_child(row)
+
+	var btn_x1 := Button.new()
+	btn_x1.text = "SUMMON ×1"
+	btn_x1.custom_minimum_size = Vector2(448.0, 88.0)
+	UI_STYLE.apply_primary_crimson(btn_x1, 28, true)
 	btn_x1.pressed.connect(func() -> void: start_summon(1))
 	row.add_child(btn_x1)
 
-	var btn_x10 := _make_clean_btn("×10", Vector2(300.0, 72.0), Color("#1C2938", 0.92), Color("#D9B25F", 0.95))
+	var btn_x10 := Button.new()
+	btn_x10.text = "SUMMON ×10"
+	btn_x10.custom_minimum_size = Vector2(448.0, 88.0)
+	UI_STYLE.apply_secondary_navy(btn_x10, 28, true, true)
 	btn_x10.pressed.connect(func() -> void: start_summon(10))
 	row.add_child(btn_x10)
+
+
+func _sync_audio_btn() -> void:
+	if not _audio_btn:
+		return
+	var p := ICON_AUDIO_OFF if SFX.is_muted() else ICON_AUDIO_ON
+	if ResourceLoader.exists(p):
+		_audio_btn.icon = load(p) as Texture2D
 
 
 func _build_flash_and_reveal() -> void:
@@ -487,8 +526,11 @@ func _build_flash_and_reveal() -> void:
 	_reveal_shard_chip.add_child(_reveal_shard_lbl)
 	_reveal_root.add_child(_reveal_shard_chip)
 
-	var btn_col := _make_clean_btn("COLLECTION", Vector2(300.0, 74.0), Color("#141F2B", 0.94), Color("#D9B25F", 1.0))
-	btn_col.position = Vector2(215.0, 1612.0)
+	var btn_col := Button.new()
+	btn_col.text = "COLLECTION"
+	btn_col.position = Vector2(150.0, 1612.0)
+	btn_col.size = Vector2(370.0, 86.0)
+	UI_STYLE.apply_secondary_navy(btn_col, 27, true, true)
 	btn_col.pressed.connect(func() -> void:
 		SFX.play("ui_click")
 		BGM.duck_for_cutscene(false)
@@ -496,9 +538,11 @@ func _build_flash_and_reveal() -> void:
 	)
 	_reveal_root.add_child(btn_col)
 
-	var btn_ok := _make_clean_btn("OK", Vector2(300.0, 74.0), Color("#D9B25F", 0.95), Color("#FFF0C2", 1.0))
-	btn_ok.add_theme_color_override("font_color", Color("#141F2B"))
-	btn_ok.position = Vector2(565.0, 1612.0)
+	var btn_ok := Button.new()
+	btn_ok.text = "CONTINUE"
+	btn_ok.position = Vector2(560.0, 1612.0)
+	btn_ok.size = Vector2(370.0, 86.0)
+	UI_STYLE.apply_primary_crimson(btn_ok, 27, true)
 	btn_ok.pressed.connect(func() -> void:
 		SFX.play("ui_click")
 		close_reveal()
@@ -660,7 +704,7 @@ func _play_web_cutscene_video() -> void:
 		var skip = document.createElement('button');
 		skip.id = 'gacha-video-skip';
 		skip.textContent = 'SKIP';
-		skip.style.cssText = 'position:fixed;top:18px;right:18px;z-index:10000;min-width:88px;min-height:48px;padding:10px 20px;border-radius:10px;border:2px solid #D9B25F;background:rgba(20,31,43,0.86);color:#F4E6C8;font:600 18px sans-serif;cursor:pointer;';
+		skip.style.cssText = 'position:fixed;top:18px;right:18px;z-index:10000;min-width:112px;min-height:50px;padding:10px 24px;border-radius:14px;border:3px solid #D9B25F;border-bottom:5px solid #D9B25F;background:rgba(20,31,43,0.94);color:#F4E6C8;font:700 18px Georgia,serif;letter-spacing:1.2px;box-shadow:0 4px 10px rgba(0,0,0,0.48);cursor:pointer;';
 		var done = false;
 		function finish() {
 			if (done) return;

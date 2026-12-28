@@ -33,9 +33,10 @@ func apply(preset: ZoneLightingPreset, active: bool) -> void:
 		foot.visible = (active or not $"../Village".visible) and unit.visible
 		# Use unified soft translucent shadow color across all units including Boss (no opaque dark purple override)
 		foot.color = Color("#18121a", 0.44) if active else Color(0.095, 0.068, 0.044, 0.28)
-		unit.material.set_shader_parameter("enabled", active and unit.name != "Boss")
-		unit.material.set_shader_parameter("rim", zone.rim)
-		unit.material.set_shader_parameter("shade", zone.shadow_color)
+		if unit.material is ShaderMaterial:
+			unit.material.set_shader_parameter("enabled", active and unit.name != "Boss")
+			unit.material.set_shader_parameter("rim", zone.rim)
+			unit.material.set_shader_parameter("shade", zone.shadow_color)
 
 
 func sync_casts() -> void:

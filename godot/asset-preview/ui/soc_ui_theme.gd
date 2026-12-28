@@ -21,13 +21,13 @@ static func get_serif_font() -> Font:
 	if not _font_checked:
 		_font_checked = true
 		var candidates := [
+			"res://ui/fonts/static/Cinzel-Bold.ttf",
+			"res://ui/fonts/static/Cinzel-SemiBold.ttf",
+			"res://ui/fonts/static/Cinzel-Regular.ttf",
+			"res://ui/fonts/Cinzel-VariableFont_wght.ttf",
 			"res://ui/fonts/Cinzel-Bold.ttf",
 			"res://ui/fonts/Cinzel-SemiBold.ttf",
 			"res://ui/fonts/Cinzel-Regular.ttf",
-			"res://ui/fonts/EBGaramond-Bold.ttf",
-			"res://ui/fonts/CormorantGaramond-Bold.ttf",
-			"res://ui/fonts/serif.ttf",
-			"res://ui/fonts/serif.otf",
 		]
 		for p in candidates:
 			if ResourceLoader.exists(p):

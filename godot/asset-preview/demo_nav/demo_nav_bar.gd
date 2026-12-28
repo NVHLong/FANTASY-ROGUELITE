@@ -1,6 +1,7 @@
 extends HBoxContainer
 
 const SOC_THEME := preload("res://ui/soc_ui_theme.gd")
+const UI_STYLE := preload("res://ui/demo_ui_style.gd")
 const SFX := preload("res://audio/sfx_player.gd")
 
 const SCENES := {
@@ -19,35 +20,26 @@ const NAV_ICONS := {
 
 func _ready() -> void:
 	position = Vector2(240, 14)
-	size = Vector2(600, 48)
+	size = Vector2(600, 50)
 	z_index = 45
 	alignment = BoxContainer.ALIGNMENT_CENTER
 	add_theme_constant_override("separation", 8)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 
-	var st_inactive := SOC_THEME.make_nav_button_style(false)
-	var st_active := SOC_THEME.make_nav_button_style(true)
-
-	for item in [["camp", "Camp"], ["map", "Map"], ["gacha", "Gacha"], ["collection", "Collection"]]:
+	for item in [["camp", "CAMP"], ["map", "MAP"], ["gacha", "SUMMON"], ["collection", "COLLECTION"]]:
 		var key: String = item[0]
 		var lbl: String = item[1]
 		var btn := Button.new()
 		btn.text = lbl
-		btn.custom_minimum_size = Vector2(140, 48) # >= 48 px mobile touch target
-		btn.focus_mode = Control.FOCUS_NONE
+		btn.custom_minimum_size = Vector2(142, 50) # >= 48 px mobile touch target
 		if NAV_ICONS.has(key) and ResourceLoader.exists(NAV_ICONS[key]):
 			btn.icon = load(NAV_ICONS[key]) as Texture2D
 			btn.expand_icon = true
 		elif key == "camp":
-			btn.text = "← Camp"
-		SOC_THEME.apply_font(btn, 20 if key == "camp" else 19)
+			btn.text = "← CAMP"
 		# Only highlight Map / Summon / Collection when active; never highlight "Camp"
 		var is_active := (key == active_tab) and (key != "camp")
-		btn.add_theme_color_override("font_color", Color("#141F2B") if is_active else SOC_THEME.CREAM_TEXT)
-		var st := st_active if is_active else st_inactive
-		btn.add_theme_stylebox_override("normal", st)
-		btn.add_theme_stylebox_override("hover", st)
-		btn.add_theme_stylebox_override("pressed", st)
+		UI_STYLE.apply_gold_pill(btn, 18 if key == "collection" else 19, is_active)
 		if key != active_tab:
 			btn.pressed.connect(func() -> void:
 				SFX.play("ui_click")
