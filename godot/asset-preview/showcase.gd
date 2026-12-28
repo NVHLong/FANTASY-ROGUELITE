@@ -31,6 +31,8 @@ const UNIT_MOTION := preload("res://scripts/vfx/unit_procedural_motion.gd")
 const UNIT_ACTION := preload("res://scripts/vfx/unit_action_player.gd")
 const HERO_SKILL_VFX := preload("res://scripts/vfx/battle_skill_fx.gd")
 const SFX := preload("res://audio/sfx_player.gd")
+const BGM := preload("res://audio/bgm_manager.gd")
+const SOC_THEME := preload("res://ui/soc_ui_theme.gd")
 const ICON_AUDIO_ON := "res://ui/icons/icon_audio_on.png"
 const ICON_AUDIO_OFF := "res://ui/icons/icon_audio_off.png"
 const ICON_GUIDE := "res://ui/icons/icon_guide.png"
@@ -103,6 +105,13 @@ func _hero_preset(i: int) -> String:
 	return Profile.ALT[i] if use_alt_skins else Profile.get_profile().selected(i)
 
 var _hp_ratios: Dictionary = {}
+var _unit_hp: Dictionary = {}
+var _unit_max_hp: Dictionary = {}
+var _unit_block: Dictionary = {}
+var _enemy_dmg: Dictionary = {}
+var _battle_ended := false
+var _active_combat_tw: Tween = null
+var _result_overlay: Control = null
 var _fx: Node2D
 var _hero_modal: Control
 var _presenter_bar: PanelContainer
@@ -288,10 +297,16 @@ func _ready() -> void:
 	var enc := RUN_STATE.consume_encounter(get_tree())
 	if enc.has("formation") and str(enc["formation"]) != "":
 		formation = str(enc["formation"])
+	_active_biome = str(enc.get("biome", "oakhaven_village"))
 	set_formation(formation)
-	apply_stage_biome(str(enc.get("biome", "oakhaven_village")))
+	apply_stage_biome(_active_biome)
+	_init_stage_combat_stats()
 	_update_presenter_labels()
 	get_window().title = "F1 Hướng dẫn  1-4 Lá bài  End Turn  G 3v3  V Boss  Z Sáng  K KO  C Mana  R Reset  Tab Trình diễn"
+
+
+func _exit_tree() -> void:
+	_abort_active_combat_and_vfx()
 
 
 func _make_top_pill(txt: String, pos: Vector2, sz: Vector2) -> Button:
@@ -374,6 +389,20 @@ func add_bar(unit: Sprite2D) -> void:
 	shine.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	fill.add_child(shine)
 
+	# Crisp numeric HP label centered inside bar (e.g., 24/24, 75/75)
+	var hp_lbl := Label.new()
+	hp_lbl.name = "HpText"
+	hp_lbl.position = Vector2(0, -1)
+	hp_lbl.size = bar_sz + Vector2(0, 2)
+	hp_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hp_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	hp_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hp_lbl.add_theme_font_size_override("font_size", 15 if is_boss else 13)
+	hp_lbl.add_theme_color_override("font_color", Color("#FFFDF5"))
+	hp_lbl.add_theme_color_override("font_outline_color", Color("#1B1416"))
+	hp_lbl.add_theme_constant_override("outline_size", 4)
+	bar.add_child(hp_lbl)
+
 	if unit in enemies or unit == boss:
 		var intent := INTENT_BADGE.instantiate()
 		intent.name = "Intent"
@@ -440,6 +469,8 @@ func set_formation(mode: String, _ignored_scale: int = ZOOM) -> void:
 		else:
 			unit.get_node("Overlay").visible = false
 	_apply_real_squad_roster()
+	_init_stage_combat_stats()
+	_sync_stage_bgm()
 	_style_wave_boss_btn()
 	_update_presenter_labels()
 	_start_new_player_round(false)
@@ -810,11 +841,15 @@ func _create_hero_tombstone(hero: Sprite2D) -> void:
 func _play_ko(u: Sprite2D) -> void:
 	if u.get_meta("is_ko", false):
 		return
+	u.set_meta("is_ko", true)
 	UNIT_MOTION.stop(u)
 	if u.has_node("AnimationPlayer"):
 		u.get_node("AnimationPlayer").stop()
 	if u.has_node("Overlay/Intent"):
 		u.get_node("Overlay/Intent").visible = false
+	if u in heroes and u.has_node("Overlay/HP"):
+		u.get_node("Overlay/HP").visible = false
+	_unit_hp[u] = 0
 	_set_unit_hp_ratio(u, 0.0)
 
 	var is_hero := u in heroes
@@ -945,14 +980,12 @@ func _play_ko(u: Sprite2D) -> void:
 
 
 func revive_all() -> void:
-	HERO_SKILL_VFX.clear_all(_fx)
+	_abort_active_combat_and_vfx()
+	_hide_result_overlay()
+	_battle_ended = false
+	showcase_busy = false
 	for tomb in _hero_tombstones.values():
 		tomb.visible = false
-	for u in _ko_tweens.keys():
-		var tw: Tween = _ko_tweens[u]
-		if tw and tw.is_valid():
-			tw.kill()
-	_ko_tweens.clear()
 	for u in heroes + enemies + [boss]:
 		UNIT_ACTION._reset(u)
 		UNIT_MOTION.stop(u)
@@ -964,7 +997,6 @@ func revive_all() -> void:
 			u.get_node("ContactShadow").visible = true
 		if u.has_node("Overlay"):
 			u.get_node("Overlay").modulate.a = 1.0
-		_set_unit_hp_ratio(u, 0.88)
 	if get_tree().has_meta("pending_formation"):
 		formation = str(get_tree().get_meta("pending_formation"))
 		get_tree().remove_meta("pending_formation")
@@ -1041,6 +1073,303 @@ func apply_stage_biome(biome_id: String) -> void:
 	if _biome_ground_layer:
 		_biome_ground_layer.visible = false
 	ARENA_LOADER.load_biome(self, biome_id)
+	_init_stage_combat_stats()
+	_sync_stage_bgm()
+
+
+func _sync_stage_bgm() -> void:
+	var track := "boss" if (_active_biome == "verdant_sanctum" or formation == "3v_boss") else "battle"
+	BGM.play_track(track)
+
+
+func _abort_active_combat_and_vfx() -> void:
+	if _active_combat_tw and _active_combat_tw.is_valid():
+		_active_combat_tw.kill()
+	_active_combat_tw = null
+	for u in _ko_tweens.keys():
+		var tw: Tween = _ko_tweens[u]
+		if tw and tw.is_valid():
+			tw.kill()
+	_ko_tweens.clear()
+	if _fx and is_instance_valid(_fx):
+		HERO_SKILL_VFX.clear_all(_fx)
+		_fx.clear_all()
+	showcase_busy = false
+
+
+func _init_stage_combat_stats() -> void:
+	# Balanced Demo Combat:
+	# - Heroes: 24 / 20 / 22 HP
+	# - Map 1-3: 10-14 HP enemies, 3-5 dmg (~2-turn victory showcasing full enemy & hero Codex VFX)
+	# - Map 4 (Boss): Boss 75 HP (ALL 99 red lethal intent), escorts 18 HP (4 dmg clamped >= 1 HP)
+	var h_max := [24, 20, 22]
+	for i in range(heroes.size()):
+		var h: Sprite2D = heroes[i]
+		_unit_max_hp[h] = h_max[i] if i < h_max.size() else 22
+		_unit_hp[h] = _unit_max_hp[h]
+		_unit_block[h] = 0
+		_set_unit_hp_ratio(h, 1.0)
+
+	var is_boss_stage := (formation == "3v_boss" or _active_biome == "verdant_sanctum")
+	var e_hp := [11, 11, 10]
+	var e_dmg := [4, 4, 3]
+	if is_boss_stage:
+		e_hp = [18, 18, 18]
+		e_dmg = [4, 4, 4]
+	elif _active_biome == "sporecap_grove":
+		e_hp = [12, 13, 11]
+		e_dmg = [4, 5, 4]
+	elif _active_biome == "ashen_ruins":
+		e_hp = [13, 14, 12]
+		e_dmg = [5, 5, 4]
+
+	for i in range(enemies.size()):
+		var e: Sprite2D = enemies[i]
+		_unit_max_hp[e] = e_hp[i]
+		_unit_hp[e] = e_hp[i]
+		_unit_block[e] = 0
+		_enemy_dmg[e] = e_dmg[i]
+		_set_unit_hp_ratio(e, 1.0)
+		if e.has_node("Overlay/Intent"):
+			var intent := e.get_node("Overlay/Intent") as Control
+			intent.set("intent_type", "attack")
+			intent.set("custom_text", "")
+			intent.set("critical_style", false)
+			intent.set("value", e_dmg[i])
+
+	_unit_max_hp[boss] = 75
+	_unit_hp[boss] = 75
+	_unit_block[boss] = 0
+	_enemy_dmg[boss] = 99
+	_set_unit_hp_ratio(boss, 1.0)
+	if boss.has_node("Overlay/Intent"):
+		var b_int := boss.get_node("Overlay/Intent") as Control
+		b_int.set("intent_type", "attack")
+		b_int.set("value", 99)
+		b_int.set("custom_text", "ALL 99")
+		b_int.set("critical_style", true)
+
+
+func _deal_damage(target: Sprite2D, raw_dmg: int, pierce_block: bool = false, min_hp: int = 0) -> int:
+	if not is_instance_valid(target) or target.get_meta("is_ko", false):
+		return 0
+	var dmg := raw_dmg
+	if not pierce_block:
+		var blk := int(_unit_block.get(target, 0))
+		if blk > 0:
+			var absorbed := mini(blk, dmg)
+			_unit_block[target] = blk - absorbed
+			dmg -= absorbed
+	var max_hp := maxi(1, int(_unit_max_hp.get(target, 20)))
+	var cur_hp := int(_unit_hp.get(target, max_hp))
+	var next_hp := maxi(min_hp, cur_hp - dmg)
+	_unit_hp[target] = next_hp
+	_set_unit_hp_ratio(target, float(next_hp) / float(max_hp))
+	if next_hp <= 0:
+		SFX.play("ko_drop")
+		_play_ko(target)
+	return dmg
+
+
+func _heal_unit(target: Sprite2D, amount: int) -> void:
+	if not is_instance_valid(target) or target.get_meta("is_ko", false):
+		return
+	var max_hp := maxi(1, int(_unit_max_hp.get(target, 20)))
+	var cur_hp := int(_unit_hp.get(target, max_hp))
+	var next_hp := mini(max_hp, cur_hp + amount)
+	_unit_hp[target] = next_hp
+	_set_unit_hp_ratio(target, float(next_hp) / float(max_hp))
+	_pulse_hp_bar(target)
+
+
+func _all_visible_enemies_ko() -> bool:
+	var any_enemy := false
+	for e in enemies + [boss]:
+		if e.visible or e.get_meta("is_ko", false):
+			if (e == boss and formation == "3v_boss") or (e in enemies and ((formation == "3v_boss" and enemies.find(e) < 2) or formation != "3v_boss")):
+				any_enemy = true
+				if not e.get_meta("is_ko", false):
+					return false
+	return any_enemy
+
+
+func _all_visible_heroes_ko() -> bool:
+	for h in heroes:
+		if (h == heroes[0] or formation.begins_with("3v")) and not h.get_meta("is_ko", false):
+			return false
+	return true
+
+
+func _hide_result_overlay() -> void:
+	if _result_overlay and is_instance_valid(_result_overlay):
+		_result_overlay.queue_free()
+		_result_overlay = null
+
+
+func _go_scene_clean(scene_path: String) -> void:
+	_abort_active_combat_and_vfx()
+	_hide_result_overlay()
+	get_tree().change_scene_to_file(scene_path)
+
+
+func _show_battle_result(is_victory: bool) -> void:
+	_hide_result_overlay()
+	_battle_ended = true
+	showcase_busy = true
+	if _active_turn_ring:
+		_active_turn_ring.visible = false
+
+	var ov := Control.new()
+	ov.name = "BattleResultOverlay"
+	ov.set_anchors_preset(Control.PRESET_FULL_RECT)
+	ov.mouse_filter = Control.MOUSE_FILTER_STOP
+	$HUD.add_child(ov)
+	_result_overlay = ov
+
+	var dim := ColorRect.new()
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.color = Color(0.04, 0.06, 0.09, 0.74)
+	ov.add_child(dim)
+
+	var card_h := 460.0 if is_victory else 580.0
+	var box := PanelContainer.new()
+	box.position = Vector2(140.0, (1920.0 - card_h) * 0.5)
+	box.size = Vector2(800.0, card_h)
+	var st := StyleBoxFlat.new()
+	st.bg_color = Color("#141F2B", 0.96)
+	st.border_color = Color("#D9B25F") if is_victory else Color("#C95648")
+	st.set_border_width_all(4)
+	st.set_corner_radius_all(20)
+	st.content_margin_left = 44
+	st.content_margin_right = 44
+	st.content_margin_top = 36
+	st.content_margin_bottom = 36
+	box.add_theme_stylebox_override("panel", st)
+	ov.add_child(box)
+
+	var vb := VBoxContainer.new()
+	vb.alignment = BoxContainer.ALIGNMENT_CENTER
+	vb.add_theme_constant_override("separation", 18)
+	box.add_child(vb)
+
+	var title := Label.new()
+	title.text = "VICTORY" if is_victory else "DEFEAT"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	SOC_THEME.apply_font(title, 64)
+	title.add_theme_color_override("font_color", Color("#FFD659") if is_victory else Color("#FF7366"))
+	title.add_theme_color_override("font_outline_color", Color("#1B1416"))
+	title.add_theme_constant_override("outline_size", 6)
+	vb.add_child(title)
+
+	var sub := Label.new()
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	SOC_THEME.apply_font(sub, 24)
+	sub.add_theme_color_override("font_color", Color("#F4E6C8"))
+	if is_victory:
+		sub.text = "Stage Cleared! Your party advances deeper into the realm."
+	else:
+		sub.text = "The Verdant Warden overwhelmed your party.\nSummon stronger skins or awaken heroes in Collection!"
+	vb.add_child(sub)
+
+	var rule := ColorRect.new()
+	rule.custom_minimum_size = Vector2(0, 2)
+	rule.color = Color("#D9B25F", 0.65)
+	vb.add_child(rule)
+
+	if is_victory:
+		var b_next := _make_result_btn("NEXT STAGE", Color("#D9B25F", 0.96), Color("#FFF0C2"), Color("#141F2B"))
+		b_next.pressed.connect(func() -> void:
+			SFX.play("ui_click")
+			_advance_to_next_stage()
+		)
+		vb.add_child(b_next)
+		var b_map := _make_result_btn("WORLD MAP", Color("#1E2C3C", 0.94), Color("#D9B25F"), Color("#F4E6C8"))
+		b_map.pressed.connect(func() -> void:
+			SFX.play("ui_click")
+			_go_scene_clean("res://WorldMap.tscn")
+		)
+		vb.add_child(b_map)
+	else:
+		var grid := GridContainer.new()
+		grid.columns = 2
+		grid.add_theme_constant_override("h_separation", 18)
+		grid.add_theme_constant_override("v_separation", 16)
+		vb.add_child(grid)
+
+		var b_retry := _make_result_btn("RETRY", Color("#8E2E26", 0.96), Color("#FFD659"), Color("#FFF8E8"))
+		b_retry.pressed.connect(func() -> void:
+			SFX.play("ui_click")
+			revive_all()
+		)
+		grid.add_child(b_retry)
+
+		var b_sum := _make_result_btn("SUMMON", Color("#D9B25F", 0.96), Color("#FFF0C2"), Color("#141F2B"))
+		b_sum.pressed.connect(func() -> void:
+			SFX.play("ui_click")
+			_go_scene_clean("res://GachaShowcase.tscn")
+		)
+		grid.add_child(b_sum)
+
+		var b_col := _make_result_btn("COLLECTION", Color("#223B59", 0.96), Color("#D9B25F"), Color("#F4E6C8"))
+		b_col.pressed.connect(func() -> void:
+			SFX.play("ui_click")
+			_go_scene_clean("res://SkinCollection.tscn")
+		)
+		grid.add_child(b_col)
+
+		var b_wmap := _make_result_btn("WORLD MAP", Color("#1E2C3C", 0.96), Color("#D9B25F"), Color("#F4E6C8"))
+		b_wmap.pressed.connect(func() -> void:
+			SFX.play("ui_click")
+			_go_scene_clean("res://WorldMap.tscn")
+		)
+		grid.add_child(b_wmap)
+
+
+func _make_result_btn(txt: String, bg_col: Color, border_col: Color, font_col: Color) -> Button:
+	var b := Button.new()
+	b.text = txt
+	b.custom_minimum_size = Vector2(320, 74)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.focus_mode = Control.FOCUS_NONE
+	SOC_THEME.apply_font(b, 26)
+	b.add_theme_color_override("font_color", font_col)
+	b.add_theme_color_override("font_hover_color", font_col)
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = bg_col
+	sb.border_color = border_col
+	sb.set_border_width_all(2)
+	sb.set_corner_radius_all(12)
+	var sb_h := sb.duplicate() as StyleBoxFlat
+	sb_h.bg_color = bg_col.lightened(0.10)
+	b.add_theme_stylebox_override("normal", sb)
+	b.add_theme_stylebox_override("hover", sb_h)
+	b.add_theme_stylebox_override("pressed", sb_h)
+	return b
+
+
+func _advance_to_next_stage() -> void:
+	var next_biome := "sporecap_grove"
+	var next_form := "3v3"
+	match _active_biome:
+		"oakhaven_village", "skirmish_roadside":
+			next_biome = "sporecap_grove"
+			next_form = "3v3"
+		"sporecap_grove":
+			next_biome = "ashen_ruins"
+			next_form = "3v3"
+		"ashen_ruins":
+			next_biome = "verdant_sanctum"
+			next_form = "3v_boss"
+		_:
+			_go_scene_clean("res://WorldMap.tscn")
+			return
+	_hide_result_overlay()
+	_battle_ended = false
+	_active_biome = next_biome
+	formation = next_form
+	revive_all()
+	apply_stage_biome(next_biome)
 
 
 func _on_presenter_toggle_light() -> void:
@@ -1085,6 +1414,12 @@ func _set_unit_hp_ratio(u: Sprite2D, ratio: float) -> void:
 		if fill.has_node("Shine"):
 			var shine := fill.get_node("Shine") as ColorRect
 			shine.size.x = w
+		if bar.has_node("HpText"):
+			var lbl := bar.get_node("HpText") as Label
+			var mx := int(_unit_max_hp.get(u, 20))
+			var cur := int(_unit_hp.get(u, roundi(float(mx) * _hp_ratios[u])))
+			var blk := int(_unit_block.get(u, 0))
+			lbl.text = "%d/%d (+%d)" % [cur, mx, blk] if blk > 0 else "%d/%d" % [cur, mx]
 
 
 func _pulse_hp_bar(u: Sprite2D) -> void:
@@ -1106,7 +1441,7 @@ func _first_alive_enemy() -> Sprite2D:
 
 
 func _on_dock_cast_requested(card_type: String, _cost: int) -> void:
-	if showcase_busy or _waiting_end_turn or _turn_actions_left <= 0:
+	if showcase_busy or _battle_ended or _waiting_end_turn or _turn_actions_left <= 0:
 		return
 	SFX.play("card_pick")
 	match card_type:
@@ -1166,6 +1501,12 @@ func _make_active_turn_ring() -> Node2D:
 
 
 func _start_new_player_round(animate: bool = false) -> void:
+	if _battle_ended:
+		return
+	for h in heroes:
+		_unit_block[h] = 0
+		if _unit_max_hp.has(h):
+			_set_unit_hp_ratio(h, float(_unit_hp.get(h, 0)) / float(maxi(1, int(_unit_max_hp[h]))))
 	_turn_queue.clear()
 	for i in range(heroes.size()):
 		if heroes[i].visible and not heroes[i].get_meta("is_ko", false):
@@ -1181,6 +1522,22 @@ func _complete_hero_action() -> void:
 	showcase_busy = false
 	if _fx and _fx.has_method("fade_out_heal_shafts"):
 		_fx.fade_out_heal_shafts()
+	if _all_visible_enemies_ko():
+		_battle_ended = true
+		showcase_busy = true
+		if _active_turn_ring:
+			_active_turn_ring.visible = false
+		if $HUD/Dock.has_method("set_turn_state"):
+			$HUD/Dock.set_turn_state($HUD/Dock.active_hero_id, 0, _turn_actions_max, false, false)
+		var vtw := create_tween()
+		_active_combat_tw = vtw
+		vtw.tween_interval(0.60)
+		vtw.tween_callback(func() -> void:
+			HERO_SKILL_VFX.clear_all(_fx)
+			_fx.clear_all()
+			_show_battle_result(true)
+		)
+		return
 	_turn_actions_left = maxi(0, _turn_actions_left - 1)
 	_turn_cursor += 1
 	while _turn_cursor < _turn_queue.size():
@@ -1261,14 +1618,13 @@ func _cast_veyra_radiance() -> void:
 				for h in heroes:
 					if h.visible and not h.get_meta("is_ko", false):
 						_fx.spawn_heal(h.position + Vector2(0, -100))
-						_fx.spawn_pop(h.position + Vector2(0, -210), "+6", Color("#9BFFCA"), 32)
-						_set_unit_hp_ratio(h, minf(1.0, _hp_ratios.get(h, 0.85) + 0.14))
+						_fx.spawn_pop(h.position + Vector2(0, -210), "+4", Color("#9BFFCA"), 32)
+						_heal_unit(h, 4)
 				for foe in enemies + [boss]:
 					if foe.visible and not foe.get_meta("is_ko", false):
-						_fx.spawn_pop(foe.position + Vector2(0, -200), "-10", Color("#FFE066"), 36)
+						_fx.spawn_pop(foe.position + Vector2(0, -200), "-5", Color("#FFE066"), 36)
 						_trigger_hit_react(foe, Vector2(0.8, -0.5), 55.0)
-						var r: float = _hp_ratios.get(foe, 0.85) - 0.22
-						_set_unit_hp_ratio(foe, 0.85 if r <= 0.20 else r)
+						_deal_damage(foe, 5)
 			)
 		)
 		tw.tween_interval(0.24)
@@ -1344,28 +1700,29 @@ func _cast_cael_shot(is_volley: bool) -> void:
 	tw.tween_callback(func() -> void:
 		cael.frame = 2
 		var from_p := cael.position + Vector2(88, -150)
-		var shots := 3 if is_volley else 1
-		for s in range(shots):
+		var targets_list: Array[Sprite2D] = []
+		if is_volley:
+			for e in enemies + [boss]:
+				if e.visible and not e.get_meta("is_ko", false):
+					targets_list.append(e)
+		else:
+			targets_list.append(foe)
+		for s in range(targets_list.size()):
 			var dly := float(s) * 0.09
-			var target_foe := foe
-			if is_volley:
-				var alive: Array[Sprite2D] = []
-				for e in enemies + [boss]:
-					if e.visible and not e.get_meta("is_ko", false):
-						alive.append(e)
-				if not alive.is_empty():
-					target_foe = alive[s % alive.size()]
+			var target_foe := targets_list[s]
 			var stw := create_tween()
 			if dly > 0.0:
 				stw.tween_interval(dly)
 			stw.tween_callback(func() -> void:
+				if not is_instance_valid(target_foe) or target_foe.get_meta("is_ko", false):
+					return
 				SFX.play("arrow_release")
 				var to_p := target_foe.position + Vector2(0, -108)
+				var dmg_amt := 5 if is_volley else 6
 				HERO_SKILL_VFX.spawn_cael_arrow(_fx, from_p, to_p, func() -> void:
-					_fx.spawn_pop(target_foe.position + Vector2(0, -195), "-5" if is_volley else "-8", Color("#8AE8FF"), 34)
+					_fx.spawn_pop(target_foe.position + Vector2(0, -195), "-%d" % dmg_amt, Color("#8AE8FF"), 34)
 					_trigger_hit_react(target_foe, Vector2(1.0, -0.5), 45.0)
-					var r: float = _hp_ratios.get(target_foe, 0.85) - (0.12 if is_volley else 0.18)
-					_set_unit_hp_ratio(target_foe, 0.85 if r <= 0.20 else r)
+					_deal_damage(target_foe, dmg_amt)
 				)
 			)
 	)
@@ -1414,10 +1771,10 @@ func _cast_aurelia_attack(heavy: bool) -> void:
 		if heavy:
 			UNIT_MOTION.play_boss_slam_juice(_stage_cam, foe.position, null, 3.0)
 		SFX.play("slash_hit")
-		_fx.spawn_pop(foe.position + Vector2(0, -200), "-12" if heavy else "-6", Color("#FFE066") if heavy else Color("#FFFDF5"), 42 if heavy else 36)
+		var dmg_val := 9 if heavy else 6
+		_fx.spawn_pop(foe.position + Vector2(0, -200), "-%d" % dmg_val, Color("#FFE066") if heavy else Color("#FFFDF5"), 42 if heavy else 36)
 		_trigger_hit_react(foe, Vector2(1.0, -0.5), 85.0 if heavy else 50.0)
-		var r: float = _hp_ratios.get(foe, 0.85) - (0.30 if heavy else 0.18)
-		_set_unit_hp_ratio(foe, 0.88 if r <= 0.18 else r)
+		_deal_damage(foe, dmg_val)
 	)
 	tw.tween_interval(0.11)
 	tw.tween_callback(func() -> void: caster.frame = 2)
@@ -1439,66 +1796,17 @@ func _cast_aurelia_attack(heavy: bool) -> void:
 
 func _cast_guard_and_cael() -> void:
 	showcase_busy = true
+	SFX.play("ui_click")
 	for h in heroes:
 		if not h.visible or h.get_meta("is_ko", false):
 			continue
+		_unit_block[h] = int(_unit_block.get(h, 0)) + 6
+		_set_unit_hp_ratio(h, float(_unit_hp.get(h, 20)) / float(maxi(1, int(_unit_max_hp.get(h, 20)))))
 		_fx.spawn_barrier(h.position, 0.62)
-		_fx.spawn_pop(h.position + Vector2(0, -190), "+7 BLOCK", Color("#8AE8FF"), 28)
-
-	var cael: Sprite2D = heroes[2] if heroes.size() > 2 else null
-	var foe := _first_alive_enemy()
+		_fx.spawn_pop(h.position + Vector2(0, -190), "+6 BLOCK", Color("#8AE8FF"), 28)
 	var tw := create_tween()
-	if cael != null and cael.visible and not cael.get_meta("is_ko", false) and foe != null:
-		UNIT_MOTION.stop(cael)
-		if ResourceLoader.exists(HERO3_ATTACK_PATH):
-			var orig_tex := cael.texture
-			var orig_scale := cael.scale
-			var orig_off := cael.offset
-			var strip := load(HERO3_ATTACK_PATH) as Texture2D
-			tw.tween_callback(func() -> void:
-				cael.texture = strip
-				cael.hframes = 4
-				cael.scale = Vector2.ONE * float(ZOOM)
-				cael.offset = Vector2(0, -24.5)
-				cael.frame = 0
-				_sync_contact_shadow(cael)
-			)
-			tw.tween_interval(0.11)
-			tw.tween_callback(func() -> void: cael.frame = 1)
-			tw.tween_interval(0.11)
-			tw.tween_callback(func() -> void:
-				cael.frame = 2
-				var from_p := cael.position + Vector2(88, -150)
-				var to_p := foe.position + Vector2(0, -105)
-				SFX.play("arrow_release")
-				HERO_SKILL_VFX.spawn_cael_arrow(_fx, from_p, to_p, func() -> void:
-					_fx.spawn_pop(foe.position + Vector2(0, -195), "-5", Color("#8AE8FF"), 34)
-					_trigger_hit_react(foe, Vector2(1.0, -0.5), 45.0)
-				)
-			)
-			tw.tween_interval(0.12)
-			tw.tween_callback(func() -> void: cael.frame = 3)
-			tw.tween_interval(0.10)
-			tw.tween_callback(func() -> void:
-				cael.texture = orig_tex
-				cael.hframes = 1
-				cael.scale = orig_scale
-				cael.offset = orig_off
-				_sync_contact_shadow(cael)
-				_apply_unit_idle_breathe(cael, 2)
-			)
-		else:
-			tw.tween_callback(func() -> void: UNIT_MOTION.play_windup_pullback(cael, -8.0, 0.14))
-			tw.tween_interval(0.18)
-			tw.tween_callback(func() -> void:
-				_fx.spawn_slash(foe.position + Vector2(0, -105), false)
-				_fx.spawn_pop(foe.position + Vector2(0, -195), "-5", Color("#8AE8FF"), 34)
-				_trigger_hit_react(foe, Vector2(1.0, -0.5), 45.0)
-				_apply_unit_idle_breathe(cael, 2)
-			)
-			tw.tween_interval(0.32)
-	else:
-		tw.tween_interval(0.55)
+	_active_combat_tw = tw
+	tw.tween_interval(0.55)
 	tw.tween_callback(_complete_hero_action)
 
 
@@ -1554,13 +1862,12 @@ func _apply_heal_all_heroes() -> void:
 		if not h.visible or h.get_meta("is_ko", false):
 			continue
 		_fx.spawn_heal(h.position, 0.42)
-		_fx.spawn_pop(h.position + Vector2(0, -195), "+8", Color("#7BFFB2"), 36)
-		_set_unit_hp_ratio(h, minf(1.0, _hp_ratios.get(h, 0.85) + 0.16))
-		_pulse_hp_bar(h)
+		_fx.spawn_pop(h.position + Vector2(0, -195), "+6", Color("#7BFFB2"), 36)
+		_heal_unit(h, 6)
 
 
 func _on_dock_end_turn_requested() -> void:
-	if showcase_busy:
+	if showcase_busy or _battle_ended:
 		return
 	var target_h: Sprite2D = null
 	for h in heroes:
@@ -1576,80 +1883,139 @@ func _on_dock_end_turn_requested() -> void:
 	if $HUD/Dock.has_method("set_turn_state"):
 		$HUD/Dock.set_turn_state($HUD/Dock.active_hero_id, 0, _turn_actions_max, false, false)
 	var tw := create_tween()
+	_active_combat_tw = tw
 	var queued := false
 	if boss.visible and not boss.get_meta("is_ko", false):
+		# Map 4 Boss Turn 1: Surviving escorts attack first (clamped >= 1 HP) -> Cinematic Boss Slam wipes all 3 Heroes!
 		if enemies[0].visible and not enemies[0].get_meta("is_ko", false):
-			_queue_enemy_lunge(tw, enemies[0], target_h, "-12", 0.22, MOB1_HEAVY_STRIP)
+			var d0 := int(_enemy_dmg.get(enemies[0], 4))
+			_queue_enemy_lunge(tw, enemies[0], target_h, d0, MOB1_HEAVY_STRIP, 1)
 			queued = true
-		_queue_strip_action(tw, boss, target_h, "-18", 0.30, true, 6)
-		queued = true
 		if enemies[1].visible and not enemies[1].get_meta("is_ko", false):
 			var h1b: Sprite2D = heroes[1] if (heroes[1].visible and not heroes[1].get_meta("is_ko", false)) else target_h
-			_queue_strip_action(tw, enemies[1], h1b, "-10", 0.18, false, 4)
+			var d1 := int(_enemy_dmg.get(enemies[1], 4))
+			_queue_strip_action(tw, enemies[1], h1b, d1, 4, 1)
 			queued = true
+		_queue_boss_wipe_slam(tw)
+		return
 	else:
 		if enemies[0].visible and not enemies[0].get_meta("is_ko", false):
-			_queue_enemy_lunge(tw, enemies[0], target_h, "-12", 0.22, MOB1_HEAVY_STRIP)
+			_queue_enemy_lunge(tw, enemies[0], target_h, int(_enemy_dmg.get(enemies[0], 4)), MOB1_HEAVY_STRIP, 0)
 			queued = true
 		if enemies[1].visible and not enemies[1].get_meta("is_ko", false):
 			var h1: Sprite2D = heroes[1] if (heroes[1].visible and not heroes[1].get_meta("is_ko", false)) else target_h
-			_queue_strip_action(tw, enemies[1], h1, "-10", 0.18, false, 4)
+			_queue_strip_action(tw, enemies[1], h1, int(_enemy_dmg.get(enemies[1], 4)), 4, 0)
 			queued = true
 		if enemies[2].visible and not enemies[2].get_meta("is_ko", false):
 			var h2: Sprite2D = heroes[2] if (heroes[2].visible and not heroes[2].get_meta("is_ko", false)) else target_h
-			_queue_strip_action(tw, enemies[2], h2, "-8", 0.14, false, 5)
+			_queue_strip_action(tw, enemies[2], h2, int(_enemy_dmg.get(enemies[2], 3)), 5, 0)
 			queued = true
 	if not queued:
 		tw.tween_interval(0.15)
 	tw.tween_callback(func() -> void:
 		showcase_busy = false
-		_start_new_player_round(true)
+		if _all_visible_heroes_ko():
+			HERO_SKILL_VFX.clear_all(_fx)
+			_fx.clear_all()
+			_show_battle_result(false)
+		else:
+			_start_new_player_round(true)
 	)
 
 
-func _queue_strip_action(tw: Tween, foe: Sprite2D, hero: Sprite2D, pop_txt: String, dmg_ratio: float, is_boss_slam: bool, breath_idx: int) -> void:
+func _queue_boss_wipe_slam(tw: Tween) -> void:
+	# 1. Telegraph charge (~0.30s): warning flash + slight crouch tension
 	tw.tween_callback(func() -> void:
+		UNIT_MOTION.stop(boss)
+		boss.frame = 0
+		SFX.play("ko_drop")
+	)
+	tw.tween_property(boss, "modulate", Color(1.65, 0.72, 0.52, 1.0), 0.15)
+	tw.tween_property(boss, "modulate", Color(1.95, 1.25, 0.78, 1.0), 0.15)
+	tw.tween_callback(func() -> void: boss.frame = 1)
+	tw.tween_interval(0.11)
+
+	# 2. Slam impact: full Codex Boss Slam VFX (shockwave + pixel gravel + quake toward all 3 Heroes + heavy shake)
+	tw.tween_callback(func() -> void:
+		boss.frame = 2
+		boss.modulate = Color.WHITE
+		HERO_SKILL_VFX.spawn_boss_slam(_fx, boss.position)
+		for h in heroes:
+			if h.visible and not h.get_meta("is_ko", false):
+				HERO_SKILL_VFX.launch(_fx, "quake", boss.position, [h.position], 0.14)
+		UNIT_MOTION.play_boss_slam_juice(_stage_cam, boss.position, null, 15.0)
+		SFX.play("boss_slam")
+	)
+	tw.tween_interval(0.14)
+
+	# 3. True 99 damage piercing all Block/Guard -> wipe all 3 Heroes to 0 HP + hit flash + knockback + KO
+	tw.tween_callback(func() -> void:
+		if _active_turn_ring:
+			_active_turn_ring.visible = false
+		for h in heroes:
+			if h.visible and not h.get_meta("is_ko", false):
+				HERO_SKILL_VFX.launch(_fx, "impact", h.position + Vector2(0, -55), [], 0.0)
+				_fx.spawn_pop(h.position + Vector2(0, -205), "-99", Color("#FF4A3D"), 46)
+				_trigger_hit_react(h, Vector2(-1.2, 0.6), 70.0)
+				_deal_damage(h, 99, true, 0)
+	)
+	tw.tween_interval(0.18)
+	tw.tween_callback(func() -> void:
+		boss.frame = 3
+		_apply_unit_idle_breathe(boss, 6)
+	)
+	# 4. Wait ~0.85s for KO & shockwave dust -> purge transient VFX -> show DEFEAT modal
+	tw.tween_interval(0.85)
+	tw.tween_callback(func() -> void:
+		HERO_SKILL_VFX.clear_all(_fx)
+		_fx.clear_all()
+		_show_battle_result(false)
+	)
+
+
+func _queue_strip_action(tw: Tween, foe: Sprite2D, hero: Sprite2D, dmg_amt: int, breath_idx: int, min_hp: int = 0) -> void:
+	tw.tween_callback(func() -> void:
+		if not is_instance_valid(foe) or foe.get_meta("is_ko", false):
+			return
 		UNIT_MOTION.stop(foe)
 		foe.frame = 0
 		if foe == enemies[2]:
 			UNIT_MOTION.play_windup_pullback(foe, 8.0, 0.14)
 	)
 	tw.tween_interval(0.14 if foe == enemies[2] else 0.11)
-	tw.tween_callback(func() -> void: foe.frame = 1)
+	tw.tween_callback(func() -> void:
+		if is_instance_valid(foe) and not foe.get_meta("is_ko", false):
+			foe.frame = 1
+	)
 	tw.tween_interval(0.11)
 	var flight := 0.20 if foe == enemies[1] else 0.12
 	tw.tween_callback(func() -> void:
+		if not is_instance_valid(foe) or foe.get_meta("is_ko", false):
+			return
 		foe.frame = 2
-		if is_boss_slam:
-			HERO_SKILL_VFX.spawn_boss_slam(_fx, foe.position)
-			HERO_SKILL_VFX.launch(_fx, "quake", foe.position, [hero.position], flight)
-			UNIT_MOTION.play_boss_slam_juice(_stage_cam, foe.position, null, 9.0)
-			SFX.play("boss_slam")
-		else:
-			var shaman: bool = foe == enemies[1]
-			var tip := foe.position + (Vector2(-90, -145) if shaman else Vector2(-152, -66))
-			HERO_SKILL_VFX.launch(_fx, "spore" if shaman else "spear", tip, [hero.position + Vector2(0,-100)], flight)
+		var shaman: bool = foe == enemies[1]
+		var tip := foe.position + (Vector2(-90, -145) if shaman else Vector2(-152, -66))
+		HERO_SKILL_VFX.launch(_fx, "spore" if shaman else "spear", tip, [hero.position + Vector2(0, -100)], flight)
 	)
 	tw.tween_interval(flight)
 	tw.tween_callback(func() -> void:
-		_fx.spawn_pop(hero.position + Vector2(0, -195), pop_txt, Color("#FF9E9E"), 42 if is_boss_slam else 34)
-		_trigger_hit_react(hero, Vector2(-1.0, 0.5), 60.0)
-		if is_boss_slam:
-			HERO_SKILL_VFX.launch(_fx, "impact", hero.position + Vector2(0,-55), [], 0.0)
-		else:
-			SFX.play("slash_hit")
-		var r: float = _hp_ratios.get(hero, 0.85) - dmg_ratio
-		_set_unit_hp_ratio(hero, 0.88 if r <= 0.24 else r)
+		if not is_instance_valid(hero) or hero.get_meta("is_ko", false):
+			return
+		var actual := _deal_damage(hero, dmg_amt, false, min_hp)
+		_fx.spawn_pop(hero.position + Vector2(0, -195), "-%d" % actual if actual > 0 else "BLOCKED", Color("#FF9E9E") if actual > 0 else Color("#8AE8FF"), 34)
+		_trigger_hit_react(hero, Vector2(-1.0, 0.5), 55.0)
+		SFX.play("slash_hit")
 	)
 	tw.tween_interval(0.16)
 	tw.tween_callback(func() -> void:
-		foe.frame = 3
-		_apply_unit_idle_breathe(foe, breath_idx)
+		if is_instance_valid(foe) and not foe.get_meta("is_ko", false):
+			foe.frame = 3
+			_apply_unit_idle_breathe(foe, breath_idx)
 	)
 	tw.tween_interval(0.10)
 
 
-func _queue_enemy_lunge(tw: Tween, foe: Sprite2D, hero: Sprite2D, pop_txt: String, dmg_ratio: float, alt_strip: Texture2D = null) -> void:
+func _queue_enemy_lunge(tw: Tween, foe: Sprite2D, hero: Sprite2D, dmg_amt: int, alt_strip: Texture2D = null, min_hp: int = 0) -> void:
 	var home := foe.position
 	var hit_pos := hero.position + Vector2(90, -40)
 	var orig_tex := foe.texture
@@ -1669,10 +2035,10 @@ func _queue_enemy_lunge(tw: Tween, foe: Sprite2D, hero: Sprite2D, pop_txt: Strin
 		if alt_strip != null:
 			foe.frame = 1
 		HERO_SKILL_VFX.launch(_fx, "claw", hero.position + Vector2(0, -100), [], 0.0)
-		_fx.spawn_pop(hero.position + Vector2(0, -190), pop_txt, Color("#FF9E9E"), 34)
+		SFX.play("slash_hit")
+		var actual := _deal_damage(hero, dmg_amt, false, min_hp)
+		_fx.spawn_pop(hero.position + Vector2(0, -190), "-%d" % actual if actual > 0 else "BLOCKED", Color("#FF9E9E") if actual > 0 else Color("#8AE8FF"), 34)
 		_trigger_hit_react(hero, Vector2(-1.0, 0.5), 50.0)
-		var r: float = _hp_ratios.get(hero, 0.85) - dmg_ratio
-		_set_unit_hp_ratio(hero, 0.88 if r <= 0.24 else r)
 	)
 	tw.tween_interval(0.10)
 	if alt_strip != null:

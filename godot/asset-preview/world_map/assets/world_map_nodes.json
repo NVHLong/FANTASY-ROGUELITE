@@ -13,7 +13,7 @@
       "type": "village",
       "subtitle": "Starting Camp",
       "ambient_fx": "day_pollen",
-      "encounter_internal": "1v3",
+      "encounter_internal": "3v3",
       "x": 0.350265,
       "y": 0.859524,
       "route_index": 0
