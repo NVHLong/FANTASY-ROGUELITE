@@ -1,321 +1,431 @@
 extends Control
 
-const NAV_BAR_SCRIPT := preload("res://demo_nav/demo_nav_bar.gd")
-const HERO_MODAL_SCRIPT := preload("res://combat_ui/hero_card_modal.gd")
-const FOIL_SH := preload("res://hero_card/shaders/hero_card_foil.gdshader")
-const PEDESTAL_TEX := preload("res://hero_card/assets/ui_hero_card_pedestal_stone_v001.png")
-
-const RARITY_GLOW_SH := preload("res://hero_card/shaders/hero_card_backdrop.gdshader")
-
-const SKIN_CARDS := [
-	{
-		"preset": "ssr_aurelia", "rarity": "SSR", "title": "AURELIA", "sub": "Astral Vanguard",
-		"sprite": "res://hero_card/assets/hero_001_skin_01_card_front.png",
-		"frame": "res://hero_card/assets/frame_rarity_ssr_gold_obsidian.png",
-		"accent": Color("#FFD659"), "bg": Color("#191728"), "bg_bot": Color("#2A2232"),
-		"glow": Color("#FFC94D"), "rect": Rect2(275, 250, 530, 728),
-	},
-	{
-		"preset": "sr_veyra", "rarity": "SR", "title": "VEYRA", "sub": "Solstice Oracle",
-		"sprite": "res://hero_card/assets/hero_002_skin_01_card_front.png",
-		"sprite_fallback": "res://hero_card/assets/hero_002_card_front.png",
-		"frame": "res://hero_card/assets/frame_rarity_sr_jade_amber.png",
-		"accent": Color("#48D9A4"), "bg": Color("#112123"), "bg_bot": Color("#1A2E2B"),
-		"glow": Color("#52D6A0"), "rect": Rect2(80, 1028, 434, 596),
-	},
-	{
-		"preset": "r_cael", "rarity": "R", "title": "CAEL", "sub": "Frostcrow Hunter",
-		"sprite": "res://hero_card/assets/hero_003_skin_01_card_front.png",
-		"frame": "res://hero_card/assets/frame_rarity_r_frost_silver.png",
-		"accent": Color("#7BC8F5"), "bg": Color("#121E2C"), "bg_bot": Color("#1A2B3D"),
-		"glow": Color("#6EC2F2"), "rect": Rect2(566, 1028, 434, 596),
-	},
-]
-
-const BASE_CARDS := [
-	{
-		"preset": "base_aurelia", "rarity": "HERO", "title": "AURELIA", "sub": "Sunblade Knight",
-		"sprite": "res://hero_card/assets/hero_001_card_front_sprite_v001.png",
-		"frame": "res://hero_card/assets/ui_hero_card_frame_hollow_v001.png",
-		"accent": Color("#E5C470"), "bg": Color("#16202E"), "bg_bot": Color("#212E3F"),
-		"glow": Color("#E8BC5A"), "rect": Rect2(275, 250, 530, 728),
-	},
-	{
-		"preset": "base_veyra", "rarity": "HERO", "title": "VEYRA", "sub": "Starweave Arcanist",
-		"sprite": "res://hero_card/assets/hero_002_card_front.png",
-		"frame": "res://hero_card/assets/frame_rarity_sr_jade_amber.png",
-		"accent": Color("#6CB8F2"), "bg": Color("#131C2B"), "bg_bot": Color("#1C283C"),
-		"glow": Color("#64B2F0"), "rect": Rect2(80, 1028, 434, 596),
-	},
-	{
-		"preset": "base_cael", "rarity": "HERO", "title": "CAEL", "sub": "Verdant Strider",
-		"sprite": "res://hero_card/assets/hero_003_card_front.png",
-		"frame": "res://hero_card/assets/frame_rarity_r_frost_silver.png",
-		"accent": Color("#78C98A"), "bg": Color("#13221E"), "bg_bot": Color("#1C3028"),
-		"glow": Color("#74C886"), "rect": Rect2(566, 1028, 434, 596),
-	},
-]
-
-var _active_tab := "skins"
-var _grid_root: Control
-var _btn_skins: Button
-var _btn_base: Button
-var _modal: Control
-var _foil_mats: Array[ShaderMaterial] = []
-var _time := 0.0
-
+const Profile = preload("res://collection/demo_profile.gd")
+const Card = preload("res://hero_card/hero_card_parallax.gd")
+const CARD_SCENE = preload("res://HeroCardParallax.tscn")
+const DECKS = preload("res://combat_ui/combat_dock.gd").HERO_DECKS
+const SFX = preload("res://audio/sfx_player.gd")
+const FONT = preload("res://ui/fonts/static/Cinzel-Bold.ttf")
+const GOLD = Color("#D9B25F")
+const IVORY = Color("#F4E6C8")
+const NAVY = Color("#141F2B")
+const RED = Color("#8E2E26")
+const DIM = Color("#766545")
+const IDLES = ["res://hero_001_idle_NE_strip_64.png","res://hero_card/assets/hero_002_card_front.png","res://roster/assets/hero_003_ref1.png"]
+const ACTIONS = ["res://hero_001_attack_NE_strip.png","res://roster/assets/hero_002_cast_2x2_v001_strip.png","res://roster/assets/hero_003_attack_2x2_v001_strip.png"]
+const TINTS = [preload("res://roster/defs/hero_001_skin_01.tres"),preload("res://roster/defs/hero_002_skin_01.tres"),preload("res://roster/defs/hero_003_skin_01.tres")]
+var profile = Profile.get_profile()
+var hero := 0
+var preset: String
+var sprite_mode := false
+var card: Card
+var ui: Control
+var preview: Control
+var actor: Sprite2D
+var hint: Label
+var action_time := -1.0
+var elapsed := 0.0
+var transition: Tween
+var star_flash: ColorRect
+var touch_id := -1
+var touch_start := Vector2.ZERO
 
 func _ready() -> void:
-	size = Vector2(1080, 1920)
+	SFX.unlock()
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	var sky := image(self,preload("res://home_camp/assets/home_camp_bg_9x16.png"),Rect2(0,0,1080,1920))
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://collection/twilight.gdshader")
+	sky.material = mat
+	var stars := CPUParticles2D.new()
+	stars.position = Vector2(540,720)
+	stars.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	stars.emission_rect_extents = Vector2(498,300)
+	stars.gravity = Vector2(1,-5)
+	stars.lifetime = 5.0
+	stars.amount = 48
+	stars.preprocess = 5.0
+	stars.color = Color("#F4E6C8",0.56)
+	stars.scale_amount_min = 1.5
+	stars.scale_amount_max = 4.0
+	add_child(stars)
+	card = CARD_SCENE.instantiate()
+	card.mode_b_tilt = true
+	add_child(card)
+	card.get_node("HUD").hide()
+	card.get_node("StageBackdrop").hide()
+	card.set_process_unhandled_input(false)
+	card.scale = Vector2.ONE * 0.77
+	card.position = Vector2(540,769) - Vector2(540,930)*0.77
+	preset = profile.selected(hero)
+	refresh()
 
-	var bg := ColorRect.new()
-	bg.color = Color("#101722")
-	bg.offset_right = 1080.0
-	bg.offset_bottom = 1920.0
-	add_child(bg)
+func panel(parent: Node, rect: Rect2, fill: Color, edge: Color, radius: int, border := 2) -> Panel:
+	var box := Panel.new()
+	box.position = rect.position
+	box.size = rect.size
+	box.mouse_filter = MOUSE_FILTER_IGNORE
+	var style := StyleBoxFlat.new()
+	style.bg_color = fill
+	style.border_color = edge
+	style.set_border_width_all(border)
+	style.set_corner_radius_all(radius)
+	box.add_theme_stylebox_override("panel",style)
+	parent.add_child(box)
+	return box
 
-	# Filter Tabs: Skin (3) & Hero Gốc (3)
-	var tab_row := HBoxContainer.new()
-	tab_row.position = Vector2(210, 118)
-	tab_row.size = Vector2(660, 62)
-	tab_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	tab_row.add_theme_constant_override("separation", 20)
-	add_child(tab_row)
+func label(parent: Node, title: String, rect: Rect2, px: int, color := IVORY, serif := false) -> Label:
+	var l := Label.new()
+	l.text = title
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.mouse_filter = MOUSE_FILTER_IGNORE
+	l.position = rect.position
+	l.size = rect.size
+	l.add_theme_font_size_override("font_size",px)
+	l.add_theme_color_override("font_color",color)
+	if serif:
+		l.add_theme_font_override("font",FONT)
+	parent.add_child(l)
+	return l
 
-	_btn_skins = _make_tab_btn("Skin (3)")
-	_btn_skins.pressed.connect(func() -> void: _switch_tab("skins"))
-	tab_row.add_child(_btn_skins)
+func image(parent: Node, tex: Texture2D, rect: Rect2) -> TextureRect:
+	var icon := TextureRect.new()
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.texture = tex
+	icon.position = rect.position
+	icon.size = rect.size
+	icon.mouse_filter = MOUSE_FILTER_IGNORE
+	parent.add_child(icon)
+	return icon
 
-	_btn_base = _make_tab_btn("Hero Gốc (3)")
-	_btn_base.pressed.connect(func() -> void: _switch_tab("base"))
-	tab_row.add_child(_btn_base)
-
-	_grid_root = Control.new()
-	_grid_root.offset_right = 1080.0
-	_grid_root.offset_bottom = 1920.0
-	add_child(_grid_root)
-
-	_modal = HERO_MODAL_SCRIPT.new()
-	_modal.name = "HeroCardModal"
-	add_child(_modal)
-
-	var nav := NAV_BAR_SCRIPT.new()
-	nav.active_tab = "collection"
-	add_child(nav)
-
-	_switch_tab("skins")
-
-
-func _process(delta: float) -> void:
-	_time += delta
-	for i in range(_foil_mats.size()):
-		var mat := _foil_mats[i]
-		var sweep := sin(_time * 1.1 + float(i) * 2.1) * 0.85
-		mat.set_shader_parameter("tilt", Vector2(sweep, 0.15))
-
-
-func _unhandled_key_input(event: InputEvent) -> void:
-	if event is InputEventKey:
-		var k := event as InputEventKey
-		if k.pressed and not k.echo and k.keycode == KEY_ESCAPE and _modal.visible:
-			_modal.close_modal()
-
-
-func _switch_tab(tab: String) -> void:
-	_active_tab = tab
-	_style_tab(_btn_skins, tab == "skins")
-	_style_tab(_btn_base, tab == "base")
-	_rebuild_cards(SKIN_CARDS if tab == "skins" else BASE_CARDS)
-
-
-func _rebuild_cards(cards: Array) -> void:
-	_foil_mats.clear()
-	for child in _grid_root.get_children():
-		child.queue_free()
-
-	for idx in range(cards.size()):
-		var c: Dictionary = cards[idx]
-		var rect: Rect2 = c["rect"]
-		var slot := Button.new()
-		slot.position = rect.position
-		slot.size = rect.size
-		slot.flat = true
-		slot.focus_mode = Control.FOCUS_NONE
-		var preset_name: String = c["preset"]
-		slot.pressed.connect(func() -> void: _modal.open_modal(true, preset_name))
-		_grid_root.add_child(slot)
-
-		# Subtle golden outer aura behind featured SSR card
-		if c["rarity"] == "SSR":
-			var outer_glow := ColorRect.new()
-			outer_glow.position = Vector2(-58, -58)
-			outer_glow.size = rect.size + Vector2(116, 116)
-			outer_glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			outer_glow.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-			var og_sh := Shader.new()
-			og_sh.code = """shader_type canvas_item;
-render_mode blend_add;
-void fragment() {
-	vec2 d = (UV - vec2(0.5)) * vec2(1.1, 0.95);
-	float r = length(d);
-	float g = exp(-r * r * 5.2) * 0.42;
-	COLOR = vec4(vec3(1.0, 0.82, 0.36) * g, clamp(g, 0.0, 0.7));
-}
-"""
-			var og_mat := ShaderMaterial.new()
-			og_mat.shader = og_sh
-			outer_glow.material = og_mat
-			slot.add_child(outer_glow)
-
-		# Clipped inner card window (keeps backdrop, particles, pedestal & hero strictly inside frame)
-		var inner_clip := Control.new()
-		inner_clip.clip_contents = true
-		inner_clip.position = Vector2(rect.size.x * 0.09, rect.size.y * 0.075)
-		inner_clip.size = Vector2(rect.size.x * 0.82, rect.size.y * 0.82)
-		inner_clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		slot.add_child(inner_clip)
-
-		# Rarity gradient + radial aura backdrop (prevents flat dark interior)
-		var panel := ColorRect.new()
-		panel.position = Vector2.ZERO
-		panel.size = inner_clip.size
-		panel.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-		var bg_mat := ShaderMaterial.new()
-		bg_mat.shader = RARITY_GLOW_SH
-		bg_mat.set_shader_parameter("color_top", c["bg"])
-		bg_mat.set_shader_parameter("color_bottom", c["bg_bot"])
-		bg_mat.set_shader_parameter("glow_color", c["glow"])
-		panel.material = bg_mat
-		panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		inner_clip.add_child(panel)
-
-		# Lightweight drifting additive sparkles (mobile WebGL2 GPU-friendly particle budget)
-		var sp := CPUParticles2D.new()
-		sp.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-		var add_mat := CanvasItemMaterial.new()
-		add_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-		sp.material = add_mat
-		sp.position = inner_clip.size * 0.5
-		sp.amount = 8 if idx == 0 else 5
-		sp.lifetime = 3.5
-		sp.preprocess = float(idx) * 1.1
-		sp.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
-		sp.emission_rect_extents = inner_clip.size * 0.36
-		sp.gravity = Vector2(0, -10)
-		sp.scale_amount_min = 2.0
-		sp.scale_amount_max = 4.5
-		sp.color = Color(c["accent"].r, c["accent"].g, c["accent"].b, 0.72)
-		inner_clip.add_child(sp)
-
-		# Stone pedestal (Nearest — set expand_mode BEFORE texture!)
-		var ped := TextureRect.new()
-		ped.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		ped.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		ped.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		ped.position = Vector2(inner_clip.size.x * 0.06, inner_clip.size.y * 0.53)
-		ped.size = Vector2(inner_clip.size.x * 0.88, inner_clip.size.y * 0.42)
-		ped.texture = PEDESTAL_TEX
-		ped.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		inner_clip.add_child(ped)
-
-		# Pixel character sprite (strictly NEAREST — set expand_mode BEFORE texture!)
-		var hero := TextureRect.new()
-		hero.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		hero.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		hero.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		hero.position = Vector2(inner_clip.size.x * 0.08, inner_clip.size.y * 0.14)
-		hero.size = Vector2(inner_clip.size.x * 0.84, inner_clip.size.y * 0.58)
-		var sp_path: String = c["sprite"]
-		if not ResourceLoader.exists(sp_path) and c.has("sprite_fallback"):
-			sp_path = c["sprite_fallback"]
-		hero.texture = load(sp_path) as Texture2D
-		hero.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		inner_clip.add_child(hero)
-
-		# Rarity hollow frame
-		var frame_tex := load(c["frame"]) as Texture2D
-		var fr := TextureRect.new()
-		fr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		fr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		fr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		fr.size = rect.size
-		fr.texture = frame_tex
-		fr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		slot.add_child(fr)
-
-		# Out-of-phase additive foil sheen (Linear)
-		var foil := TextureRect.new()
-		foil.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		foil.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		foil.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-		foil.size = rect.size
-		foil.texture = frame_tex
-		foil.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var fm := ShaderMaterial.new()
-		fm.shader = FOIL_SH
-		fm.set_shader_parameter("intensity", 0.24 if idx == 0 else 0.14)
-		fm.set_shader_parameter("warm_color", c["accent"])
-		foil.material = fm
-		_foil_mats.append(fm)
-		slot.add_child(foil)
-
-		# Compact rarity pill/ribbon badge inset cleanly away from metallic corner borders
-		var pill := PanelContainer.new()
-		pill.position = Vector2(rect.size.x * 0.145, rect.size.y * 0.095)
-		pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var pst := StyleBoxFlat.new()
-		pst.bg_color = Color("#121923", 0.90)
-		pst.border_color = c["accent"]
-		pst.set_border_width_all(2)
-		pst.set_corner_radius_all(10)
-		pst.content_margin_left = 12
-		pst.content_margin_right = 12
-		pst.content_margin_top = 3
-		pst.content_margin_bottom = 3
-		pill.add_theme_stylebox_override("panel", pst)
-		slot.add_child(pill)
-
-		var badge := Label.new()
-		badge.text = c["rarity"]
-		badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		badge.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		badge.add_theme_font_size_override("font_size", 20 if idx == 0 else 16)
-		badge.add_theme_color_override("font_color", c["accent"])
-		badge.add_theme_color_override("font_outline_color", Color("#1B1416"))
-		badge.add_theme_constant_override("outline_size", 4)
-		pill.add_child(badge)
-
-		# Card nameplate vertically centered inside the bottom stone plaque
-		var nm := Label.new()
-		nm.text = c["title"]
-		nm.position = Vector2(rect.size.x * 0.14, rect.size.y * 0.916)
-		nm.size = Vector2(rect.size.x * 0.72, rect.size.y * 0.064)
-		nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		nm.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		nm.add_theme_font_size_override("font_size", 25 if idx == 0 else 20)
-		nm.add_theme_color_override("font_color", Color("#FFF5D6"))
-		nm.add_theme_color_override("font_outline_color", Color("#1B1416"))
-		nm.add_theme_constant_override("outline_size", 5)
-		slot.add_child(nm)
-
-
-func _make_tab_btn(txt: String) -> Button:
+func button(parent: Node, rect: Rect2, title: String, cb: Callable, fill := NAVY, edge := GOLD, rad := 16, px := 30) -> Button:
 	var b := Button.new()
-	b.text = txt
-	b.custom_minimum_size = Vector2(260, 56)
-	b.focus_mode = Control.FOCUS_NONE
-	b.add_theme_font_size_override("font_size", 24)
+	b.position = rect.position
+	b.size = rect.size
+	b.text = title
+	b.focus_mode = FOCUS_NONE
+	b.mouse_default_cursor_shape = CURSOR_POINTING_HAND
+	b.add_theme_font_override("font",FONT)
+	b.add_theme_font_size_override("font_size",px)
+	for state in ["normal","hover","pressed","disabled"]:
+		var st := StyleBoxFlat.new()
+		st.bg_color = fill.lightened(0.1) if state == "hover" else fill
+		st.border_color = edge
+		st.set_border_width_all(3)
+		st.set_corner_radius_all(rad)
+		b.add_theme_stylebox_override(state,st)
+		b.add_theme_color_override("font_"+state+"_color",IVORY)
+	b.add_theme_color_override("font_color",IVORY)
+	b.pressed.connect(cb)
+	parent.add_child(b)
 	return b
 
+func portrait(parent: Control, key: String, diameter: int) -> void:
+	var data: Dictionary = Card.PRESETS[key]
+	var path: String = data.sprite
+	if not ResourceLoader.exists(path):
+		path = data.sprite_fallback
+	var atlas := AtlasTexture.new()
+	atlas.atlas = load(path)
+	var i := Profile.BASE.find(key)
+	var crops := [Rect2(65,0,387,387),Rect2(76,0,363,363),Rect2(30,0,404,404)]
+	if i < 0:
+		i = Profile.ALT.find(key)
+		crops = [Rect2(65,0,452,452),Rect2(76,0,363,363),Rect2(60,0,782,782)]
+	atlas.region = crops[i]
+	var face := image(parent,atlas,Rect2(7,7,diameter-14,diameter-14))
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://collection/round_portrait.gdshader")
+	var pos := atlas.region.position / atlas.atlas.get_size()
+	var extent := atlas.region.size / atlas.atlas.get_size()
+	mat.set_shader_parameter("region",Vector4(pos.x,pos.y,extent.x,extent.y))
+	face.material = mat
+	if key == "sr_veyra":
+		mat.set_shader_parameter("oracle",not ResourceLoader.exists(data.sprite))
 
-func _style_tab(b: Button, active: bool) -> void:
-	b.add_theme_color_override("font_color", Color("#1B1416") if active else Color("#E8DFC8"))
-	var st := StyleBoxFlat.new()
-	st.bg_color = Color("#E5C470") if active else Color("#1D2838")
-	st.border_color = Color("#FFF0B8") if active else Color("#5C6C80")
-	st.set_border_width_all(2)
-	st.set_corner_radius_all(12)
-	b.add_theme_stylebox_override("normal", st)
-	b.add_theme_stylebox_override("hover", st)
-	b.add_theme_stylebox_override("pressed", st)
+func refresh() -> void:
+	if transition:
+		transition.kill()
+	if ui:
+		remove_child(ui)
+		ui.queue_free()
+	ui = Control.new()
+	ui.size = size
+	ui.mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(ui)
+	var data: Dictionary = Card.PRESETS[preset]
+	card.set_card_preset(preset)
+
+	card.nameplate_label.visible = true
+	card.nameplate_label.add_theme_font_size_override("font_size",28)
+	card.nameplate_label.text = data.name
+	var back := button(ui,Rect2(42,19,88,88),"",go.bind("res://home_camp/HomeCamp.tscn"),NAVY,GOLD,44)
+	image(back,preload("res://ui/icons/icon_back.png"),Rect2(10,10,68,68))
+	label(ui,"COLLECTION",Rect2(263,13,554,96),51,IVORY,true)
+
+	label(ui,"SOUL SHARDS",Rect2(829,20,217,33),21,GOLD,true)
+	label(ui,str(profile.soul_shards),Rect2(829,48,217,54),36)
+
+	for i in 3:
+		var cx := 292+i*248
+		var active := i == hero
+		var pick := button(ui,Rect2(cx-83,120,166,166),"",choose.bind(i),Color("#584126") if active else NAVY,GOLD if active else DIM,83)
+		portrait(pick,profile.selected(i),166)
+		label(ui,Card.PRESETS[Profile.BASE[i]].name,Rect2(cx-120,286,240,44),29,GOLD if active else IVORY,true)
+		if profile.unseen.has(Profile.ALT[i]):
+			panel(pick,Rect2(111,-4,76,40),RED,GOLD,20)
+			label(pick,"NEW",Rect2(111,-4,76,40),19)
+		if active:
+			for state in ["normal","hover","pressed"]:
+				var ring := pick.get_theme_stylebox(state) as StyleBoxFlat
+				ring.shadow_color = Color(GOLD,0.24)
+				ring.shadow_size = 12
+				ring.set_border_width_all(5)
+	button(ui,Rect2(792,385,183,72),"CARD" if sprite_mode else "SPRITE",toggle_mode,NAVY,GOLD,13,27).name = "SwitchMode"
+	var rarity: String = ["SSR","SR","R"][data.rarity]
+	panel(ui,Rect2(105,385,183,72),Color(NAVY,0.92),GOLD,13)
+	label(ui,rarity,Rect2(105,384,183,72),34,GOLD,true)
+	var rank: int = profile.rank(hero)
+	label(ui,data.subtitle.get_slice(" · ",1),Rect2(40,1201,1000,73),46,IVORY,true)
+	label(ui,"HP  %d" % ([100,80,90][hero]+5*(rank-1)),Rect2(216,1266,165,54),29)
+	label(ui,"ATK  %d" % ([12,10,11][hero]+rank-1),Rect2(753,1266,165,54),29)
+	draw_stars(rank)
+	image(ui,preload("res://combat_ui/assets/icon_flask_heal.png"),Rect2(185,1269,46,46)).stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	image(ui,preload("res://combat_ui/assets/icon_sword_strike.png"),Rect2(720,1269,46,46)).stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	for j in 2:
+		var key: String = [Profile.BASE[hero],Profile.ALT[hero]][j]
+		var selected := key == preset
+		var cx := 375 + j*330
+		var thumb := button(ui,Rect2(cx-139,1336,278,243),"",select_skin.bind(key),Color.TRANSPARENT,Color.TRANSPARENT,6)
+		var cfg: Dictionary = Card.PRESETS[key]
+		var art: String = cfg.sprite
+		var fallback := not ResourceLoader.exists(art)
+		if fallback:
+			art = cfg.sprite_fallback
+		if selected:
+			var rim := panel(thumb,Rect2(61,-2,156,206),Color("#534226"),GOLD,14,3)
+			var highlight := rim.get_theme_stylebox("panel") as StyleBoxFlat
+			highlight.shadow_color = Color(GOLD,0.26)
+			highlight.shadow_size = 18
+		panel(thumb,Rect2(73,10,132,183),cfg.bg_bot,DIM,9)
+		var mini := image(thumb,load(art),Rect2(81,21,116,139))
+		mini.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		if fallback and key == "sr_veyra":
+			mini.material = Card.oracle_material()
+		image(thumb,load(cfg.frame),Rect2(65,3,148,197))
+		label(thumb,"BASE" if j == 0 else rarity,Rect2(96,166,86,30),17,IVORY,true)
+		label(thumb,cfg.subtitle.get_slice(" · ",1),Rect2(-20,206,318,37),25,GOLD if selected else IVORY)
+		if not profile.unlocked_skins.has(key):
+			mini.modulate = Color(0.52,0.52,0.6)
+			var lock := panel(thumb,Rect2(177,143,54,54),NAVY,GOLD,27)
+			panel(lock,Rect2(17,10,20,25),NAVY,IVORY,10,3)
+			panel(lock,Rect2(11,23,32,22),IVORY,IVORY,4)
+		elif profile.selected(hero) == key:
+			var check := panel(thumb,Rect2(177,143,54,54),GOLD,IVORY,27)
+			var tick := Line2D.new()
+			tick.points = PackedVector2Array([Vector2(12,27),Vector2(23,38),Vector2(42,16)])
+			tick.width = 6
+			tick.default_color = NAVY
+			check.add_child(tick)
+		elif profile.unseen.has(key):
+			panel(thumb,Rect2(166,0,80,41),RED,GOLD,20)
+			label(thumb,"NEW",Rect2(166,0,80,41),21,IVORY)
+	var cap := rank == Profile.MAX_RANK
+	label(ui,"SOUL SHARDS",Rect2(58,1583,260,48),26,GOLD,true)
+	label(ui,"MAX" if cap else "%d / %d" % [profile.soul_shards,Profile.COST],Rect2(812,1583,206,48),28)
+	panel(ui,Rect2(76,1643,928,24),Color("#080F17"),DIM,12)
+	var ratio := 1.0 if cap else minf(1.0,float(profile.soul_shards)/Profile.COST)
+	panel(ui,Rect2(80,1647,920*ratio,16),GOLD,GOLD,8,0)
+	var awaken := button(ui,Rect2(76,1712,451,128),"AWAKEN" if not cap else "MAX RANK",upgrade,Color("#223B59"),GOLD,19,36)
+	awaken.disabled = cap or ratio < 1.0
+	if awaken.disabled:
+		awaken.modulate = Color(1,1,1,0.49)
+	var equipped: bool = profile.selected(hero) == preset
+	var primary := button(ui,Rect2(553,1712,451,128),"EQUIPPED" if equipped else ("EQUIP" if profile.unlocked_skins.has(preset) else "SUMMON"),activate,RED,GOLD,19,36)
+	primary.disabled = equipped
+	if equipped:
+		primary.modulate = Color(1,1,1,0.77)
+	for btn in [awaken,primary]:
+		panel(btn,Rect2(8,8,435,112),Color.TRANSPARENT,Color(GOLD,0.7),13,2)
+		for side in [27,424]:
+			var gem := panel(btn,Rect2(side,57,13,13),GOLD,IVORY,1,1)
+			gem.rotation = PI/4.0
+		for state in ["normal","hover","pressed","disabled"]:
+			var surface := btn.get_theme_stylebox(state) as StyleBoxFlat
+			surface.shadow_color = Color(0,0,0,0.48)
+			surface.shadow_size = 6
+			surface.shadow_offset = Vector2(0,5)
+			surface.border_width_bottom = 6
+	if profile.save_error != OK:
+		label(ui,"Progress could not be saved.",Rect2(0,1844,1080,60),24)
+	build_sprite()
+	show_mode(false)
+
+func draw_stars(rank: int) -> void:
+	for j in 3:
+		var star := ColorRect.new()
+		star.size = Vector2(54,54)
+		star.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var mat := ShaderMaterial.new()
+		mat.shader = preload("res://collection/star.gdshader")
+		star.material = mat
+		star.position = Vector2(445+68*j,1266)
+		star.color = GOLD if j < rank else Color("#405064")
+		ui.add_child(star)
+
+func go(path: String) -> void:
+	SFX.play("ui_click")
+	get_tree().change_scene_to_file(path)
+
+func choose(i: int) -> void:
+	hero = i
+	select_skin(Profile.ALT[i] if profile.unseen.has(Profile.ALT[i]) else profile.selected(i))
+
+func select_skin(key: String) -> void:
+	SFX.play("card_pick")
+	preset = key
+	profile.seen(key)
+	refresh()
+
+func activate() -> void:
+	if not profile.unlocked_skins.has(preset):
+		go("res://GachaShowcase.tscn")
+		return
+	profile.equip(hero,preset)
+	SFX.play("card_pick")
+	refresh()
+
+func upgrade() -> void:
+	if profile.awaken(hero):
+		SFX.play("lantern_heal")
+		refresh()
+		star_flash = ColorRect.new()
+		star_flash.color = Color(1.0,0.85,0.45,0.46)
+		star_flash.size = size
+		star_flash.mouse_filter = MOUSE_FILTER_IGNORE
+		ui.add_child(star_flash)
+		star_flash.create_tween().tween_property(star_flash,"color:a",0.0,0.44)
+
+func build_sprite() -> void:
+	preview = Control.new()
+	preview.size = size
+	preview.mouse_filter = MOUSE_FILTER_IGNORE
+	ui.add_child(preview)
+	actor = Sprite2D.new()
+	actor.texture_filter = TEXTURE_FILTER_NEAREST
+	actor.position = Vector2(540,877 if hero == 1 else 869)
+	if preset == "sr_veyra":
+		actor.material = Card.oracle_material()
+	elif preset == Profile.ALT[hero]:
+		actor.modulate = TINTS[hero].tint
+	preview.add_child(actor)
+	var tap := Button.new()
+	tap.flat = true
+	tap.focus_mode = FOCUS_NONE
+	tap.position = Vector2(301,485)
+	tap.size = Vector2(478,399)
+	tap.pressed.connect(perform)
+	preview.add_child(tap)
+	var deck: Array = DECKS["hero_%03d" % (hero+1)]
+	var count := 4 if hero == 0 else 2
+	panel(preview,Rect2(283,919,514,193),Color("#101927",0.77),Color(GOLD,0.46),24)
+	for i in count:
+		var skill: Dictionary = deck[i]
+		var cx := 540 + (2*i-count+1)*58
+		var chip := button(preview,Rect2(cx-45,932,90,90),"",inspect_skill.bind(skill),NAVY,GOLD,16)
+		image(chip,load(skill.icon),Rect2(8,8,74,74)).stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		label(preview,skill.title,Rect2(cx-57,1025,114,34),19,GOLD)
+	hint = label(preview,"Tap the hero to preview",Rect2(299,1060,482,44),22)
+	idle()
+
+func inspect_skill(skill: Dictionary) -> void:
+	hint.text = skill.desc
+	SFX.play("ui_click")
+
+func idle() -> void:
+	action_time = -1
+	actor.frame = 0
+	actor.hframes = 4 if hero == 0 else 1
+	actor.texture = load(IDLES[hero])
+	actor.offset = [Vector2(0,-26),Vector2(0,-269),Vector2(0,-598)][hero]
+	actor.scale = Vector2.ONE * [7.0,312.0/538.0,329.0/1197.0][hero]
+
+func perform() -> void:
+	if action_time >= 0:
+		return
+	action_time = 0
+	actor.hframes = 4
+	actor.texture = load(ACTIONS[hero])
+	actor.offset = Vector2(0,-actor.texture.get_height()*0.5+4)
+	actor.frame = 0
+	actor.scale = Vector2.ONE*7
+	SFX.play(["slash_hit","lantern_heal","arrow_release"][hero])
+
+func toggle_mode() -> void:
+	sprite_mode = not sprite_mode
+	var mode_button := ui.get_node("SwitchMode") as Button
+	mode_button.text = "CARD" if sprite_mode else "SPRITE"
+	idle()
+	hint.text = "Tap the hero to preview"
+	show_mode(true)
+	SFX.play("card_pick")
+
+func show_mode(animate: bool) -> void:
+	touch_id = -1
+	card.set_collection_pointer(Vector2.ZERO,false)
+	card.nameplate_label.text = Card.PRESETS[preset].name
+	if transition:
+		transition.kill()
+	if not animate:
+		preview.modulate.a = float(sprite_mode)
+		card.hero_layer.modulate.a = float(not sprite_mode)
+		card.hero_shadow_layer.modulate.a = float(not sprite_mode)
+		_finish_mode()
+		return
+	preview.show()
+	card.hero_layer.show()
+	card.hero_shadow_layer.show()
+	transition = create_tween().set_parallel()
+	transition.tween_property(preview,"modulate:a",float(sprite_mode),0.22)
+	transition.tween_property(card.hero_layer,"modulate:a",float(not sprite_mode),0.22)
+	transition.tween_property(card.hero_shadow_layer,"modulate:a",float(not sprite_mode),0.22)
+	transition.chain().tween_callback(_finish_mode)
+
+func _finish_mode() -> void:
+	preview.visible = sprite_mode
+	card.hero_layer.visible = not sprite_mode
+	card.hero_shadow_layer.visible = not sprite_mode
+
+func _process(delta: float) -> void:
+	if not sprite_mode or not is_instance_valid(actor):
+		return
+	elapsed += delta
+	if action_time >= 0:
+		action_time += delta
+		if action_time >= 0.6:
+			idle()
+		else:
+			actor.frame = mini(3,int(action_time / 0.15))
+	elif hero == 0:
+		actor.frame = int(elapsed*4.0)%4
+	else:
+		actor.scale.y = actor.scale.x*(1.0+sin(elapsed*3.8)*0.014)
+
+func _input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel"):
+		go("res://home_camp/HomeCamp.tscn")
+	if sprite_mode:
+		return
+	var bounds := Rect2(230,375,620,817)
+	if event is InputEventScreenTouch:
+		if event.pressed and bounds.has_point(event.position):
+			touch_id = event.index
+			touch_start = event.position
+		elif event.index == touch_id:
+			touch_id = -1
+			card.set_collection_pointer(Vector2.ZERO,false)
+	elif event is InputEventScreenDrag and event.index == touch_id:
+		card.set_collection_pointer((event.position-touch_start)/210.0,true)
+	elif event is InputEventMouseMotion and touch_id == -1 and event.device != InputEvent.DEVICE_ID_EMULATION:
+		card.set_collection_pointer((event.position-bounds.get_center())/(bounds.size*0.5),bounds.has_point(event.position))

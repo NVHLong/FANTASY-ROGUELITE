@@ -46,7 +46,7 @@ var _charge_boost := 0.0
 var _shoot_timer := 2.4
 var _last_rarity := "SSR"
 var _pending_pulls := 1
-var _owned_presets: Dictionary = {}
+const Profile = preload("res://collection/demo_profile.gd")
 var _rng := RandomNumberGenerator.new()
 
 var _stage: Node2D
@@ -662,7 +662,7 @@ func _cleanup_web_video_dom() -> void:
 		""", true)
 
 
-func _show_reveal() -> void:
+func _show_reveal(grant_reward := true) -> void:
 	_state = State.REVEAL
 	_stage.scale = Vector2(1.04, 1.04)
 	_outer_speed_deg = 8.0
@@ -673,12 +673,24 @@ func _show_reveal() -> void:
 	var preset: String = info["preset"]
 	var col: Color = info["color"]
 	var stars_count: int = int(info["stars"])
-	var is_dup := _owned_presets.has(preset)
-	_owned_presets[preset] = true
+	var is_dup := false
+	if grant_reward:
+		is_dup = Profile.get_profile().award(preset,_pending_pulls >= 10)
 
 	_reveal_aura.texture = _make_radial_tex(384, Color(col.r, col.g, col.b, 0.88), Color(col.r, col.g, col.b, 0.0))
-	_reveal_stars.text = "★".repeat(stars_count)
-	_reveal_stars.add_theme_color_override("font_color", col)
+	# Cinzel does not include a star glyph on Web. Draw the rarity pips directly.
+	for previous in _reveal_stars.get_children():
+		previous.queue_free()
+	for j in stars_count:
+		var star := ColorRect.new()
+		star.size = Vector2(54,54)
+		star.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var mat := ShaderMaterial.new()
+		mat.shader = preload("res://collection/star.gdshader")
+		star.material = mat
+		star.position = Vector2(423 + 30 * (2*j-stars_count+1),4)
+		star.color = col
+		_reveal_stars.add_child(star)
 	_reveal_title.text = str(info["label"])
 	_reveal_shard_chip.visible = is_dup or (_pending_pulls >= 10)
 	_reveal_shard_lbl.text = "+10 Soul Shards" if is_dup else "×10 Pull Bonus: +10 Soul Shards"
@@ -691,7 +703,7 @@ func _show_reveal() -> void:
 	_reveal_card.position = Vector2(0.0, -40.0)
 	_reveal_root.add_child(_reveal_card)
 	_reveal_root.move_child(_reveal_card, _reveal_aura.get_index() + 1)
-	var cbg := _reveal_card.get_node_or_null("Background")
+	var cbg := _reveal_card.get_node_or_null("StageBackdrop")
 	if cbg:
 		cbg.visible = false
 	var chud := _reveal_card.get_node_or_null("HUD")
@@ -722,7 +734,7 @@ func show_qa_reveal(rarity: String = "SSR") -> void:
 	_pending_pulls = 10
 	if _bottom_ui:
 		_bottom_ui.visible = false
-	_show_reveal()
+	_show_reveal(false)
 
 
 func _make_clean_btn(txt: String, sz: Vector2, bg_col: Color, border_col: Color) -> Button:

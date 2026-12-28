@@ -123,6 +123,8 @@ func _build_campfire_ground_light() -> void:
 	add_child(_fire_ground_glow)
 
 
+const Profile = preload("res://collection/demo_profile.gd")
+
 func _build_sitting_heroes() -> void:
 	var camp_layer := Node2D.new()
 	camp_layer.name = "SittingHeroes"
@@ -158,7 +160,8 @@ func _build_sitting_heroes() -> void:
 	# Scale 512x576 cell to ~292x329 px on 1080x1920 (matching preview_cell_px 256x288 * BG_TO_VP)
 	var cell_scale := (256.0 * BG_TO_VP) / 512.0
 
-	for s in specs:
+	for i in specs.size():
+		var s: Dictionary = specs[i]
 		if not ResourceLoader.exists(s["strip"]):
 			continue
 		var tex := load(s["strip"]) as Texture2D
@@ -193,6 +196,16 @@ func _build_sitting_heroes() -> void:
 
 		var anim := AnimatedSprite2D.new()
 		anim.name = s["name"]
+		if Profile.get_profile().selected(i) == Profile.ALT[i]:
+			var skin := load("res://roster/defs/hero_%03d_skin_01.tres" % (i+1))
+			anim.modulate = skin.get("tint")
+		var tap := Button.new()
+		tap.flat = true
+		tap.focus_mode = Control.FOCUS_NONE
+		tap.position = seat - Vector2(120,270)
+		tap.size = Vector2(240,265)
+		tap.pressed.connect(_inspect_hero.bind(i))
+		camp_layer.add_child(tap)
 		anim.sprite_frames = frames
 		anim.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		anim.position = seat
@@ -372,3 +385,11 @@ func _make_radial_glow_tex(sz: int, c_in: Color, c_out: Color) -> Texture2D:
 	gt.fill_to = Vector2(0.5, 0.0)
 	gt.gradient = grad
 	return gt
+
+func _inspect_hero(i: int) -> void:
+	var modal = get_node_or_null("CampHeroCard")
+	if modal == null:
+		modal = preload("res://combat_ui/hero_card_modal.gd").new()
+		modal.name = "CampHeroCard"
+		add_child(modal)
+	modal.open_modal(true,Profile.get_profile().selected(i))
