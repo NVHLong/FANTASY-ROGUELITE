@@ -30,11 +30,9 @@ func apply(preset: ZoneLightingPreset, active: bool) -> void:
 	shadows[0].material.set_shader_parameter("modular",$"../Village".modular)
 	for unit in units:
 		var foot := unit.get_node("ContactShadow") as Polygon2D
-		foot.visible = active or not $"../Village".visible
-		foot.color = Color("#18121a",.54) if active else Color(.095,.068,.044,.28)
-		if unit.name == "Boss":
-			foot.visible = true
-			foot.color = Color("#372837")
+		foot.visible = (active or not $"../Village".visible) and unit.visible
+		# Use unified soft translucent shadow color across all units including Boss (no opaque dark purple override)
+		foot.color = Color("#18121a", 0.44) if active else Color(0.095, 0.068, 0.044, 0.28)
 		unit.material.set_shader_parameter("enabled", active and unit.name != "Boss")
 		unit.material.set_shader_parameter("rim", zone.rim)
 		unit.material.set_shader_parameter("shade", zone.shadow_color)
@@ -46,7 +44,7 @@ func sync_casts() -> void:
 	for i in units.size():
 		var actor: Sprite2D = units[i]
 		var cast: Sprite2D = shadows[i]
-		cast.visible = actor.visible and actor.name != "Boss"
+		cast.visible = actor.visible
 		if not cast.visible:
 			continue
 		cast.texture = actor.texture
