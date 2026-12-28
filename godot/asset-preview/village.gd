@@ -176,7 +176,7 @@ func _process(delta: float) -> void:
 
 
 func positions(mode: String) -> Dictionary:
-	var big: bool = get_parent().zoom == 5
+	var big := true
 	var squad := mode.begins_with("3v")
 	var spots: Dictionary
 	if modular:
@@ -208,19 +208,13 @@ func positions(mode: String) -> Dictionary:
 		return spots
 	# Close framing uses authored screen-space foot positions on the enlarged shell.
 	if mode == "3v3":
-		# Approved shell layout, in 1080 x 1920 foot coordinates.
-		if big:
-			return {"Hero":Vector2(171,1127),"Hero2":Vector2(340,1302),"Hero3":Vector2(605,1225),
-				"Mob":Vector2(404,927),"Mob2":Vector2(674,925),"Mob3":Vector2(928,1081)}
-		return {"Hero":Vector2(164,1110),"Hero2":Vector2(369,1315),"Hero3":Vector2(586,1236),
-			"Mob":Vector2(435,924),"Mob2":Vector2(675,931),"Mob3":Vector2(922,1081)}
+		# Original 3-Hero order: Aurelia left (near gate), Veyra shifted left+up on bright cobble, Cael center-right
+		return {"Hero":Vector2(168,1105),"Hero2":Vector2(290,1286),"Hero3":Vector2(605,1220),
+			"Mob":Vector2(395,905),"Mob2":Vector2(670,905),"Mob3":Vector2(920,1065)}
 	if mode == "3v_boss":
-		return {"Hero":Vector2(159,1112),"Hero2":Vector2(359,1310),"Hero3":Vector2(587,1224),
-			"Mob":Vector2(427,935),"Boss":Vector2(635,945),"Mob2":Vector2(914,1062)}
+		return {"Hero":Vector2(168,1105),"Hero2":Vector2(290,1286),"Hero3":Vector2(605,1220),
+			"Mob":Vector2(365,920),"Boss":Vector2(700,910),"Mob2":Vector2(900,1085)}
 	if mode == "1v1":
 		return {"Hero":Vector2(270,1286),"Mob":Vector2(742,1013)}
-	if big:
-		return {"Hero":Vector2(262,1290),"Mob":Vector2(697,1027),
-			"Mob2":Vector2(457,932),"Mob3":Vector2(936,1102)}
-	return {"Hero":Vector2(264,1290),"Mob":Vector2(730,1046),
-		"Mob2":Vector2(536,947),"Mob3":Vector2(923,1118)}
+	return {"Hero":Vector2(262,1290),"Mob":Vector2(697,1027),
+		"Mob2":Vector2(457,932),"Mob3":Vector2(936,1102)}

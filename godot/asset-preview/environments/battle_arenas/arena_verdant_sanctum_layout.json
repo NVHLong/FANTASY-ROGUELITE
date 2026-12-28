@@ -1,0 +1,145 @@
+{
+  "schema_version": 1,
+  "title": "Verdant Sanctum · Boss",
+  "base_arena": "res://environments/battle_arenas/base_deck_stone.png",
+  "coordinates": {
+    "space": "uncropped deck pixels, top left origin, x right, y down",
+    "size": [1024, 1024],
+    "placement": "pivot at anchor + offset before overall deck transform",
+    "canvas": [1080, 1920],
+    "deck_top_left": [-279, 35],
+    "deck_scale": 1.6,
+    "base_z": -6,
+    "units_z": 0,
+    "hp_z": 10
+  },
+  "sky": {
+    "gradient": {
+      "top": "#243240",
+      "middle": "#6E7873",
+      "bottom": "#141F2B"
+    },
+    "pixel_clouds": {
+      "color": "#E6D5B4",
+      "opacity": 0.18,
+      "style": "thin"
+    }
+  },
+  "ambient_fx": "sanctum_motes",
+  "back_props": [
+    {
+      "id": "sanctum_wall_low",
+      "tex_path": "res://environments/battle_props/sanctum_wall_low.png",
+      "anchor": [472, 434],
+      "offset": [0, 32],
+      "scale": 0.30,
+      "flip_h": true,
+      "z_order": 1,
+      "pivot": "bottom_center"
+    },
+    {
+      "id": "sanctum_wall_low",
+      "tex_path": "res://environments/battle_props/sanctum_wall_low.png",
+      "anchor": [676, 474],
+      "offset": [0, 30],
+      "scale": 0.32,
+      "flip_h": false,
+      "z_order": 1,
+      "pivot": "bottom_center"
+    },
+    {
+      "id": "sanctum_arch_grand",
+      "tex_path": "res://environments/battle_props/sanctum_arch_grand.png",
+      "anchor": [576, 434],
+      "offset": [0, 42],
+      "scale": 0.40,
+      "flip_h": false,
+      "z_order": 2,
+      "pivot": "bottom_center"
+    },
+    {
+      "id": "sanctum_rune_pillar",
+      "tex_path": "res://environments/battle_props/sanctum_rune_pillar.png",
+      "anchor": [396, 464],
+      "offset": [0, 26],
+      "scale": 0.30,
+      "flip_h": false,
+      "z_order": 2,
+      "pivot": "bottom_center"
+    },
+    {
+      "id": "sanctum_moss_altar",
+      "tex_path": "res://environments/battle_props/sanctum_moss_altar.png",
+      "anchor": [232, 540],
+      "offset": [0, 22],
+      "scale": 0.21,
+      "flip_h": false,
+      "z_order": 3,
+      "pivot": "bottom_center"
+    },
+    {
+      "id": "sanctum_root_rocks",
+      "tex_path": "res://environments/battle_props/sanctum_root_rocks.png",
+      "anchor": [314, 502],
+      "offset": [0, 22],
+      "scale": 0.24,
+      "flip_h": false,
+      "z_order": 3,
+      "pivot": "bottom_center"
+    },
+    {
+      "id": "moss_fern",
+      "tex_path": "res://environments/battle_props/moss_fern.png",
+      "anchor": [360, 482],
+      "offset": [0, 24],
+      "scale": 0.14,
+      "flip_h": false,
+      "z_order": 4,
+      "pivot": "bottom_center"
+    },
+    {
+      "id": "glow_mushrooms",
+      "tex_path": "res://environments/battle_props/glow_mushrooms.png",
+      "anchor": [742, 514],
+      "offset": [0, 22],
+      "scale": 0.15,
+      "flip_h": false,
+      "z_order": 4,
+      "pivot": "bottom_center"
+    },
+    {
+      "id": "rubble_tiles",
+      "tex_path": "res://environments/battle_props/rubble_tiles.png",
+      "anchor": [798, 548],
+      "offset": [0, 18],
+      "scale": 0.15,
+      "flip_h": false,
+      "z_order": 4,
+      "pivot": "bottom_center"
+    }
+  ],
+  "front_props": [
+    {
+      "id": "hanging_vines",
+      "tex_path": "res://environments/battle_props/hanging_vines.png",
+      "anchor": [228, 756],
+      "offset": [0, 0],
+      "scale": 0.14,
+      "flip_h": false,
+      "z_order": 25,
+      "pivot": "top_center"
+    },
+    {
+      "id": "hanging_vines",
+      "tex_path": "res://environments/battle_props/hanging_vines.png",
+      "anchor": [786, 752],
+      "offset": [0, 0],
+      "scale": 0.13,
+      "flip_h": true,
+      "z_order": 25,
+      "pivot": "top_center"
+    }
+  ],
+  "encounter_internal": "3v_boss",
+  "boss_id": "boss_001"
+}

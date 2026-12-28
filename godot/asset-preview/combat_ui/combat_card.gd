@@ -2,6 +2,7 @@ extends Control
 
 signal focus_requested(card: Control)
 signal focus_released(card: Control)
+signal card_clicked(card: Control)
 
 const FRAME_TEXTURES := {
 	"attack": preload("res://combat_ui/assets/frame_attack_blue.png"),
@@ -109,6 +110,7 @@ func _on_gui_input(event: InputEvent) -> void:
 		if mb.button_index == MOUSE_BUTTON_LEFT:
 			if mb.pressed:
 				focus_requested.emit(self)
+				card_clicked.emit(self)
 			else:
 				focus_released.emit(self)
 

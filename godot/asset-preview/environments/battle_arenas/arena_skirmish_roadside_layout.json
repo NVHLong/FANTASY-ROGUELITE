@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "title": "Roadside Skirmish",
+  "base_arena": "res://environments/battle_arenas/base_deck_stone.png",
+  "coordinates": {
+    "space": "uncropped deck pixels, top left origin, x right, y down",
+    "size": [1024, 1024],
+    "placement": "pivot at anchor + offset before overall deck transform",
+    "canvas": [1080, 1920],
+    "deck_top_left": [-279, 35],
+    "deck_scale": 1.6,
+    "base_z": -6,
+    "units_z": 0,
+    "hp_z": 10
+  },
+  "sky": {
+    "gradient": {
+      "top": "#896451",
+      "middle": "#E6C091",
+      "bottom": "#141F2B"
+    },
+    "pixel_clouds": {
+      "color": "#E6D5B4",
+      "opacity": 0.18,
+      "style": "thin"
+    }
+  },
+  "ambient_fx": "day_pollen",
+  "back_props": [
+    {
+      "id": "cracked_stele",
+      "tex_path": "res://environments/battle_props/cracked_stele.png",
+      "anchor": [348, 476],
+      "offset": [0, 22],
+      "scale": 0.26,
+      "flip_h": true,
+      "z_order": 2,
+      "pivot": "bottom_center"
+    },
+    {
+      "id": "dry_grass",
+      "tex_path": "res://environments/battle_props/dry_grass.png",
+      "anchor": [278, 512],
+      "offset": [0, 22],
+      "scale": 0.16,
+      "flip_h": false,
+      "z_order": 3,
+      "pivot": "bottom_center"
+    },
+    {
+      "id": "moss_log",
+      "tex_path": "res://environments/battle_props/moss_log.png",
+      "anchor": [578, 444],
+      "offset": [0, 32],
+      "scale": 0.28,
+      "flip_h": true,
+      "z_order": 2,
+      "pivot": "bottom_center"
+    },
+    {
+      "id": "moss_fern",
+      "tex_path": "res://environments/battle_props/moss_fern.png",
+      "anchor": [702, 488],
+      "offset": [0, 22],
+      "scale": 0.18,
+      "flip_h": false,
+      "z_order": 3,
+      "pivot": "bottom_center"
+    },
+    {
+      "id": "rubble_tiles",
+      "tex_path": "res://environments/battle_props/rubble_tiles.png",
+      "anchor": [802, 540],
+      "offset": [0, 18],
+      "scale": 0.18,
+      "flip_h": false,
+      "z_order": 2,
+      "pivot": "bottom_center"
+    }
+  ],
+  "front_props": [
+    {
+      "id": "hanging_vines",
+      "tex_path": "res://environments/battle_props/hanging_vines.png",
+      "anchor": [218, 754],
+      "offset": [0, 0],
+      "scale": 0.13,
+      "flip_h": false,
+      "z_order": 25,
+      "pivot": "top_center"
+    }
+  ],
+  "encounter_internal": "3v3"
+}

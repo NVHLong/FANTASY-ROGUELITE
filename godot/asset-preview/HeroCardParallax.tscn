@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=19 format=3]
 
 [ext_resource type="Script" path="res://hero_card/hero_card_parallax.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://hero_card/assets/ui_hero_card_window_mask.png" id="2_mask"]
@@ -9,9 +9,21 @@
 [ext_resource type="Shader" path="res://hero_card/shaders/hero_card_soft_shadow.gdshader" id="7_shadow_sh"]
 [ext_resource type="Shader" path="res://hero_card/shaders/hero_card_foil.gdshader" id="8_foil_sh"]
 [ext_resource type="Shader" path="res://hero_card/shaders/hero_card_tilt.gdshader" id="9_tilt_sh"]
+[ext_resource type="Shader" path="res://hero_card/shaders/hero_card_rarity_vfx.gdshader" id="10_vfx_sh"]
+[ext_resource type="Texture2D" path="res://hero_card/assets/ui_summon_circle_gold.png" id="11_circle"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_backdrop"]
+resource_local_to_scene = true
 shader = ExtResource("6_backdrop_sh")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_vfx"]
+resource_local_to_scene = true
+shader = ExtResource("10_vfx_sh")
+shader_parameter/rarity_mode = 0
+shader_parameter/tilt = Vector2(0, 0)
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_add"]
+blend_mode = 1
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_plinth_shadow"]
 shader = ExtResource("7_shadow_sh")
@@ -24,12 +36,14 @@ shader_parameter/shadow_color = Color(0.094, 0.071, 0.102, 0.44)
 shader_parameter/softness = 0.52
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_foil"]
+resource_local_to_scene = true
 shader = ExtResource("8_foil_sh")
 shader_parameter/tilt = Vector2(0, 0)
-shader_parameter/intensity = 0.14
+shader_parameter/intensity = 0.16
 shader_parameter/band_width = 0.16
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_tilt"]
+resource_local_to_scene = true
 shader = ExtResource("9_tilt_sh")
 shader_parameter/tilt = Vector2(0, 0)
 shader_parameter/max_angle_deg = 7.5
@@ -61,6 +75,7 @@ clip_children = 1
 texture = ExtResource("2_mask")
 
 [node name="BackdropRect" type="ColorRect" parent="CardViewport/CardRoot/WindowMask"]
+texture_filter = 2
 material = SubResource("ShaderMaterial_backdrop")
 offset_left = -310.0
 offset_top = -410.0
@@ -68,9 +83,28 @@ offset_right = 310.0
 offset_bottom = 410.0
 mouse_filter = 2
 
+[node name="MagicCircle" type="Sprite2D" parent="CardViewport/CardRoot/WindowMask"]
+visible = false
+texture_filter = 2
+material = SubResource("CanvasItemMaterial_add")
+position = Vector2(0, -34)
+scale = Vector2(0.36, 0.36)
+texture = ExtResource("11_circle")
+
+[node name="RarityVfxRect" type="ColorRect" parent="CardViewport/CardRoot/WindowMask"]
+texture_filter = 2
+material = SubResource("ShaderMaterial_vfx")
+offset_left = -240.0
+offset_top = -320.0
+offset_right = 240.0
+offset_bottom = 320.0
+mouse_filter = 2
+
 [node name="DustParticles" type="CPUParticles2D" parent="CardViewport/CardRoot/WindowMask"]
+texture_filter = 2
+material = SubResource("CanvasItemMaterial_add")
 position = Vector2(0, -10)
-amount = 24
+amount = 28
 lifetime = 4.2
 preprocess = 2.0
 emission_shape = 3
@@ -79,9 +113,9 @@ direction = Vector2(0, -1)
 spread = 28.0
 gravity = Vector2(0, -6)
 initial_velocity_min = 6.0
-initial_velocity_max = 16.0
-scale_amount_min = 2.0
-scale_amount_max = 4.0
+initial_velocity_max = 18.0
+scale_amount_min = 2.5
+scale_amount_max = 5.0
 color = Color(0.96, 0.85, 0.48, 0.65)
 
 [node name="PedestalLayer" type="Node2D" parent="CardViewport/CardRoot/WindowMask"]
@@ -96,6 +130,7 @@ offset_bottom = 132.0
 mouse_filter = 2
 
 [node name="PedestalSprite" type="Sprite2D" parent="CardViewport/CardRoot/WindowMask/PedestalLayer"]
+texture_filter = 1
 scale = Vector2(0.57, 0.57)
 texture = ExtResource("3_pedestal")
 
@@ -119,26 +154,29 @@ texture = ExtResource("4_hero")
 offset = Vector2(0, -240)
 
 [node name="FrameSprite" type="Sprite2D" parent="CardViewport/CardRoot"]
+texture_filter = 1
 texture = ExtResource("5_frame")
 
 [node name="HeroLayer" type="Node2D" parent="CardViewport/CardRoot"]
 position = Vector2(14, -40)
 
 [node name="HeroSprite" type="Sprite2D" parent="CardViewport/CardRoot/HeroLayer"]
+texture_filter = 1
 scale = Vector2(0.47, 0.47)
 texture = ExtResource("4_hero")
 
 [node name="FoilGlare" type="Sprite2D" parent="CardViewport/CardRoot"]
+texture_filter = 2
 material = SubResource("ShaderMaterial_foil")
 texture = ExtResource("5_frame")
 
 [node name="NameplateLabel" type="Label" parent="CardViewport/CardRoot"]
 visible = false
-offset_left = -110.0
-offset_top = 258.0
-offset_right = 110.0
+offset_left = -120.0
+offset_top = 262.0
+offset_right = 120.0
 offset_bottom = 294.0
-theme_override_colors/font_color = Color(0.95, 0.9, 0.76, 1)
+theme_override_colors/font_color = Color(0.98, 0.94, 0.82, 1)
 theme_override_colors/font_outline_color = Color(0.14, 0.1, 0.09, 1)
 theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 24
